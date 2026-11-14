@@ -21,3 +21,10 @@ Checked by Claude in the browser on 2026-11-14. Re-verify before any public laun
 ## Open items
 - [ ] Dion: log in to data.go.id, check whether the "Terbatas" Bapanas datasets can be downloaded and under which license.
 - [ ] Check PIHPS terms of use for redistribution.
+
+## Pinned demo snapshots (added 2026-11-14)
+- `data/prices/nasional/2026-10.raw.json`: PIHPS national average, 13 Oct 2026 (via ANTARA).
+- `data/prices/nasional/2026-11.raw.json`: PIHPS national average, 12 Nov 2026 (via Suara.com).
+- 21 commodities, copied verbatim from the articles (URLs inside each file). Demo "province" is `nasional` (national average) because these are the figures we can cite.
+- Real movers in this window: cabai merah keriting +12.3%, bawang merah +17.6%, beras medium I +5.4%, while cabai merah besar −14.0%, cabai rawit hijau −12.6%, ayam −2.9%, telur −2.7%. That gives an honest, data-backed swap story (keriting → merah besar).
+- Ingredients not covered by PIHPS (tempe, tahu, sayur, santan, bumbu) need prices from Dion's own market (user-provided) before they enter `reference_prices.json`. Kiro must not invent them.

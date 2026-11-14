@@ -1,0 +1,18 @@
+[
+  { "commodity_id": "tempe",        "price_per_ref_unit": null, "basis_note": "awaiting Dion market price", "as_of": null },
+  { "commodity_id": "kangkung",     "price_per_ref_unit": null, "basis_note": "awaiting Dion market price", "as_of": null },
+  { "commodity_id": "kentang",      "price_per_ref_unit": null, "basis_note": "awaiting Dion market price", "as_of": null },
+  { "commodity_id": "wortel",       "price_per_ref_unit": null, "basis_note": "awaiting Dion market price", "as_of": null },
+  { "commodity_id": "labu_siam",    "price_per_ref_unit": null, "basis_note": "awaiting Dion market price", "as_of": null },
+  { "commodity_id": "kacang_panjang","price_per_ref_unit": null,"basis_note": "awaiting Dion market price", "as_of": null },
+  { "commodity_id": "melinjo",      "price_per_ref_unit": null, "basis_note": "awaiting Dion market price", "as_of": null },
+  { "commodity_id": "asam_jawa",    "price_per_ref_unit": null, "basis_note": "awaiting Dion market price", "as_of": null },
+  { "commodity_id": "santan_kelapa","price_per_ref_unit": null, "basis_note": "awaiting Dion market price", "as_of": null },
+  { "commodity_id": "kecap_manis",  "price_per_ref_unit": null, "basis_note": "awaiting Dion market price", "as_of": null },
+  { "commodity_id": "kemiri",       "price_per_ref_unit": null, "basis_note": "awaiting Dion market price", "as_of": null },
+  { "commodity_id": "kunyit",       "price_per_ref_unit": null, "basis_note": "awaiting Dion market price", "as_of": null },
+  { "commodity_id": "jahe",         "price_per_ref_unit": null, "basis_note": "awaiting Dion market price", "as_of": null },
+  { "commodity_id": "lengkuas",     "price_per_ref_unit": null, "basis_note": "awaiting Dion market price", "as_of": null },
+  { "commodity_id": "daun_salam",   "price_per_ref_unit": null, "basis_note": "awaiting Dion market price", "as_of": null },
+  { "commodity_id": "serai",        "price_per_ref_unit": null, "basis_note": "awaiting Dion market price", "as_of": null }
+]

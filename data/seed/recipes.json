@@ -1,0 +1,146 @@
+[
+  {
+    "id": "telur_balado",
+    "name_id": "Telur Balado",
+    "name_en": "Spicy Scrambled Egg",
+    "servings_ref": 1,
+    "tags": ["egg", "spicy"],
+    "protein_tag": "animal",
+    "lines": [
+      { "commodity_id": "telur_ayam_ras",        "qty_base": 60 },
+      { "commodity_id": "cabai_merah_keriting",   "qty_base": 20 },
+      { "commodity_id": "bawang_merah",           "qty_base": 15 },
+      { "commodity_id": "bawang_putih",           "qty_base": 8  },
+      { "commodity_id": "minyak_goreng_kemasan_1","qty_base": 10 }
+    ]
+  },
+  {
+    "id": "ayam_goreng_bumbu_kuning",
+    "name_id": "Ayam Goreng Bumbu Kuning",
+    "name_en": "Turmeric Fried Chicken",
+    "servings_ref": 1,
+    "tags": ["chicken", "fried"],
+    "protein_tag": "animal",
+    "lines": [
+      { "commodity_id": "daging_ayam_ras",        "qty_base": 150 },
+      { "commodity_id": "bawang_merah",           "qty_base": 20  },
+      { "commodity_id": "bawang_putih",           "qty_base": 10  },
+      { "commodity_id": "kunyit",                 "qty_base": 5   },
+      { "commodity_id": "jahe",                   "qty_base": 5   },
+      { "commodity_id": "kemiri",                 "qty_base": 5   },
+      { "commodity_id": "serai",                  "qty_base": 10  },
+      { "commodity_id": "minyak_goreng_kemasan_1","qty_base": 15  }
+    ]
+  },
+  {
+    "id": "sambal_goreng_ayam",
+    "name_id": "Sambal Goreng Ayam",
+    "name_en": "Spicy Stir-fried Chicken",
+    "servings_ref": 1,
+    "tags": ["chicken", "spicy"],
+    "protein_tag": "animal",
+    "lines": [
+      { "commodity_id": "daging_ayam_ras",        "qty_base": 120 },
+      { "commodity_id": "cabai_merah_keriting",   "qty_base": 25  },
+      { "commodity_id": "cabai_rawit_merah",      "qty_base": 5   },
+      { "commodity_id": "bawang_merah",           "qty_base": 15  },
+      { "commodity_id": "bawang_putih",           "qty_base": 8   },
+      { "commodity_id": "lengkuas",               "qty_base": 5   },
+      { "commodity_id": "daun_salam",             "qty_base": 2   },
+      { "commodity_id": "gula_pasir_lokal",       "qty_base": 5   },
+      { "commodity_id": "minyak_goreng_kemasan_1","qty_base": 12  }
+    ]
+  },
+  {
+    "id": "tumis_kangkung",
+    "name_id": "Tumis Kangkung",
+    "name_en": "Stir-fried Water Spinach",
+    "servings_ref": 1,
+    "tags": ["vegetable", "quick"],
+    "protein_tag": "none",
+    "lines": [
+      { "commodity_id": "kangkung",               "qty_base": 150 },
+      { "commodity_id": "bawang_merah",           "qty_base": 10  },
+      { "commodity_id": "bawang_putih",           "qty_base": 5   },
+      { "commodity_id": "cabai_merah_besar",      "qty_base": 15  },
+      { "commodity_id": "kecap_manis",            "qty_base": 10  },
+      { "commodity_id": "minyak_goreng_kemasan_1","qty_base": 8   }
+    ]
+  },
+  {
+    "id": "tempe_orek",
+    "name_id": "Tempe Orek",
+    "name_en": "Sweet Crispy Tempeh",
+    "servings_ref": 1,
+    "tags": ["tempeh", "sweet"],
+    "protein_tag": "plant",
+    "lines": [
+      { "commodity_id": "tempe",                  "qty_base": 100 },
+      { "commodity_id": "bawang_merah",           "qty_base": 10  },
+      { "commodity_id": "bawang_putih",           "qty_base": 5   },
+      { "commodity_id": "cabai_merah_keriting",   "qty_base": 10  },
+      { "commodity_id": "gula_pasir_lokal",       "qty_base": 10  },
+      { "commodity_id": "kecap_manis",            "qty_base": 15  },
+      { "commodity_id": "minyak_goreng_kemasan_1","qty_base": 15  }
+    ]
+  },
+  {
+    "id": "sayur_lodeh",
+    "name_id": "Sayur Lodeh",
+    "name_en": "Coconut Milk Vegetable Soup",
+    "servings_ref": 1,
+    "tags": ["soup", "coconut"],
+    "protein_tag": "none",
+    "lines": [
+      { "commodity_id": "labu_siam",              "qty_base": 100 },
+      { "commodity_id": "kentang",                "qty_base": 60  },
+      { "commodity_id": "wortel",                 "qty_base": 50  },
+      { "commodity_id": "kacang_panjang",         "qty_base": 40  },
+      { "commodity_id": "santan_kelapa",          "qty_base": 100 },
+      { "commodity_id": "bawang_merah",           "qty_base": 15  },
+      { "commodity_id": "bawang_putih",           "qty_base": 8   },
+      { "commodity_id": "lengkuas",               "qty_base": 5   },
+      { "commodity_id": "daun_salam",             "qty_base": 2   },
+      { "commodity_id": "cabai_merah_besar",      "qty_base": 10  },
+      { "commodity_id": "minyak_goreng_kemasan_1","qty_base": 8   }
+    ]
+  },
+  {
+    "id": "sayur_asam",
+    "name_id": "Sayur Asam",
+    "name_en": "Tamarind Vegetable Soup",
+    "servings_ref": 1,
+    "tags": ["soup", "sour"],
+    "protein_tag": "none",
+    "lines": [
+      { "commodity_id": "kacang_panjang",         "qty_base": 40  },
+      { "commodity_id": "wortel",                 "qty_base": 40  },
+      { "commodity_id": "melinjo",                "qty_base": 30  },
+      { "commodity_id": "labu_siam",              "qty_base": 60  },
+      { "commodity_id": "bawang_merah",           "qty_base": 10  },
+      { "commodity_id": "bawang_putih",           "qty_base": 5   },
+      { "commodity_id": "asam_jawa",              "qty_base": 10  },
+      { "commodity_id": "gula_pasir_lokal",       "qty_base": 5   },
+      { "commodity_id": "cabai_rawit_merah",      "qty_base": 5   }
+    ]
+  },
+  {
+    "id": "semur_daging",
+    "name_id": "Semur Daging",
+    "name_en": "Beef Stew",
+    "servings_ref": 1,
+    "tags": ["beef", "stew"],
+    "protein_tag": "animal",
+    "lines": [
+      { "commodity_id": "daging_sapi_1",          "qty_base": 100 },
+      { "commodity_id": "kentang",                "qty_base": 80  },
+      { "commodity_id": "bawang_merah",           "qty_base": 15  },
+      { "commodity_id": "bawang_putih",           "qty_base": 8   },
+      { "commodity_id": "kecap_manis",            "qty_base": 25  },
+      { "commodity_id": "jahe",                   "qty_base": 5   },
+      { "commodity_id": "kemiri",                 "qty_base": 5   },
+      { "commodity_id": "gula_pasir_lokal",       "qty_base": 5   },
+      { "commodity_id": "minyak_goreng_kemasan_1","qty_base": 10  }
+    ]
+  }
+]

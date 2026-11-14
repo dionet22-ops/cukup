@@ -1,0 +1,94 @@
+{
+  "period": "2026-10",
+  "price_snapshot_id": "nasional:2026-10:0e2e236f",
+  "prices": [
+    {
+      "commodity_id": "bawang_merah",
+      "price_per_ref_unit": 37000
+    },
+    {
+      "commodity_id": "bawang_putih",
+      "price_per_ref_unit": 38650
+    },
+    {
+      "commodity_id": "beras_bawah_1",
+      "price_per_ref_unit": 14900
+    },
+    {
+      "commodity_id": "beras_bawah_2",
+      "price_per_ref_unit": 14700
+    },
+    {
+      "commodity_id": "beras_medium_1",
+      "price_per_ref_unit": 16600
+    },
+    {
+      "commodity_id": "beras_medium_2",
+      "price_per_ref_unit": 16450
+    },
+    {
+      "commodity_id": "beras_super_1",
+      "price_per_ref_unit": 17950
+    },
+    {
+      "commodity_id": "beras_super_2",
+      "price_per_ref_unit": 17350
+    },
+    {
+      "commodity_id": "cabai_merah_besar",
+      "price_per_ref_unit": 73800
+    },
+    {
+      "commodity_id": "cabai_merah_keriting",
+      "price_per_ref_unit": 88350
+    },
+    {
+      "commodity_id": "cabai_rawit_hijau",
+      "price_per_ref_unit": 78850
+    },
+    {
+      "commodity_id": "cabai_rawit_merah",
+      "price_per_ref_unit": 105300
+    },
+    {
+      "commodity_id": "daging_ayam_ras",
+      "price_per_ref_unit": 41250
+    },
+    {
+      "commodity_id": "daging_sapi_1",
+      "price_per_ref_unit": 152550
+    },
+    {
+      "commodity_id": "daging_sapi_2",
+      "price_per_ref_unit": 143450
+    },
+    {
+      "commodity_id": "gula_pasir_lokal",
+      "price_per_ref_unit": 19250
+    },
+    {
+      "commodity_id": "gula_pasir_premium",
+      "price_per_ref_unit": 20450
+    },
+    {
+      "commodity_id": "minyak_goreng_curah",
+      "price_per_ref_unit": 20400
+    },
+    {
+      "commodity_id": "minyak_goreng_kemasan_1",
+      "price_per_ref_unit": 24350
+    },
+    {
+      "commodity_id": "minyak_goreng_kemasan_2",
+      "price_per_ref_unit": 23600
+    },
+    {
+      "commodity_id": "telur_ayam_ras",
+      "price_per_ref_unit": 29700
+    }
+  ],
+  "province": "nasional",
+  "source": "Bank Indonesia PIHPS (national average, traditional markets), as reported by ANTARA",
+  "source_date": "2026-10-13",
+  "source_url": "https://www.antaranews.com/berita/5782982/pihps-catat-harga-cabai-rawit-rp105300-kg-telur-ayam-rp29700-kg"
+}
