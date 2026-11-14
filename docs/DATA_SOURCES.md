@@ -1,0 +1,23 @@
+# Data sources (Task 0 findings, 2026-11-14)
+
+Checked by Claude in the browser on 2026-11-14. Re-verify before any public launch.
+
+## 1. Satu Data Indonesia (data.go.id), Badan Pangan Nasional
+- Datasets found: "Rata-rata Harga Pangan Bulanan Tingkat Konsumen **Provinsi**" and "... Tingkat Konsumen **Nasional**" (also Produsen variants).
+- Formats offered: CSV, JSON, XLSX.
+- Latest edition listed: **"Update Harga Juli 2026"** → roughly a 4-month lag vs. today.
+- Access label: **"Terbatas" (restricted)**. Download likely needs a data.go.id login/request. License terms not confirmed.
+- Detail pages could not be opened directly (SPA returns 404 on deep links); needs a logged-in manual check by Dion.
+
+## 2. Bank Indonesia PIHPS (bi.go.id/hargapangan)
+- Daily traditional-market prices per province, widely cited by media (e.g. 12 Nov 2026: cabai rawit merah Rp103,500/kg national avg).
+- Export/terms not verified yet.
+
+## Decision for the hackathon (Dion + Claude)
+- The demo uses **two pinned monthly snapshots** (prev + now) for one province (Banten), stored in `data/prices/banten/<YYYY-MM>.json`, built from **publicly displayed** Bapanas/PIHPS averages and labeled with source + date in each file. No scraping, no restricted downloads.
+- Ingredients not covered by official data (e.g. asam jawa, labu siam, kacang panjang) use `reference_prices.json` estimates, always shown with an "estimate" badge.
+- `scripts/import_prices.py` stays source-agnostic (CSV/JSON in → canonical snapshot out) so an official feed can be plugged in later once access/license is confirmed.
+
+## Open items
+- [ ] Dion: log in to data.go.id, check whether the "Terbatas" Bapanas datasets can be downloaded and under which license.
+- [ ] Check PIHPS terms of use for redistribution.

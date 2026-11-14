@@ -26,6 +26,8 @@ def main() -> int:
     except subprocess.TimeoutExpired:
         sys.stderr.write("engine-guard: tests timed out after 110s.\n")
         return 1
+    report = ROOT / "test_output.txt"
+    report.write_text((result.stdout + "\n" + result.stderr).strip() + "\n", encoding="utf-8")
     if result.returncode == 0:
         last = (result.stdout.strip().splitlines() or ["passed"])[-1]
         print(f"engine-guard: {last}")
