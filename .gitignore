@@ -1,0 +1,23 @@
+# secrets
+.env
+.env.*
+!.env.example
+
+# python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.hypothesis/
+.ruff_cache/
+*.db
+
+# node
+node_modules/
+dist/
+
+# os/editor
+.DS_Store
+Thumbs.db
+
+# NOTE: never ignore .kiro/ — it is required for Kiroween judging.

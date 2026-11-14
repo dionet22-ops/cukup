@@ -1,0 +1,13 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Engine Guard",
+      "description": "After the agent saves an engine or test file, run unit + Hypothesis property tests. Failures are sent back to the agent.",
+      "trigger": "PostFileSave",
+      "matcher": "(backend[\\\\/]app[\\\\/]engine|backend[\\\\/]tests)[\\\\/].*\\.py$",
+      "action": { "type": "command", "command": "python scripts/hooks/engine_guard.py" },
+      "timeout": 120
+    }
+  ]
+}

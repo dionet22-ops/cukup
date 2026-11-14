@@ -1,0 +1,40 @@
+"""Kiro hook: run backend tests (unit + property) after the agent saves an engine file.
+
+Exit 0 -> short success line is added to the agent context.
+Exit 1 -> failing output goes to stderr, which Kiro sends to the agent as a hook error.
+"""
+import pathlib
+import subprocess
+import sys
+
+ROOT = pathlib.Path(__file__).resolve().parents[2]
+BACKEND = ROOT / "backend"
+
+
+def main() -> int:
+    if not (BACKEND / "pyproject.toml").exists():
+        print("engine-guard: backend not scaffolded yet, skipping.")
+        return 0
+    try:
+        result = subprocess.run(
+            ["uv", "run", "pytest", "-q", "-x", "tests"],
+            cwd=BACKEND, capture_output=True, text=True, timeout=110,
+        )
+    except FileNotFoundError:
+        sys.stderr.write("engine-guard: 'uv' not found on PATH. Install uv to run tests.\n")
+        return 1
+    except subprocess.TimeoutExpired:
+        sys.stderr.write("engine-guard: tests timed out after 110s.\n")
+        return 1
+    if result.returncode == 0:
+        last = (result.stdout.strip().splitlines() or ["passed"])[-1]
+        print(f"engine-guard: {last}")
+        return 0
+    output = (result.stdout + "\n" + result.stderr).strip()
+    sys.stderr.write("engine-guard: TESTS FAILED. Show the failure (and any Hypothesis "
+                     "falsifying example) to Dion before changing code.\n\n" + output[-4000:] + "\n")
+    return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
