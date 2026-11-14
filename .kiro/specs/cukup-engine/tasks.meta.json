@@ -19,6 +19,195 @@
         "chatSessionId": "sess_e4db9124-f440-48db-96a4-1a06cca8103f",
         "timestamp": 1794643372944
       }
+    ],
+    "3. Units and domain types": [
+      {
+        "executionId": "389384e4-639b-483b-9be9-923ad724b1df",
+        "chatSessionId": "sess_feedb534-7f0e-4000-9aa6-0d4237c689f6",
+        "timestamp": 1794652186070
+      },
+      {
+        "executionId": "32261914-79c5-4053-a527-a9b21fae797c",
+        "chatSessionId": "sess_feedb534-7f0e-4000-9aa6-0d4237c689f6",
+        "timestamp": 1794652469428
+      }
+    ],
+    "3.1 `engine/units.py` reference sizes; frozen dataclasses for Commodity, Recipe, RecipeLine, Household, SwapRule.": [
+      {
+        "executionId": "32261914-79c5-4053-a527-a9b21fae797c",
+        "chatSessionId": "sess_feedb534-7f0e-4000-9aa6-0d4237c689f6",
+        "timestamp": 1794652463357
+      }
+    ],
+    "3.2 Validation: unit mismatch error names the offending line.": [
+      {
+        "executionId": "32261914-79c5-4053-a527-a9b21fae797c",
+        "chatSessionId": "sess_feedb534-7f0e-4000-9aa6-0d4237c689f6",
+        "timestamp": 1794652468759
+      }
+    ],
+    "4. Seed data (fictional household, public prices)": [
+      {
+        "executionId": "2688c0ea-f326-4124-98e7-d65419f5e04f",
+        "chatSessionId": "sess_feedb534-7f0e-4000-9aa6-0d4237c689f6",
+        "timestamp": 1794652666075
+      },
+      {
+        "executionId": "87a345e7-4272-4647-b487-1b2e308e74f0",
+        "chatSessionId": "sess_feedb534-7f0e-4000-9aa6-0d4237c689f6",
+        "timestamp": 1794653111650
+      }
+    ],
+    "4.1 `data/seed/commodities.json` (~25 commodities) and `recipes.json` (start with 8 dishes incl. sayur asam, sayur lodeh, brongkos, telur balado, tempe orek, ayam goreng, tumis kangkung, sop ayam).": [
+      {
+        "executionId": "2688c0ea-f326-4124-98e7-d65419f5e04f",
+        "chatSessionId": "sess_feedb534-7f0e-4000-9aa6-0d4237c689f6",
+        "timestamp": 1794652859074
+      }
+    ],
+    "4.3 `data/seed/swap_rules.json` (~10 curated rules).": [
+      {
+        "executionId": "2688c0ea-f326-4124-98e7-d65419f5e04f",
+        "chatSessionId": "sess_feedb534-7f0e-4000-9aa6-0d4237c689f6",
+        "timestamp": 1794652863163
+      }
+    ],
+    "4.4 `data/seed/demo_household.json` (Sari persona, fictional) with `province`, `adults`, `children`, `child_factor_permille`, `food_budget`, `favorite_recipe_ids`, `demo_snapshot_prev`, `demo_snapshot_now`.": [
+      {
+        "executionId": "2688c0ea-f326-4124-98e7-d65419f5e04f",
+        "chatSessionId": "sess_feedb534-7f0e-4000-9aa6-0d4237c689f6",
+        "timestamp": 1794652868023
+      }
+    ],
+    "5. Price import and resolution": [
+      {
+        "executionId": "87a345e7-4272-4647-b487-1b2e308e74f0",
+        "chatSessionId": "sess_feedb534-7f0e-4000-9aa6-0d4237c689f6",
+        "timestamp": 1794653112167
+      },
+      {
+        "executionId": "2fde00f6-05fc-455a-8963-d0f98a7d0494",
+        "chatSessionId": "sess_feedb534-7f0e-4000-9aa6-0d4237c689f6",
+        "timestamp": 1794654171349
+      }
+    ],
+    "5.1 `scripts/import_prices.py` → `data/prices/<province>/<YYYY-MM>.json` with `price_snapshot_id = '<province>:<YYYY-MM>:<first 8 hex of sha256 of canonical JSON>'`.": [
+      {
+        "executionId": "2fde00f6-05fc-455a-8963-d0f98a7d0494",
+        "chatSessionId": "sess_feedb534-7f0e-4000-9aa6-0d4237c689f6",
+        "timestamp": 1794654158801
+      }
+    ],
+    "5.2 `engine/prices.py` priority resolver with source tags; `MissingPriceError`; staleness flag for reference estimates older than 3 months.": [
+      {
+        "executionId": "2fde00f6-05fc-455a-8963-d0f98a7d0494",
+        "chatSessionId": "sess_feedb534-7f0e-4000-9aa6-0d4237c689f6",
+        "timestamp": 1794654164944
+      }
+    ],
+    "5.3 Property P11.": [
+      {
+        "executionId": "2fde00f6-05fc-455a-8963-d0f98a7d0494",
+        "chatSessionId": "sess_feedb534-7f0e-4000-9aa6-0d4237c689f6",
+        "timestamp": 1794654170780
+      }
+    ],
+    "6. Recipe costing": [
+      {
+        "executionId": "2fde00f6-05fc-455a-8963-d0f98a7d0494",
+        "chatSessionId": "sess_feedb534-7f0e-4000-9aa6-0d4237c689f6",
+        "timestamp": 1794654175013
+      },
+      {
+        "executionId": "46f45d4c-3515-43dc-963a-4418ff3bd350",
+        "chatSessionId": "sess_feedb534-7f0e-4000-9aa6-0d4237c689f6",
+        "timestamp": 1794654638425
+      }
+    ],
+    "7. Delta and drivers": [
+      {
+        "executionId": "1ac810db-9f3b-416d-8a5e-def70e1beba2",
+        "chatSessionId": "sess_feedb534-7f0e-4000-9aa6-0d4237c689f6",
+        "timestamp": 1794655479282
+      },
+      {
+        "executionId": "e936e74d-7c25-4b7e-a8f0-c0008c875b50",
+        "chatSessionId": "sess_feedb534-7f0e-4000-9aa6-0d4237c689f6",
+        "timestamp": 1794656158255
+      }
+    ],
+    "7.1 `engine/delta.py` compare two periods, basis points, ranked drivers.": [
+      {
+        "executionId": "e936e74d-7c25-4b7e-a8f0-c0008c875b50",
+        "chatSessionId": "sess_feedb534-7f0e-4000-9aa6-0d4237c689f6",
+        "timestamp": 1794656148797
+      }
+    ],
+    "7.2 Property P4; zero-previous-cost test.": [
+      {
+        "executionId": "e936e74d-7c25-4b7e-a8f0-c0008c875b50",
+        "chatSessionId": "sess_feedb534-7f0e-4000-9aa6-0d4237c689f6",
+        "timestamp": 1794656157726
+      }
+    ],
+    "8. Swaps": [
+      {
+        "executionId": "e936e74d-7c25-4b7e-a8f0-c0008c875b50",
+        "chatSessionId": "sess_feedb534-7f0e-4000-9aa6-0d4237c689f6",
+        "timestamp": 1794656165538
+      },
+      {
+        "executionId": "e936e74d-7c25-4b7e-a8f0-c0008c875b50",
+        "chatSessionId": "sess_feedb534-7f0e-4000-9aa6-0d4237c689f6",
+        "timestamp": 1794657004285
+      }
+    ],
+    "8.1 `engine/swaps.py` evaluate rules, filter positive savings.": [
+      {
+        "executionId": "e936e74d-7c25-4b7e-a8f0-c0008c875b50",
+        "chatSessionId": "sess_feedb534-7f0e-4000-9aa6-0d4237c689f6",
+        "timestamp": 1794656997775
+      }
+    ],
+    "8.2 Property P5.": [
+      {
+        "executionId": "e936e74d-7c25-4b7e-a8f0-c0008c875b50",
+        "chatSessionId": "sess_feedb534-7f0e-4000-9aa6-0d4237c689f6",
+        "timestamp": 1794657003899
+      }
+    ],
+    "9. Planner": [
+      {
+        "executionId": "e936e74d-7c25-4b7e-a8f0-c0008c875b50",
+        "chatSessionId": "sess_feedb534-7f0e-4000-9aa6-0d4237c689f6",
+        "timestamp": 1794657009950
+      },
+      {
+        "executionId": "e936e74d-7c25-4b7e-a8f0-c0008c875b50",
+        "chatSessionId": "sess_feedb534-7f0e-4000-9aa6-0d4237c689f6",
+        "timestamp": 1794657993150
+      }
+    ],
+    "9.1 Baseline rotation with weekly cap and staples.": [
+      {
+        "executionId": "e936e74d-7c25-4b7e-a8f0-c0008c875b50",
+        "chatSessionId": "sess_feedb534-7f0e-4000-9aa6-0d4237c689f6",
+        "timestamp": 1794657975822
+      }
+    ],
+    "9.2 Candidate actions with disruption values (swap=1, replace=2), total ordering by `(-savings_per_disruption, disruption, action_id)`, zero-savings candidates excluded, sequential application, infeasible result with shortfall.": [
+      {
+        "executionId": "e936e74d-7c25-4b7e-a8f0-c0008c875b50",
+        "chatSessionId": "sess_feedb534-7f0e-4000-9aa6-0d4237c689f6",
+        "timestamp": 1794657986413
+      }
+    ],
+    "9.3 Properties P6, P7, P8.": [
+      {
+        "executionId": "e936e74d-7c25-4b7e-a8f0-c0008c875b50",
+        "chatSessionId": "sess_feedb534-7f0e-4000-9aa6-0d4237c689f6",
+        "timestamp": 1794657992715
+      }
     ]
   }
 }

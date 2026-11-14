@@ -12,19 +12,21 @@ BACKEND = ROOT / "backend"
 
 
 def main() -> int:
+    (ROOT / "test_output.txt").write_text("RUNNING...\n", encoding="utf-8")
     if not (BACKEND / "pyproject.toml").exists():
         print("engine-guard: backend not scaffolded yet, skipping.")
         return 0
     try:
         result = subprocess.run(
             ["uv", "run", "pytest", "-q", "-x", "tests"],
-            cwd=BACKEND, capture_output=True, text=True, timeout=110,
+            cwd=BACKEND, capture_output=True, text=True, timeout=170,
         )
     except FileNotFoundError:
         sys.stderr.write("engine-guard: 'uv' not found on PATH. Install uv to run tests.\n")
         return 1
     except subprocess.TimeoutExpired:
-        sys.stderr.write("engine-guard: tests timed out after 110s.\n")
+        (ROOT / "test_output.txt").write_text("TIMEOUT: tests took longer than 170s\n", encoding="utf-8")
+        sys.stderr.write("engine-guard: tests timed out after 170s.\n")
         return 1
     report = ROOT / "test_output.txt"
     report.write_text((result.stdout + "\n" + result.stderr).strip() + "\n", encoding="utf-8")

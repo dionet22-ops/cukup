@@ -1,0 +1,21 @@
+{
+  "id": "demo_sari",
+  "name": "Sari (Demo)",
+  "province": "nasional",
+  "adults": 2,
+  "children": 2,
+  "child_factor_permille": 500,
+  "food_budget": 3000000,
+  "favorite_recipe_ids": [
+    "telur_balado",
+    "ayam_goreng_bumbu_kuning",
+    "sambal_goreng_ayam",
+    "tumis_kangkung",
+    "tempe_orek",
+    "sayur_lodeh",
+    "sayur_asam",
+    "semur_daging"
+  ],
+  "demo_snapshot_prev": "nasional:2026-10",
+  "demo_snapshot_now": "nasional:2026-11"
+}

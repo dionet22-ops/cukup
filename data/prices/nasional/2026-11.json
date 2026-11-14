@@ -1,0 +1,94 @@
+{
+  "period": "2026-11",
+  "price_snapshot_id": "nasional:2026-11:d85ed97f",
+  "prices": [
+    {
+      "commodity_id": "bawang_merah",
+      "price_per_ref_unit": 43500
+    },
+    {
+      "commodity_id": "bawang_putih",
+      "price_per_ref_unit": 40100
+    },
+    {
+      "commodity_id": "beras_bawah_1",
+      "price_per_ref_unit": 16200
+    },
+    {
+      "commodity_id": "beras_bawah_2",
+      "price_per_ref_unit": 15750
+    },
+    {
+      "commodity_id": "beras_medium_1",
+      "price_per_ref_unit": 17500
+    },
+    {
+      "commodity_id": "beras_medium_2",
+      "price_per_ref_unit": 17600
+    },
+    {
+      "commodity_id": "beras_super_1",
+      "price_per_ref_unit": 18950
+    },
+    {
+      "commodity_id": "beras_super_2",
+      "price_per_ref_unit": 18000
+    },
+    {
+      "commodity_id": "cabai_merah_besar",
+      "price_per_ref_unit": 63500
+    },
+    {
+      "commodity_id": "cabai_merah_keriting",
+      "price_per_ref_unit": 99200
+    },
+    {
+      "commodity_id": "cabai_rawit_hijau",
+      "price_per_ref_unit": 68950
+    },
+    {
+      "commodity_id": "cabai_rawit_merah",
+      "price_per_ref_unit": 103500
+    },
+    {
+      "commodity_id": "daging_ayam_ras",
+      "price_per_ref_unit": 40050
+    },
+    {
+      "commodity_id": "daging_sapi_1",
+      "price_per_ref_unit": 153700
+    },
+    {
+      "commodity_id": "daging_sapi_2",
+      "price_per_ref_unit": 144850
+    },
+    {
+      "commodity_id": "gula_pasir_lokal",
+      "price_per_ref_unit": 19800
+    },
+    {
+      "commodity_id": "gula_pasir_premium",
+      "price_per_ref_unit": 21750
+    },
+    {
+      "commodity_id": "minyak_goreng_curah",
+      "price_per_ref_unit": 21400
+    },
+    {
+      "commodity_id": "minyak_goreng_kemasan_1",
+      "price_per_ref_unit": 24900
+    },
+    {
+      "commodity_id": "minyak_goreng_kemasan_2",
+      "price_per_ref_unit": 23200
+    },
+    {
+      "commodity_id": "telur_ayam_ras",
+      "price_per_ref_unit": 28900
+    }
+  ],
+  "province": "nasional",
+  "source": "Bank Indonesia PIHPS (national average, traditional markets), as reported by Suara.com",
+  "source_date": "2026-11-12",
+  "source_url": "https://www.suara.com/bisnis/2026/11/12/102820/harga-pangan-naik-serentak-cabai-rawit-merah-tembus-rp103500-per-kg"
+}

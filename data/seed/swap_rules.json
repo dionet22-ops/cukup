@@ -1,0 +1,92 @@
+[
+  {
+    "id": "swap_cabai_keriting_to_besar",
+    "from_commodity": "cabai_merah_keriting",
+    "to_commodity": "cabai_merah_besar",
+    "ratio_permille": 1000,
+    "applies_to_tags": [],
+    "flavor_note_id": "Rasa sedikit lebih ringan",
+    "flavor_note_en": "Slightly milder heat"
+  },
+  {
+    "id": "swap_beras_medium1_to_bawah1",
+    "from_commodity": "beras_medium_1",
+    "to_commodity": "beras_bawah_1",
+    "ratio_permille": 1000,
+    "applies_to_tags": [],
+    "flavor_note_id": "Tekstur sedikit berbeda",
+    "flavor_note_en": "Slightly different texture"
+  },
+  {
+    "id": "swap_beras_medium2_to_bawah2",
+    "from_commodity": "beras_medium_2",
+    "to_commodity": "beras_bawah_2",
+    "ratio_permille": 1000,
+    "applies_to_tags": [],
+    "flavor_note_id": "Tekstur sedikit berbeda",
+    "flavor_note_en": "Slightly different texture"
+  },
+  {
+    "id": "swap_sapi1_to_sapi2",
+    "from_commodity": "daging_sapi_1",
+    "to_commodity": "daging_sapi_2",
+    "ratio_permille": 1000,
+    "applies_to_tags": ["beef"],
+    "flavor_note_id": "Potongan berbeda, rasa serupa",
+    "flavor_note_en": "Different cut, similar taste"
+  },
+  {
+    "id": "swap_minyak_kemasan1_to_curah",
+    "from_commodity": "minyak_goreng_kemasan_1",
+    "to_commodity": "minyak_goreng_curah",
+    "ratio_permille": 1000,
+    "applies_to_tags": [],
+    "flavor_note_id": "Minyak curah, rasa sama",
+    "flavor_note_en": "Bulk oil, same taste"
+  },
+  {
+    "id": "swap_minyak_kemasan2_to_curah",
+    "from_commodity": "minyak_goreng_kemasan_2",
+    "to_commodity": "minyak_goreng_curah",
+    "ratio_permille": 1000,
+    "applies_to_tags": [],
+    "flavor_note_id": "Minyak curah, rasa sama",
+    "flavor_note_en": "Bulk oil, same taste"
+  },
+  {
+    "id": "swap_ayam_to_tempe_plant",
+    "from_commodity": "daging_ayam_ras",
+    "to_commodity": "tempe",
+    "ratio_permille": 1200,
+    "applies_to_tags": ["chicken"],
+    "flavor_note_id": "Protein nabati, perlu bumbu lebih",
+    "flavor_note_en": "Plant protein, needs more seasoning"
+  },
+  {
+    "id": "swap_sapi_to_ayam",
+    "from_commodity": "daging_sapi_1",
+    "to_commodity": "daging_ayam_ras",
+    "ratio_permille": 1000,
+    "applies_to_tags": ["beef"],
+    "flavor_note_id": "Rasa lebih ringan",
+    "flavor_note_en": "Lighter taste"
+  },
+  {
+    "id": "swap_cabai_rawit_to_keriting",
+    "from_commodity": "cabai_rawit_merah",
+    "to_commodity": "cabai_merah_keriting",
+    "ratio_permille": 1500,
+    "applies_to_tags": ["spicy"],
+    "flavor_note_id": "Lebih ringan, perlu lebih banyak",
+    "flavor_note_en": "Milder, need more quantity"
+  },
+  {
+    "id": "swap_gula_premium_to_lokal",
+    "from_commodity": "gula_pasir_premium",
+    "to_commodity": "gula_pasir_lokal",
+    "ratio_permille": 1000,
+    "applies_to_tags": [],
+    "flavor_note_id": "Rasa manis sama",
+    "flavor_note_en": "Same sweetness"
+  }
+]

@@ -70,6 +70,7 @@ recipe_cost = Σ line_cost          # rounding per line ⇒ totals reconcile wit
 
 For 2 adults + 2 children (`child_factor_permille = 500`): `portion_factor_permille = 3000`.
 Cabai line = `div_round_half_up(103500 × 10 × 3000, 1 000 000)` = `div_round_half_up(3 105 000 000, 1 000 000)` = **3 105** = exactly 3 × 1035 ✓
+> ⚠ The ×N scale-up is exact only when the 1-adult numerator is divisible by the denominator. When it is not (half-integer numerator), applying `portion_factor_permille` inside the single `div_round_half_up` call may differ from N × (1-adult result) by 1 Rp per line. This is correct. Tests must compute expectations with the household factor inside the formula, not by scaling 1-adult results.
 
 Note: a 1 g quantity at a low unit price can round to 0 Rp. This is correct integer arithmetic, not an error. The monotonicity property (P3) ensures cost only grows as quantity, price, or portion factor increase.
 

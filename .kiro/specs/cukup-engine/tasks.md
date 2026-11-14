@@ -14,43 +14,43 @@
   - [x] 2.2 Unit tests + property P1.
   - _Requirements: 1.1, 1.2, 1.4_
 
-- [ ] 3. Units and domain types
-  - [ ] 3.1 `engine/units.py` reference sizes; frozen dataclasses for Commodity, Recipe, RecipeLine, Household, SwapRule.
-  - [ ] 3.2 Validation: unit mismatch error names the offending line.
+- [x] 3. Units and domain types
+  - [x] 3.1 `engine/units.py` reference sizes; frozen dataclasses for Commodity, Recipe, RecipeLine, Household, SwapRule.
+  - [x] 3.2 Validation: unit mismatch error names the offending line.
   - _Requirements: 2.1, 2.2, 2.3_
 
 - [ ] 4. Seed data (fictional household, public prices)
-  - [ ] 4.1 `data/seed/commodities.json` (~25 commodities) and `recipes.json` (start with 8 dishes incl. sayur asam, sayur lodeh, brongkos, telur balado, tempe orek, ayam goreng, tumis kangkung, sop ayam).
+  - [x] 4.1 `data/seed/commodities.json` (~25 commodities) and `recipes.json` (start with 8 dishes incl. sayur asam, sayur lodeh, brongkos, telur balado, tempe orek, ayam goreng, tumis kangkung, sop ayam).
   - [ ] 4.2 `data/seed/reference_prices.json` for ingredients without official data; each entry has `commodity_id`, `price_per_ref_unit` (int rupiah), `basis_note`, `as_of` (YYYY-MM).
-  - [ ] 4.3 `data/seed/swap_rules.json` (~10 curated rules).
-  - [ ] 4.4 `data/seed/demo_household.json` (Sari persona, fictional) with `province`, `adults`, `children`, `child_factor_permille`, `food_budget`, `favorite_recipe_ids`, `demo_snapshot_prev`, `demo_snapshot_now`.
+  - [x] 4.3 `data/seed/swap_rules.json` (~10 curated rules).
+  - [x] 4.4 `data/seed/demo_household.json` (Sari persona, fictional) with `province`, `adults`, `children`, `child_factor_permille`, `food_budget`, `favorite_recipe_ids`, `demo_snapshot_prev`, `demo_snapshot_now`.
   - _Requirements: 3.2, 3.5, 6.1, 13.1_
 
-- [ ] 5. Price import and resolution
-  - [ ] 5.1 `scripts/import_prices.py` → `data/prices/<province>/<YYYY-MM>.json` with `price_snapshot_id = '<province>:<YYYY-MM>:<first 8 hex of sha256 of canonical JSON>'`.
-  - [ ] 5.2 `engine/prices.py` priority resolver with source tags; `MissingPriceError`; staleness flag for reference estimates older than 3 months.
-  - [ ] 5.3 Property P11.
+- [x] 5. Price import and resolution
+  - [x] 5.1 `scripts/import_prices.py` → `data/prices/<province>/<YYYY-MM>.json` with `price_snapshot_id = '<province>:<YYYY-MM>:<first 8 hex of sha256 of canonical JSON>'`.
+  - [x] 5.2 `engine/prices.py` priority resolver with source tags; `MissingPriceError`; staleness flag for reference estimates older than 3 months.
+  - [x] 5.3 Property P11.
   - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5, 3.6_
 
-- [ ] 6. Recipe costing
-  - [ ] 6.1 `engine/costing.py` line and recipe cost with household portion factor.
-  - [ ] 6.2 Hand-checked fixture test using worked example from design.md; properties P2, P3.
+- [x] 6. Recipe costing
+  - [x] 6.1 `engine/costing.py` line and recipe cost with household portion factor.
+  - [x] 6.2 Hand-checked fixture test using worked example from design.md; properties P2, P3.
   - _Requirements: 2.4, 4.1, 4.2, 4.3, 4.4_
 
-- [ ] 7. Delta and drivers
-  - [ ] 7.1 `engine/delta.py` compare two periods, basis points, ranked drivers.
-  - [ ] 7.2 Property P4; zero-previous-cost test.
+- [x] 7. Delta and drivers
+  - [x] 7.1 `engine/delta.py` compare two periods, basis points, ranked drivers.
+  - [x] 7.2 Property P4; zero-previous-cost test.
   - _Requirements: 5.1, 5.2, 5.3, 5.4_
 
-- [ ] 8. Swaps
-  - [ ] 8.1 `engine/swaps.py` evaluate rules, filter positive savings.
-  - [ ] 8.2 Property P5.
+- [x] 8. Swaps
+  - [x] 8.1 `engine/swaps.py` evaluate rules, filter positive savings.
+  - [x] 8.2 Property P5.
   - _Requirements: 6.1, 6.2, 6.3, 6.4_
 
-- [ ] 9. Planner
-  - [ ] 9.1 Baseline rotation with weekly cap and staples.
-  - [ ] 9.2 Candidate actions with disruption values (swap=1, replace=2), total ordering by `(-savings_per_disruption, disruption, action_id)`, zero-savings candidates excluded, sequential application, infeasible result with shortfall.
-  - [ ] 9.3 Properties P6, P7, P8.
+- [x] 9. Planner
+  - [x] 9.1 Baseline rotation with weekly cap and staples.
+  - [x] 9.2 Candidate actions with disruption values (swap=1, replace=2), total ordering by `(-savings_per_disruption, disruption, action_id)`, zero-savings candidates excluded, sequential application, infeasible result with shortfall.
+  - [x] 9.3 Properties P6, P7, P8.
   - _Requirements: 7.1–7.9_
 
 - [ ] 10. Shopping list
