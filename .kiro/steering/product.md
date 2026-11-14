@@ -11,6 +11,9 @@ Tagline: **"Downgrade the bill, not your life."** (ID: *"Turun harga, bukan turu
 ## Problem
 Food prices in Indonesia move fast and unevenly (e.g. in Nov 2026 bird's-eye chili hit Rp103,500/kg while large red chili fell 10%). Families cook the same dishes out of habit, so a dish can quietly blow the monthly food budget while a similar one stays cheap. Budgeting apps only track money already spent. Recipe apps ignore prices. Nobody re-prices a family's *actual* meals at the ingredient level.
 
+## Market
+Global ambition, staged rollout: **Indonesia first → Southeast Asia (Malaysia, Philippines, Vietnam, Thailand) → anywhere a government publishes food prices.** Keep the engine market-agnostic: currency, units, commodities and price sources are data, not code.
+
 ## Primary persona
 Sari, Tangerang, 2 adults + 2 children, food budget Rp3,000,000/month, household income ~Rp20,000,000, fixed installments ~Rp4,000,000. Cooks 10–15 home dishes in rotation. Has no time to track expenses.
 

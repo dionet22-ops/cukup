@@ -39,3 +39,13 @@ inclusion: always
 - English for code, comments, docs, commits. UI copy in Bahasa Indonesia with English demo toggle.
 - Conventional Commits (`feat(engine): ...`).
 - API responses that contain money include `"currency": "IDR"` and a `price_snapshot_id` for auditability.
+
+## Shell on this machine (Windows, PowerShell 5)
+- Run **one command per shell call**. Never chain with `&&` or `cd ... &&` (PowerShell 5 breaks and echoes garbage). Use the tool's working-directory option instead of `cd`.
+- Prefer writing files directly over generator commands when both work.
+- For long-running servers, do not start them from the agent; tell Dion the command instead.
+
+## Running tests (reliable on this machine)
+- Run exactly: `python scripts/hooks/engine_guard.py` from the project root (one command, no pipes/redirects).
+- It runs the whole backend suite and writes the full output as UTF-8 to `test_output.txt` in the project root. Read that file with the file-read tool; never rely on terminal echo.
+- Exit code 0 = all tests passed. The Engine Guard hook runs the same script automatically after engine/test file saves.

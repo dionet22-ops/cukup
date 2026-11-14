@@ -21,3 +21,6 @@ dist/
 Thumbs.db
 
 # NOTE: never ignore .kiro/ — it is required for Kiroween judging.
+
+# test artifacts
+test_output.txt

@@ -1,17 +1,17 @@
 # Implementation Plan: Cukup Engine
 
-- [ ] 0. Verify data sources (no code)
+- [x] 0. Verify data sources (no code) — see docs/DATA_SOURCES.md
   - Check data.go.id monthly provincial consumer price datasets: license, format, latest month, commodity list.
   - Check BI PIHPS export/terms. Record findings in `docs/KIRO_USAGE.md` and update design open questions.
   - _Requirements: 3.1_
 
-- [ ] 1. Scaffold backend
+- [x] 1. Scaffold backend
   - `backend/` with uv, FastAPI, SQLModel, pytest, hypothesis, ruff; `app/main.py` health endpoint; CI-free local test run passes.
   - _Requirements: 10.1_
 
-- [ ] 2. Money core
-  - [ ] 2.1 `engine/money.py`: `Rupiah`, `div_round_half_up`, `EngineValidationError`.
-  - [ ] 2.2 Unit tests + property P1.
+- [x] 2. Money core
+  - [x] 2.1 `engine/money.py`: `Rupiah`, `div_round_half_up`, `EngineValidationError`.
+  - [x] 2.2 Unit tests + property P1.
   - _Requirements: 1.1, 1.2, 1.4_
 
 - [ ] 3. Units and domain types
@@ -21,19 +21,20 @@
 
 - [ ] 4. Seed data (fictional household, public prices)
   - [ ] 4.1 `data/seed/commodities.json` (~25 commodities) and `recipes.json` (start with 8 dishes incl. sayur asam, sayur lodeh, brongkos, telur balado, tempe orek, ayam goreng, tumis kangkung, sop ayam).
-  - [ ] 4.2 `reference_prices.json` for ingredients without official data, each with a note.
-  - [ ] 4.3 `swap_rules.json` (~10 curated rules).
-  - _Requirements: 3.2, 6.1_
+  - [ ] 4.2 `data/seed/reference_prices.json` for ingredients without official data; each entry has `commodity_id`, `price_per_ref_unit` (int rupiah), `basis_note`, `as_of` (YYYY-MM).
+  - [ ] 4.3 `data/seed/swap_rules.json` (~10 curated rules).
+  - [ ] 4.4 `data/seed/demo_household.json` (Sari persona, fictional) with `province`, `adults`, `children`, `child_factor_permille`, `food_budget`, `favorite_recipe_ids`, `demo_snapshot_prev`, `demo_snapshot_now`.
+  - _Requirements: 3.2, 3.5, 6.1, 13.1_
 
 - [ ] 5. Price import and resolution
-  - [ ] 5.1 `scripts/import_prices.py` → `data/prices/<province>/<YYYY-MM>.json` with snapshot id.
-  - [ ] 5.2 `engine/prices.py` priority resolver with source tags; `MissingPriceError`.
+  - [ ] 5.1 `scripts/import_prices.py` → `data/prices/<province>/<YYYY-MM>.json` with `price_snapshot_id = '<province>:<YYYY-MM>:<first 8 hex of sha256 of canonical JSON>'`.
+  - [ ] 5.2 `engine/prices.py` priority resolver with source tags; `MissingPriceError`; staleness flag for reference estimates older than 3 months.
   - [ ] 5.3 Property P11.
-  - _Requirements: 3.1, 3.2, 3.3, 3.4_
+  - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5, 3.6_
 
 - [ ] 6. Recipe costing
   - [ ] 6.1 `engine/costing.py` line and recipe cost with household portion factor.
-  - [ ] 6.2 Hand-checked fixture test; properties P2, P3.
+  - [ ] 6.2 Hand-checked fixture test using worked example from design.md; properties P2, P3.
   - _Requirements: 2.4, 4.1, 4.2, 4.3, 4.4_
 
 - [ ] 7. Delta and drivers
@@ -48,28 +49,43 @@
 
 - [ ] 9. Planner
   - [ ] 9.1 Baseline rotation with weekly cap and staples.
-  - [ ] 9.2 Candidate actions, fixed ordering, sequential application, infeasible result with shortfall.
+  - [ ] 9.2 Candidate actions with disruption values (swap=1, replace=2), total ordering by `(-savings_per_disruption, disruption, action_id)`, zero-savings candidates excluded, sequential application, infeasible result with shortfall.
   - [ ] 9.3 Properties P6, P7, P8.
-  - _Requirements: 7.1–7.7_
+  - _Requirements: 7.1–7.9_
 
-- [ ] 10. Determinism
-  - [ ] 10.1 Canonical JSON serializer (sorted keys, stable ordering).
-  - [ ] 10.2 Property P9.
+- [ ] 10. Shopping list
+  - [ ] 10.1 `engine/shopping.py`: aggregate qty per commodity across week slots and staples, cost per line, total reconciles.
+  - [ ] 10.2 Unit test with hand-checked totals; property P12.
+  - _Requirements: 11.1–11.5_
+
+- [ ] 11. Market movers
+  - [ ] 11.1 `engine/market.py`: compare two snapshots for household's favorite commodities, compute rupiah impact on plan, sort by abs(impact) then commodity_id.
+  - [ ] 11.2 Unit test; property P13; test for missing-commodity path.
+  - _Requirements: 12.1–12.5_
+
+- [ ] 12. Budget impact
+  - [ ] 12.1 `engine/budget.py`: `budget_impact(plan_total, food_envelope) -> BudgetImpact`; stub functions for Dompet/Tunda (deferred to their own specs).
+  - [ ] 12.2 Unit tests; property P14.
+  - _Requirements: 10.3_ (no money in routers)
+
+- [ ] 13. Determinism
+  - [ ] 13.1 Canonical JSON serializer (sorted keys, stable ordering).
+  - [ ] 13.2 Property P9.
   - _Requirements: 9.1, 9.2_
 
-- [ ] 11. Explainer
-  - [ ] 11.1 `explain/guard.py` number extraction + normalization.
-  - [ ] 11.2 `TemplateExplainer` (ID + EN).
-  - [ ] 11.3 `LLMExplainer` interface behind `EXPLAINER_PROVIDER` (implementation deferred until provider is chosen).
-  - [ ] 11.4 Property P10.
-  - _Requirements: 8.1–8.4_
+- [ ] 14. Explainer
+  - [ ] 14.1 `explain/guard.py` number extraction + normalization per the pattern list in design.md (Rp formats, rb/ribu, juta, K, percent→bps, ranges, word-form rejection).
+  - [ ] 14.2 `TemplateExplainer` (ID + EN).
+  - [ ] 14.3 `LLMExplainer` interface behind `EXPLAINER_PROVIDER` (implementation deferred until provider is chosen).
+  - [ ] 14.4 Property P10.
+  - _Requirements: 8.1–8.5_
 
-- [ ] 12. API
-  - [ ] 12.1 Routers for prices, dish cost, delta, swaps, plan, explain.
-  - [ ] 12.2 Error mapping (422/409) and API tests.
+- [ ] 15. API
+  - [ ] 15.1 Routers for prices, dish cost, delta, swaps, plan, shopping list, market movers, budget impact, explain.
+  - [ ] 15.2 Error mapping (422/409) and API tests.
   - _Requirements: 10.1, 10.2, 10.3_
 
-- [ ] 13. Demo fixture
-  - [ ] 13.1 `data/seed/demo_household.json` (Sari persona, fictional) and two price periods so the demo shows "sayur asam up, lodeh stable".
-  - [ ] 13.2 End-to-end test of the demo story through the API.
-  - _Requirements: 4, 5, 6, 7_
+- [ ] 16. Demo fixture and end-to-end test
+  - [ ] 16.1 Confirm `data/seed/demo_household.json` and two pinned price snapshot files produce stable output.
+  - [ ] 16.2 End-to-end test of the demo story through the API (onboarding → cost change → drivers → swaps → plan → shopping list → budget impact).
+  - _Requirements: 13.1–13.4_
