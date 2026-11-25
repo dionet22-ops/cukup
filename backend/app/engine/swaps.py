@@ -11,7 +11,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from app.engine.costing import recipe_cost
-from app.engine.money import Rupiah, div_round_half_up
+from app.engine.money import EngineValidationError, Rupiah, div_round_half_up
 from app.engine.prices import MissingPriceError, PriceResolver
 from app.engine.units import Commodity, Household, Recipe, RecipeLine, SwapRule
 
@@ -131,6 +131,27 @@ def evaluate(
         flavor_note_id=rule.flavor_note_id,
         flavor_note_en=rule.flavor_note_en,
     )
+
+
+def monthly_impact(savings_per_meal: Rupiah, occurrences: int) -> Rupiah:
+    """Monthly savings of a swap: savings per family meal times meals in the plan.
+
+    Args:
+        savings_per_meal: Rupiah saved per family meal (non-negative int).
+        occurrences:      Number of slots using the dish in the month plan (non-negative int).
+
+    Returns:
+        savings_per_meal * occurrences, in Rupiah.
+
+    Raises:
+        EngineValidationError: Negative or non-int arguments.
+    """
+    for name, value in (("savings_per_meal", savings_per_meal), ("occurrences", occurrences)):
+        if isinstance(value, bool) or not isinstance(value, int):
+            raise EngineValidationError(f"monthly_impact: {name} must be an int, got {value!r}")
+        if value < 0:
+            raise EngineValidationError(f"monthly_impact: {name} must be non-negative, got {value}")
+    return savings_per_meal * occurrences
 
 
 def evaluate_all(

@@ -1,0 +1,143 @@
+{
+ "telur_balado": {
+  "prev": 13971,
+  "now": 14821,
+  "delta": 850,
+  "bps": 608,
+  "drivers": [
+   [
+    "cabai_merah_keriting",
+    651
+   ],
+   [
+    "bawang_merah",
+    293
+   ],
+   [
+    "telur_ayam_ras",
+    -144
+   ]
+  ]
+ },
+ "ayam_goreng_bumbu_kuning": {
+  "prev": 24908,
+  "now": 24826,
+  "delta": -82,
+  "bps": -33,
+  "drivers": [
+   [
+    "daging_ayam_ras",
+    -540
+   ],
+   [
+    "bawang_merah",
+    390
+   ],
+   [
+    "bawang_putih",
+    43
+   ]
+  ]
+ },
+ "sambal_goreng_ayam": {
+  "prev": 27015,
+  "now": 27724,
+  "delta": 709,
+  "bps": 262,
+  "drivers": [
+   [
+    "cabai_merah_keriting",
+    814
+   ],
+   [
+    "daging_ayam_ras",
+    -432
+   ],
+   [
+    "bawang_merah",
+    293
+   ]
+  ]
+ },
+ "sayur_lodeh": {
+  "prev": 18389,
+  "now": 18421,
+  "delta": 32,
+  "bps": 17,
+  "drivers": [
+   [
+    "cabai_merah_besar",
+    -309
+   ],
+   [
+    "bawang_merah",
+    293
+   ],
+   [
+    "bawang_putih",
+    34
+   ]
+  ]
+ },
+ "sayur_asam": {
+  "prev": 10269,
+  "now": 10467,
+  "delta": 198,
+  "bps": 193,
+  "drivers": [
+   [
+    "bawang_merah",
+    195
+   ],
+   [
+    "cabai_rawit_merah",
+    -27
+   ],
+   [
+    "bawang_putih",
+    22
+   ]
+  ]
+ },
+ "plan_total": 1391358,
+ "plan_changes": 0,
+ "tight": {
+  "total": 1242402,
+  "feasible": true,
+  "changes": [
+   [
+    "swap:ayam_goreng_bumbu_kuning:swap_ayam_to_tempe_plant",
+    148956
+   ]
+  ]
+ },
+ "shop_total": 329073,
+ "movers": [
+  [
+   "cabai_merah_keriting",
+   1228,
+   17577
+  ],
+  [
+   "bawang_merah",
+   1757,
+   17550
+  ],
+  [
+   "daging_ayam_ras",
+   -291,
+   -11664
+  ],
+  [
+   "cabai_merah_besar",
+   -1396,
+   -3708
+  ],
+  [
+   "bawang_putih",
+   375,
+   2035
+  ]
+ ],
+ "total_impact": 20503
+}

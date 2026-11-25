@@ -114,6 +114,13 @@ class AppliedChange:
         disruption:     1 for swap, 2 for replace.
         description_id: Human-readable description in Bahasa Indonesia.
         description_en: Human-readable description in English.
+        recipe_id:      Recipe the change applies to (swap: the swapped recipe;
+                        replace: the recipe removed from the slot).
+        from_commodity: Swap only: commodity replaced.
+        to_commodity:   Swap only: commodity substituted in.
+        rule_id:        Swap only: SwapRule.id.
+        slot_index:     Replace only: 0-based slot index.
+        replacement_recipe_id: Replace only: recipe placed in the slot.
     """
 
     action_id: str
@@ -122,6 +129,12 @@ class AppliedChange:
     disruption: int
     description_id: str
     description_en: str
+    recipe_id: str | None = None
+    from_commodity: str | None = None
+    to_commodity: str | None = None
+    rule_id: str | None = None
+    slot_index: int | None = None
+    replacement_recipe_id: str | None = None
 
 
 @dataclass(frozen=True)
@@ -134,7 +147,9 @@ class MonthPlan:
         total:     Total plan cost = sum(slot costs) + staple_cost_per_day * days.
         feasible:  True if total <= budget after all changes.
         shortfall: total - budget if not feasible, else 0.
-        budget:    The budget passed in.
+        budget:    The budget passed in (the "lauk & sayur" envelope).
+        baseline_total: Plan cost before any change (Rupiah).
+                   Invariant: total == baseline_total - sum(change.savings).
     """
 
     slots: tuple[SlotAssignment, ...]
@@ -143,6 +158,7 @@ class MonthPlan:
     feasible: bool
     shortfall: Rupiah
     budget: Rupiah
+    baseline_total: Rupiah
 
 
 # ---------------------------------------------------------------------------
@@ -342,6 +358,8 @@ def _build_swap_candidates(
                     extra={
                         "recipe_id": recipe_id,
                         "rule_id": rule.id,
+                        "from_commodity": swap_result.from_commodity,
+                        "to_commodity": swap_result.to_commodity,
                         "cost_after_per_slot": cost_after_per_slot,
                     },
                 )
@@ -491,6 +509,7 @@ def plan(request: PlanRequest) -> MonthPlan:
             feasible=True,
             shortfall=0,
             budget=request.budget,
+            baseline_total=baseline_total,
         )
 
     # --- Build week_counts for replace candidates ---
@@ -575,6 +594,10 @@ def plan(request: PlanRequest) -> MonthPlan:
                     disruption=candidate.disruption,
                     description_id=candidate.description_id,
                     description_en=candidate.description_en,
+                    recipe_id=recipe_id,
+                    from_commodity=extra["from_commodity"],
+                    to_commodity=extra["to_commodity"],
+                    rule_id=extra["rule_id"],
                 )
             )
 
@@ -608,6 +631,9 @@ def plan(request: PlanRequest) -> MonthPlan:
                     disruption=candidate.disruption,
                     description_id=candidate.description_id,
                     description_en=candidate.description_en,
+                    recipe_id=current_slot.recipe_id,
+                    slot_index=slot_index,
+                    replacement_recipe_id=replacement_recipe_id,
                 )
             )
 
@@ -623,4 +649,5 @@ def plan(request: PlanRequest) -> MonthPlan:
         feasible=feasible,
         shortfall=shortfall,
         budget=request.budget,
+        baseline_total=baseline_total,
     )

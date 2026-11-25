@@ -208,6 +208,18 @@
         "chatSessionId": "sess_feedb534-7f0e-4000-9aa6-0d4237c689f6",
         "timestamp": 1794657992715
       }
+    ],
+    "10. Shopping list": [
+      {
+        "executionId": "1bd0b1a0-adad-407c-88a3-dbde7515ed97",
+        "chatSessionId": "sess_feedb534-7f0e-4000-9aa6-0d4237c689f6",
+        "timestamp": 1794659757324
+      },
+      {
+        "executionId": "9329495f-a8b7-495a-b7b4-a2556ec0c5b5",
+        "chatSessionId": "sess_feedb534-7f0e-4000-9aa6-0d4237c689f6",
+        "timestamp": 1794660453284
+      }
     ]
   }
 }

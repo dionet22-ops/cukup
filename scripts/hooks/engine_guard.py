@@ -18,7 +18,7 @@ def main() -> int:
         return 0
     try:
         result = subprocess.run(
-            ["uv", "run", "pytest", "-q", "-x", "tests"],
+            ["uv", "run", "pytest", "-q", "-x", *(sys.argv[1:] or ["tests"])],
             cwd=BACKEND, capture_output=True, text=True, timeout=170,
         )
     except FileNotFoundError:

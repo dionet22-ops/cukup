@@ -1,0 +1,160 @@
+/** Original line icons drawn for Cukup (24×24, currentColor). Decorative unless labelled. */
+
+import type { ReactNode, SVGProps } from "react";
+
+type IconProps = SVGProps<SVGSVGElement> & { title?: string };
+
+function Svg({ title, children, ...rest }: IconProps & { children: ReactNode }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      width="24"
+      height="24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden={title ? undefined : true}
+      role={title ? "img" : undefined}
+      focusable="false"
+      {...rest}
+    >
+      {title ? <title>{title}</title> : null}
+      {children}
+    </svg>
+  );
+}
+
+export const IconHome = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M4 11l8-6 8 6v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z" />
+  </Svg>
+);
+export const IconCalendar = (p: IconProps) => (
+  <Svg {...p}>
+    <rect x="4" y="5" width="16" height="15" rx="2" />
+    <path d="M4 10h16M9 3v4M15 3v4" />
+  </Svg>
+);
+export const IconWallet = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M4 7h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z" />
+    <path d="M4 7l11-3v3M16 13h2" />
+  </Svg>
+);
+export const IconRadar = (p: IconProps) => (
+  <Svg {...p}>
+    <circle cx="12" cy="12" r="8" />
+    <circle cx="12" cy="12" r="4" />
+    <path d="M12 12l5-5" />
+  </Svg>
+);
+export const IconHourglass = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M7 4h10M7 20h10M8 4c0 5 8 5 8 8s-8 3-8 8M16 4c0 5-8 5-8 8s8 3 8 8" />
+  </Svg>
+);
+export const IconGear = (p: IconProps) => (
+  <Svg {...p}>
+    <circle cx="12" cy="12" r="3" />
+    <path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1" />
+  </Svg>
+);
+export const IconArrowUp = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M12 19V5M6 11l6-6 6 6" />
+  </Svg>
+);
+export const IconArrowDown = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M12 5v14M6 13l6 6 6-6" />
+  </Svg>
+);
+export const IconFlat = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M5 12h14M15 8l4 4-4 4" />
+  </Svg>
+);
+export const IconCheck = (p: IconProps) => (
+  <Svg {...p}>
+    <circle cx="12" cy="12" r="8" />
+    <path d="M8.5 12.5l2.5 2.5 4.5-5" />
+  </Svg>
+);
+export const IconTilde = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M5 13c2-3 4-3 7 0s5 3 7 0" />
+  </Svg>
+);
+export const IconPerson = (p: IconProps) => (
+  <Svg {...p}>
+    <circle cx="12" cy="8" r="3.5" />
+    <path d="M5 20c1-4 4-6 7-6s6 2 7 6" />
+  </Svg>
+);
+export const IconClock = (p: IconProps) => (
+  <Svg {...p}>
+    <circle cx="12" cy="12" r="8" />
+    <path d="M12 8v4l3 2" />
+  </Svg>
+);
+export const IconCog = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v3M12 19v3M2 12h3M19 12h3" />
+  </Svg>
+);
+export const IconCloudOff = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M7 18h10a4 4 0 0 0 .5-8A6 6 0 0 0 6.2 9.5 4.3 4.3 0 0 0 7 18zM4 4l16 16" />
+  </Svg>
+);
+export const IconChevron = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M9 6l6 6-6 6" />
+  </Svg>
+);
+export const IconPlus = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M12 5v14M5 12h14" />
+  </Svg>
+);
+export const IconMinus = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M5 12h14" />
+  </Svg>
+);
+
+// Dish illustrations (simple original pictograms chosen from recipe tags).
+export const DishEgg = (p: IconProps) => (
+  <Svg {...p}>
+    <ellipse cx="12" cy="13" rx="6" ry="7" />
+    <circle cx="12" cy="14" r="2.5" />
+  </Svg>
+);
+export const DishDrumstick = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M14 4a6 6 0 0 1 4 10l-4 1-3 3a2 2 0 1 1-3-3l3-3 1-4a6 6 0 0 1 2-4z" />
+  </Svg>
+);
+export const DishBowl = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M3 12h18a9 9 0 0 1-18 0zM8 8c0-2 2-2 2-4M13 8c0-2 2-2 2-4" />
+  </Svg>
+);
+export const DishLeaf = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M5 19c0-8 5-14 14-14 0 9-6 14-14 14zM5 19l7-7" />
+  </Svg>
+);
+export const DishBlock = (p: IconProps) => (
+  <Svg {...p}>
+    <rect x="5" y="7" width="14" height="10" rx="2" />
+    <path d="M8 10h.01M12 12h.01M16 10h.01M10 14h.01M14 14h.01" />
+  </Svg>
+);
+export const DishPot = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M4 10h16v6a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4zM2 10h20M9 6h6" />
+  </Svg>
+);

@@ -1,0 +1,320 @@
+/**
+ * Typed API client (dapur-app task 11). The only place that talks to the backend.
+ *
+ * - Live: fetch `/api/v1/*` (Vite proxies to the backend).
+ * - Offline demo: answers come from the pre-generated demo bundle (`public/demo-bundle/`), either
+ *   always (demo build, `--mode demo` or VITE_OFFLINE_DEMO=1) or as a fallback when the network
+ *   fails. Requests the bundle does not contain raise `OfflineMiss`; nothing is invented.
+ * - Every response is validated; money fields become opaque types (see lib/money.ts).
+ */
+
+import type { z } from "zod";
+
+import type { Profile } from "../state/profile";
+import { offlineStore } from "../state/offline";
+import { keyFor, withQuery } from "./canonical";
+import type { Lang } from "./format";
+import { type Rupiah, rawInt } from "./money";
+import * as S from "./schemas";
+
+// --------------------------------------------------------------------------- errors
+
+export class ApiError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = new.target.name;
+  }
+}
+
+/** HTTP 409: these ingredients have no price; the user can enter their own. */
+export class MissingPriceApiError extends ApiError {
+  readonly commodityIds: string[];
+  constructor(commodityIds: string[]) {
+    super(`missing prices: ${commodityIds.join(", ")}`);
+    this.commodityIds = commodityIds;
+  }
+}
+
+export interface ValidationIssue {
+  loc: (string | number)[];
+  msg: string;
+}
+
+/** HTTP 422 with field-level messages. */
+export class ValidationApiError extends ApiError {
+  readonly issues: ValidationIssue[];
+  constructor(issues: ValidationIssue[]) {
+    super(issues.map((i) => i.msg).join("; "));
+    this.issues = issues;
+  }
+}
+
+export class HttpError extends ApiError {
+  readonly status: number;
+  constructor(status: number) {
+    super(`HTTP ${status}`);
+    this.status = status;
+  }
+}
+
+/** The response did not match the expected shape (for example a non-integer money value). */
+export class ParseError extends ApiError {}
+
+/** No connection and the offline demo bundle has no answer for this request. */
+export class OfflineMiss extends ApiError {}
+
+// --------------------------------------------------------------------------- transport
+
+type FetchLike = (input: string, init?: RequestInit) => Promise<Response>;
+
+interface ApiConfig {
+  fetch: FetchLike;
+  bundleBase: string;
+  offlineOnly: boolean;
+}
+
+const defaultConfig = (): ApiConfig => ({
+  fetch: (input, init) => fetch(input, init),
+  bundleBase: `${import.meta.env.BASE_URL}demo-bundle/`,
+  offlineOnly: import.meta.env.MODE === "demo" || import.meta.env.VITE_OFFLINE_DEMO === "1",
+});
+
+let config = defaultConfig();
+let indexPromise: Promise<BundleIndex | null> | null = null;
+
+interface BundleIndex {
+  price_snapshot_now?: string;
+  entries: Record<string, { file: string; status: number }>;
+}
+
+/** Replace transport settings (tests). */
+export function configureApi(partial: Partial<ApiConfig>): void {
+  config = { ...config, ...partial };
+  indexPromise = null;
+}
+
+export function resetApi(): void {
+  config = defaultConfig();
+  indexPromise = null;
+}
+
+export const isOfflineOnlyBuild = (): boolean => config.offlineOnly;
+
+function loadIndex(): Promise<BundleIndex | null> {
+  if (!indexPromise) {
+    indexPromise = config
+      .fetch(`${config.bundleBase}index.json`)
+      .then((res) => (res.ok ? (res.json() as Promise<BundleIndex>) : null))
+      .catch(() => null);
+  }
+  return indexPromise;
+}
+
+/** Snapshot id the demo bundle was generated from (for the offline indicator). */
+export async function demoSnapshotId(): Promise<string | null> {
+  return (await loadIndex())?.price_snapshot_now ?? null;
+}
+
+async function fromBundle(key: string): Promise<unknown> {
+  const entry = (await loadIndex())?.entries[key];
+  if (!entry) throw new OfflineMiss(key);
+  let res: Response;
+  try {
+    res = await config.fetch(`${config.bundleBase}${entry.file}`);
+  } catch {
+    throw new OfflineMiss(key);
+  }
+  if (!res.ok) throw new OfflineMiss(key);
+  offlineStore.set(true);
+  return res.json();
+}
+
+async function errorFrom(res: Response): Promise<ApiError> {
+  let body: unknown = null;
+  try {
+    body = await res.json();
+  } catch {
+    body = null;
+  }
+  if (res.status === 409) {
+    const parsed = S.missingPriceBody.safeParse(body);
+    if (parsed.success) return new MissingPriceApiError(parsed.data.detail.commodity_ids);
+  }
+  if (res.status === 422) {
+    const parsed = S.validationBody.safeParse(body);
+    if (parsed.success) {
+      return new ValidationApiError(parsed.data.detail.map((d) => ({ loc: d.loc, msg: d.msg })));
+    }
+  }
+  return new HttpError(res.status);
+}
+
+export interface ApiResult<T> {
+  data: T;
+  /** The JSON exactly as received (used as explain facts, never re-computed). */
+  raw: unknown;
+}
+
+function parse<T extends z.ZodTypeAny>(schema: T, raw: unknown): z.output<T> {
+  try {
+    const result = schema.safeParse(raw);
+    if (!result.success) throw new ParseError(result.error.message);
+    return result.data;
+  } catch (error) {
+    if (error instanceof ParseError) throw error;
+    throw new ParseError(String(error));
+  }
+}
+
+async function call<T extends z.ZodTypeAny>(
+  schema: T,
+  method: "GET" | "POST",
+  path: string,
+  body?: unknown,
+): Promise<ApiResult<z.output<T>>> {
+  const key = keyFor(method, path, body);
+  let raw: unknown;
+  if (config.offlineOnly) {
+    raw = await fromBundle(key);
+  } else {
+    let res: Response | null;
+    try {
+      res = await config.fetch(path, {
+        method,
+        headers: body === undefined ? undefined : { "Content-Type": "application/json" },
+        body: body === undefined ? undefined : JSON.stringify(body),
+      });
+    } catch {
+      res = null;
+    }
+    if (res === null) {
+      raw = await fromBundle(key);
+    } else {
+      if (!res.ok) throw await errorFrom(res);
+      offlineStore.set(false);
+      try {
+        raw = await res.json();
+      } catch {
+        throw new ParseError("response is not JSON");
+      }
+    }
+  }
+  return { data: parse(schema, raw), raw };
+}
+
+// --------------------------------------------------------------------------- request bodies
+
+const API = "/api/v1";
+
+export function householdBody(p: Profile) {
+  return { adults: p.adults, children: p.children, child_factor_permille: p.childFactorPermille };
+}
+
+export function rankingBody(p: Profile) {
+  return {
+    household: householdBody(p),
+    recipe_ids: p.favoriteRecipeIds,
+    province: p.province,
+    period_prev: p.periodPrev,
+    period_now: p.periodNow,
+    user_overrides: p.overrides,
+  };
+}
+
+export function deltaBody(p: Profile) {
+  return {
+    household: householdBody(p),
+    province: p.province,
+    period_prev: p.periodPrev,
+    period_now: p.periodNow,
+    user_overrides: p.overrides,
+  };
+}
+
+export function swapsBody(p: Profile, recipeId: string) {
+  return {
+    household: householdBody(p),
+    recipe_id: recipeId,
+    province: p.province,
+    period: p.periodNow,
+    user_overrides: p.overrides,
+  };
+}
+
+export function planBody(p: Profile) {
+  return {
+    household: householdBody(p),
+    province: p.province,
+    period: p.periodNow,
+    favorite_recipe_ids: p.favoriteRecipeIds,
+    days: p.plan.days,
+    slots_per_day: p.plan.slotsPerDay,
+    max_per_week: p.plan.maxPerWeek,
+    budget: p.laukSayurEnvelope,
+    staples: p.plan.staples.map((s) => ({
+      commodity_id: s.commodityId,
+      qty_base_per_portion_per_day: s.qtyBasePerPortionPerDay,
+    })),
+    user_overrides: p.overrides,
+  };
+}
+
+/** Breathing Room request; `spend` is the plan total returned by the engine. */
+export function breathingRoomBody(p: Profile, spend: Rupiah) {
+  if (!p.income || !p.installments) throw new Error("income and installments are required");
+  return {
+    income_low: p.income.low,
+    income_high: p.income.high,
+    installments_low: p.installments.low,
+    installments_high: p.installments.high,
+    food_budget: p.foodBudget,
+    lauk_sayur_envelope: p.laukSayurEnvelope,
+    lauk_sayur_spend: rawInt(spend),
+  };
+}
+
+// --------------------------------------------------------------------------- endpoints
+
+export const getRecipes = () => call(S.recipesResponse, "GET", `${API}/recipes`);
+export const getCommodities = () => call(S.commoditiesResponse, "GET", `${API}/commodities`);
+export const getDemoHousehold = () => call(S.demoHouseholdResponse, "GET", `${API}/demo/household`);
+export const getPrices = (province: string, period: string) =>
+  call(S.pricesResponse, "GET", withQuery(`${API}/prices`, { province, period }));
+
+export const postRanking = (p: Profile) =>
+  call(S.rankingResponse, "POST", `${API}/dishes/ranking`, rankingBody(p));
+export const postDelta = (p: Profile, recipeId: string) =>
+  call(S.deltaResponse, "POST", `${API}/dishes/${encodeURIComponent(recipeId)}/delta`, deltaBody(p));
+export const postSwaps = (p: Profile, recipeId: string) =>
+  call(S.swapsResponse, "POST", `${API}/swaps/evaluate`, swapsBody(p, recipeId));
+export const postMonthlyImpact = (p: Profile, recipeId: string, ruleId: string) =>
+  call(S.monthlyImpactResponse, "POST", `${API}/swaps/monthly-impact`, {
+    plan: planBody(p),
+    recipe_id: recipeId,
+    rule_id: ruleId,
+  });
+export const postPlan = (p: Profile) => call(S.planResponse, "POST", `${API}/plan`, planBody(p));
+export const postShoppingList = (p: Profile, weekIndex: number) =>
+  call(S.shoppingResponse, "POST", `${API}/plan/shopping-list`, {
+    plan: planBody(p),
+    week_index: weekIndex,
+  });
+export const postMarketMovers = (p: Profile) =>
+  call(S.moversResponse, "POST", `${API}/market/movers`, {
+    plan: planBody(p),
+    period_prev: p.periodPrev,
+  });
+export const postBreathingRoom = (p: Profile, spend: Rupiah) =>
+  call(S.breathingRoomResponse, "POST", `${API}/dompet/breathing-room`, breathingRoomBody(p, spend));
+export const postHoursOfWork = (
+  monthlyIncome: number,
+  workHoursPerMonth: number,
+  items: { id: string; price: number }[],
+) =>
+  call(S.hoursResponse, "POST", `${API}/tunda/hours-of-work`, {
+    monthly_income: monthlyIncome,
+    work_hours_per_month: workHoursPerMonth,
+    items,
+  });
+export const postExplain = (kind: "dish_delta" | "plan" | "market_movers" | "budget_impact", facts: unknown, lang: Lang) =>
+  call(S.explainResponse, "POST", `${API}/explain`, { kind, facts, lang });

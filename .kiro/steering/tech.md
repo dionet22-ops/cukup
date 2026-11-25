@@ -45,7 +45,10 @@ inclusion: always
 - Prefer writing files directly over generator commands when both work.
 - For long-running servers, do not start them from the agent; tell Dion the command instead.
 
+- The agent shell already starts in the project root: never prefix commands with Set-Location/cd. Pre-approved commands (python *, npm.cmd *, Get-Content *, Get-ChildItem *, Get-Item *, Write-Output *, Start-Sleep *) only run without prompts when they are the whole command.
+
 ## Running tests (reliable on this machine)
 - Run exactly: `python scripts/hooks/engine_guard.py` from the project root (one command, no pipes/redirects).
 - It runs the whole backend suite and writes the full output as UTF-8 to `test_output.txt` in the project root. Read that file with the file-read tool; never rely on terminal echo.
+- Fast mode for one file: `python scripts/hooks/engine_guard.py tests/unit/test_x.py` (paths relative to backend/). Use it while developing; run the full suite once at the end of each task.
 - Exit code 0 = all tests passed. The Engine Guard hook runs the same script automatically after engine/test file saves.
