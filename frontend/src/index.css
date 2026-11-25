@@ -1,0 +1,55 @@
+@import "tailwindcss";
+
+/*
+ * Design tokens (dapur-app design: warm, dignified, WCAG 2.2 AA).
+ * Approximate text contrast on --color-paper (#fbf7f0), WCAG relative luminance:
+ * ink 13.9:1, ink-soft 7.1:1, brand 7.1:1, up 7.2:1. White (brand-ink) on brand: 7.6:1.
+ * Task 26.1 re-checks these with a tool and records them in docs/KIRO_USAGE.md.
+ */
+@theme {
+  --color-paper: #fbf7f0;
+  --color-card: #ffffff;
+  --color-ink: #1f2a24;
+  --color-ink-soft: #4a5750;
+  --color-line: #ddd3c2;
+  --color-brand: #1f5f45;
+  --color-brand-ink: #ffffff;
+  --color-brand-soft: #e3efe8;
+  --color-up: #8a3b12;
+  --color-up-soft: #fbeadf;
+  --color-down: #1f5f45;
+  --color-note: #fdf0d8;
+  --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+}
+
+html {
+  font-size: 16px;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  line-height: 1.45;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-brand);
+  outline-offset: 2px;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

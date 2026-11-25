@@ -53,39 +53,39 @@
   - [x] 9.3 Properties P6, P7, P8.
   - _Requirements: 7.1–7.9_
 
-- [ ] 10. Shopping list
-  - [ ] 10.1 `engine/shopping.py`: aggregate qty per commodity across week slots and staples, cost per line, total reconciles.
-  - [ ] 10.2 Unit test with hand-checked totals; property P12.
+- [x] 10. Shopping list
+  - [x] 10.1 `engine/shopping.py`: aggregate qty per commodity across week slots and staples, cost per line, total reconciles.
+  - [x] 10.2 Unit test with hand-checked totals; property P12.
   - _Requirements: 11.1–11.5_
 
-- [ ] 11. Market movers
-  - [ ] 11.1 `engine/market.py`: compare two snapshots for household's favorite commodities, compute rupiah impact on plan, sort by abs(impact) then commodity_id.
-  - [ ] 11.2 Unit test; property P13; test for missing-commodity path.
+- [x] 11. Market movers
+  - [x] 11.1 `engine/market.py`: compare two snapshots for household's favorite commodities, compute rupiah impact on plan, sort by abs(impact) then commodity_id.
+  - [x] 11.2 Unit test; property P13; test for missing-commodity path.
   - _Requirements: 12.1–12.5_
 
-- [ ] 12. Budget impact
-  - [ ] 12.1 `engine/budget.py`: `budget_impact(plan_total, food_envelope) -> BudgetImpact`; stub functions for Dompet/Tunda (deferred to their own specs).
-  - [ ] 12.2 Unit tests; property P14.
+- [x] 12. Budget impact
+  - [x] 12.1 `engine/budget.py`: `budget_impact(plan_total, food_envelope) -> BudgetImpact`; stub functions for Dompet/Tunda (deferred to their own specs).
+  - [x] 12.2 Unit tests; property P14.
   - _Requirements: 10.3_ (no money in routers)
 
-- [ ] 13. Determinism
-  - [ ] 13.1 Canonical JSON serializer (sorted keys, stable ordering).
-  - [ ] 13.2 Property P9.
+- [x] 13. Determinism
+  - [x] 13.1 Canonical JSON serializer (sorted keys, stable ordering).
+  - [x] 13.2 Property P9.
   - _Requirements: 9.1, 9.2_
 
-- [ ] 14. Explainer
-  - [ ] 14.1 `explain/guard.py` number extraction + normalization per the pattern list in design.md (Rp formats, rb/ribu, juta, K, percent→bps, ranges, word-form rejection).
-  - [ ] 14.2 `TemplateExplainer` (ID + EN).
-  - [ ] 14.3 `LLMExplainer` interface behind `EXPLAINER_PROVIDER` (implementation deferred until provider is chosen).
-  - [ ] 14.4 Property P10.
+- [x] 14. Explainer
+  - [x] 14.1 `explain/guard.py` number extraction + normalization per the pattern list in design.md (Rp formats, rb/ribu, juta, K, percent→bps, ranges, word-form rejection).
+  - [x] 14.2 `TemplateExplainer` (ID + EN).
+  - [x] 14.3 `LLMExplainer` interface behind `EXPLAINER_PROVIDER` (implementation deferred until provider is chosen).
+  - [x] 14.4 Property P10.
   - _Requirements: 8.1–8.5_
 
-- [ ] 15. API
-  - [ ] 15.1 Routers for prices, dish cost, delta, swaps, plan, shopping list, market movers, budget impact, explain.
-  - [ ] 15.2 Error mapping (422/409) and API tests.
+- [x] 15. API
+  - [x] 15.1 Routers for prices, dish cost, delta, swaps, plan, shopping list, market movers, budget impact, explain.
+  - [x] 15.2 Error mapping (422/409) and API tests.
   - _Requirements: 10.1, 10.2, 10.3_
 
-- [ ] 16. Demo fixture and end-to-end test
-  - [ ] 16.1 Confirm `data/seed/demo_household.json` and two pinned price snapshot files produce stable output.
-  - [ ] 16.2 End-to-end test of the demo story through the API (onboarding → cost change → drivers → swaps → plan → shopping list → budget impact).
+- [x] 16. Demo fixture and end-to-end test
+  - [x] 16.1 Confirm `data/seed/demo_household.json` and two pinned price snapshot files produce stable output.
+  - [x] 16.2 End-to-end test of the demo story through the API (onboarding → cost change → drivers → swaps → plan → shopping list → budget impact).
   - _Requirements: 13.1–13.4_

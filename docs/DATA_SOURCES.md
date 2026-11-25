@@ -28,3 +28,12 @@ Checked by Claude in the browser on 2026-11-14. Re-verify before any public laun
 - 21 commodities, copied verbatim from the articles (URLs inside each file). Demo "province" is `nasional` (national average) because these are the figures we can cite.
 - Real movers in this window: cabai merah keriting +12.3%, bawang merah +17.6%, beras medium I +5.4%, while cabai merah besar −14.0%, cabai rawit hijau −12.6%, ayam −2.9%, telur −2.7%. That gives an honest, data-backed swap story (keriting → merah besar).
 - Ingredients not covered by PIHPS (tempe, tahu, sayur, santan, bumbu) need prices from Dion's own market (user-provided) before they enter `reference_prices.json`. Kiro must not invent them.
+
+## Reference prices for non-PIHPS ingredients (added 2026-11-14)
+- 14 of 16 filled from government market-price portals: **SIHARTAPASTI Kota Tangerang** (14 Nov 2026, averages across reporting markets) and **DataKu Salatiga** (13 Nov 2026) for tempe and kangkung per kg. Source, date and market count are stored in each entry's `basis_note`; low-confidence entries (single market) are flagged.
+- Still null (never estimated): **kecap manis** (only a suspicious 60 ml listing) and **daun salam** (not listed).
+- These are point-in-time reference estimates (`as_of: 2026-11`) shown in the app with an "estimate" badge; users can override with their own market price.
+
+## Working hours per month for "hours of work" (added 2026-11-24)
+- Default **173 hours per month**. Source: Keputusan Menteri Tenaga Kerja dan Transmigrasi **KEP.102/MEN/VI/2004** sets the hourly wage as 1/173 of the monthly wage, https://jdih.kemnaker.go.id/peraturan/detail/289/keputusan-menteri-ketenagakerjaan-nomor-102-tahun-2004 (confirmed by Dion + Claude, 2026-11-24).
+- Used by Tunda Dulu (`hours_of_work`). Users can edit the value in onboarding step 5. The figure is shown as an estimate based on the household income entered.

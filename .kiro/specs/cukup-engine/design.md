@@ -204,3 +204,24 @@ Changes applied following the spec review (decisions by Dion + Claude):
 9. **`budget_impact` engine function specified (Req 10.1, `budget.py`).** `budget_impact(plan_total, food_envelope)` returns `remaining` and `over_by`. Routers pass through; no money arithmetic outside engine. API endpoint `POST /budget/impact` added. Property P14 added.
 
 10. **Req 13 added — Deterministic demo fixture.** `data/seed/demo_household.json` with Sari persona and two pinned `price_snapshot_id` fields. Product-level percentages ("sayur asam +38%") are illustrative; authoritative values come from the engine running on the pinned data. `DemoHousehold` dataclass added to data model.
+
+---
+
+## Change log 2026-11-24 (tasks 10-16)
+
+1. **Shopping list review.** `shopping.py` matched the design. Added validation (unknown recipe id, non-positive `days_in_week` raise `EngineValidationError`) and hand-checked tests (week of telur balado = Rp 34.583).
+2. **Market movers signature.** `market_movers` takes two `PriceResolver`s plus snapshot ids instead of raw snapshots, so reference estimates and user overrides resolve the same way as in costing. `impact = cost_now - cost_prev` on the plan's slot recipes (each rounded once per period). Ingredient swaps applied by the planner are not reflected. Commodities without a price in a period go to `missing` with `missing_in` of `prev`/`now`.
+3. **Stateless plan.** There is no `plan_id`. `/plan/shopping-list` and `/market/movers` take the same `PlanIn` body and recompute the plan, which is deterministic. No SQLite layer yet: `db/seed.py` reads the JSON seeds and verifies each snapshot id against its content.
+4. **Budget stubs.** `breathing_room` and `hours_of_work` in `budget.py` raise `NotImplementedError` until the dompet and tunda specs exist.
+5. **Determinism.** `engine/serialize.py` gives canonical JSON (sorted keys, no whitespace, floats rejected). All API responses use it.
+6. **Explainer.** Guard follows the pattern list; counting numbers 0-31 and every int in facts (and its absolute value) are allowed. English number words (hundred, thousand, million) are also rejected. Rupiah uses dot separators in both languages. `LLMExplainer` takes an injected client; no vendor SDK.
+7. **Seed data.** `daun_salam` removed from `sambal_goreng_ayam` and `sayur_lodeh` because it has no verified price (2 g, negligible). Demo favorites reduced to the five dishes whose ingredients are all priced; tumis_kangkung, tempe_orek and semur_daging need `kecap_manis`. `demo_snapshot_prev/now` now carry the full hashed ids (Req 13.2).
+8. **Demo numbers (authoritative, Req 13.4).** For 2 adults + 2 children, Oct to Nov 2026: telur balado +6,08%, sambal goreng ayam +2,62%, sayur asam +1,93%, sayur lodeh +0,17%, ayam goreng bumbu kuning -0,33%. The pitch figure "sayur asam +38%" is not reproduced by the pinned data. Baseline plan (30 days x 2 slots, rice 150 g/day) is Rp 1.391.358, under the Rp 3.000.000 budget, so the demo budget needs no changes.
+
+---
+
+## Change log 2026-11-24 (dapur-app task 3)
+
+- **Req 7.8 amended.** `MonthPlan` now carries `baseline_total` (plan cost before any change) so clients never add savings back to a total. Invariant: `total == baseline_total - sum(change.savings)`; a baseline within budget gives `total == baseline_total` and no changes (property P15).
+- `AppliedChange` gained optional structured fields (`recipe_id`, `from_commodity`, `to_commodity`, `rule_id`, `slot_index`, `replacement_recipe_id`) so the UI can build descriptions from names instead of parsing `action_id`.
+- The planner `budget` is the household's "lauk & sayur" envelope (dishes and staples), not the total food budget. Demo: Rp1.300.000 against a Rp1.391.358 baseline, which needs one change (ayam goreng bumbu kuning: ayam to tempe, saving Rp148.956, total Rp1.242.402).

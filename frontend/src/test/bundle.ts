@@ -1,0 +1,98 @@
+/**
+ * Test access to the generated demo bundle (public/demo-bundle), i.e. real backend responses
+ * produced by scripts/make_demo_bundle.py. Expected values in tests come from here.
+ */
+
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+
+import { keyFor } from "../lib/canonical";
+import { demoHouseholdResponse } from "../lib/schemas";
+import { profileFromDemo, type Profile } from "../state/profile";
+
+const DIR = resolve(process.cwd(), "public/demo-bundle");
+
+export interface BundleEntry {
+  file: string;
+  status: number;
+  request: { method: string; path: string; body: unknown };
+}
+
+export interface BundleIndex {
+  version: number;
+  price_snapshot_prev: string;
+  price_snapshot_now: string;
+  entries: Record<string, BundleEntry>;
+}
+
+export const bundleIndex = JSON.parse(readFileSync(resolve(DIR, "index.json"), "utf8")) as BundleIndex;
+
+export function bundleText(file: string): string {
+  return readFileSync(resolve(DIR, file), "utf8");
+}
+
+export function bundleJson(key: string): unknown {
+  const entry = bundleIndex.entries[key];
+  if (!entry) throw new Error(`no bundle entry for ${key}`);
+  return JSON.parse(bundleText(entry.file));
+}
+
+/** First entry whose key starts with `prefix`. */
+export function findEntry(prefix: string): [string, BundleEntry] {
+  const found = Object.entries(bundleIndex.entries).find(([key]) => key.startsWith(prefix));
+  if (!found) throw new Error(`no bundle entry starting with ${prefix}`);
+  return found;
+}
+
+export function demoProfile(): Profile {
+  const demo = demoHouseholdResponse.parse(bundleJson("GET /api/v1/demo/household"));
+  return profileFromDemo(demo.household);
+}
+
+const json = (body: string, status = 200) =>
+  new Response(body, { status, headers: { "Content-Type": "application/json" } });
+
+function serveStatic(url: string): Response | null {
+  const prefix = "/demo-bundle/";
+  if (!url.startsWith(prefix)) return null;
+  const name = url.slice(prefix.length);
+  if (name === "index.json") return json(readFileSync(resolve(DIR, "index.json"), "utf8"));
+  try {
+    return json(bundleText(name));
+  } catch {
+    return new Response("not found", { status: 404 });
+  }
+}
+
+/** Network down: API calls throw like fetch does offline; bundle files are served. */
+export function offlineFetch() {
+  return async (url: string): Promise<Response> => {
+    const file = serveStatic(url);
+    if (file) return file;
+    throw new TypeError("Failed to fetch");
+  };
+}
+
+/**
+ * Backend up: API calls are answered from the bundle by canonical key. `override` can replace a
+ * response (return a Response) for a key; unknown keys get HTTP 404.
+ */
+export function liveFetch(override?: (key: string) => Response | undefined) {
+  const calls: string[] = [];
+  const fetchImpl = async (url: string, init?: RequestInit): Promise<Response> => {
+    const file = serveStatic(url);
+    if (file) return file;
+    const method = init?.method ?? "GET";
+    const body = typeof init?.body === "string" ? (JSON.parse(init.body) as unknown) : undefined;
+    const key = keyFor(method, url, body);
+    calls.push(key);
+    const replaced = override?.(key);
+    if (replaced) return replaced;
+    const entry = bundleIndex.entries[key];
+    if (!entry) return json(JSON.stringify({ detail: "not in bundle" }), 404);
+    return json(bundleText(entry.file));
+  };
+  return Object.assign(fetchImpl, { calls });
+}
+
+export { json as jsonResponse };

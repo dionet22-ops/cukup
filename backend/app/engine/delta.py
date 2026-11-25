@@ -57,6 +57,29 @@ class CostDelta:
     drivers: tuple[IngredientContribution, ...]
 
 
+def rank_deltas(deltas: tuple[CostDelta, ...] | list[CostDelta]) -> tuple[CostDelta, ...]:
+    """Order dish cost changes for the "Bulan ini" list.
+
+    Args:
+        deltas: CostDelta values (one per dish; Rupiah and basis points as in CostDelta).
+
+    Returns:
+        A permutation of `deltas` ordered by delta_bps descending (largest increase first,
+        largest decrease last), dishes with undefined delta_bps (previous cost zero) after all
+        dishes with a defined one, ties broken by recipe_id ascending.
+    """
+    return tuple(
+        sorted(
+            deltas,
+            key=lambda d: (
+                d.delta_bps is None,
+                0 if d.delta_bps is None else -d.delta_bps,
+                d.recipe_id,
+            ),
+        )
+    )
+
+
 def compare(cost_prev: RecipeCost, cost_now: RecipeCost) -> CostDelta:
     """Compare two RecipeCost snapshots and return drivers.
 

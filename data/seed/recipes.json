@@ -46,7 +46,6 @@
       { "commodity_id": "bawang_merah",           "qty_base": 15  },
       { "commodity_id": "bawang_putih",           "qty_base": 8   },
       { "commodity_id": "lengkuas",               "qty_base": 5   },
-      { "commodity_id": "daun_salam",             "qty_base": 2   },
       { "commodity_id": "gula_pasir_lokal",       "qty_base": 5   },
       { "commodity_id": "minyak_goreng_kemasan_1","qty_base": 12  }
     ]
@@ -100,7 +99,6 @@
       { "commodity_id": "bawang_merah",           "qty_base": 15  },
       { "commodity_id": "bawang_putih",           "qty_base": 8   },
       { "commodity_id": "lengkuas",               "qty_base": 5   },
-      { "commodity_id": "daun_salam",             "qty_base": 2   },
       { "commodity_id": "cabai_merah_besar",      "qty_base": 10  },
       { "commodity_id": "minyak_goreng_kemasan_1","qty_base": 8   }
     ]

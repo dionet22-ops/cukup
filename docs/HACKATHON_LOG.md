@@ -64,3 +64,26 @@ Implemented the full deterministic planner in a single module (~360 lines, pure 
   - **P8**: higher budget → change list is a strict prefix of lower-budget list (prefix-monotone guarantee).
 
 Guard: `[100%]` — all tests pass, 0 failures. Spec: cukup-engine / task 9.
+- Tasks 7–9 done (Kiro): delta + exact driver decomposition, curated swaps (savings > 0), planner with ordered candidate actions and properties P6/P7/P8. Merged as PR #3.
+- Task 10 (shopping list) started; Kiro Free 50-credit monthly limit reached mid-task. Work paused until Kiroween credits (identity check pending) or a plan upgrade.
+- Tooling: guard accepts test paths for fast runs; Engine Guard hook now runs only unit tests on save (property suites at end of each task).
+
+## 2026-11-24
+
+- Tasks 10-16 (spec cukup-engine): reviewed and fixed `engine/shopping.py` (validation, hand-checked tests); added `engine/market.py`, `engine/budget.py`, `engine/serialize.py`; `explain/` (number guard, TemplateExplainer ID+EN, LLMExplainer stub behind EXPLAINER_PROVIDER, prompt explain_v1); `db/seed.py` loader with snapshot-id integrity check; `/api/v1` routers with 422/409 mapping; demo fixture pinned to nasional:2026-10:0e2e236f and nasional:2026-11:d85ed97f; end-to-end demo test. Properties P9, P10, P12, P13, P14 added. Full suite: 243 tests passing.
+- Data: `daun_salam` dropped from sambal_goreng_ayam and sayur_lodeh (no verified price); demo favorites limited to fully priced dishes (kecap_manis still unpriced). Task 4.2 stays open until kecap_manis and daun_salam have verified prices.
+
+## 2026-11-24 (dapur-app backend)
+
+- Spec `dapur-app` created (requirements EARS, design, tasks); decisions recorded (lauk & sayur envelope Rp1.300.000, planner settings, 173 h/month per Kepmenaker KEP.102/MEN/VI/2004, 5 priced demo dishes).
+- Task 1: node v22.23.1, npm 10.9.8 (use `npm.cmd`/`npx.cmd`; PowerShell blocks `npm.ps1`).
+- Tasks 3-8: planner `baseline_total` + structured change fields (P15); `engine/dompet.py` Breathing Room (P19); `engine/tunda.py` hours of work (P16); `rank_deltas` (P17) and `monthly_impact` (P18); endpoints `/dishes/ranking`, `/swaps/monthly-impact`, `/dompet/breathing-room`, `/tunda/hours-of-work`, `GET /commodities`; user price overrides now apply to both periods in delta/movers; demo household gains envelope, income, installments, hours and plan settings; `budget.py` stubs removed. Demo plan: baseline Rp1.391.358 over the Rp1.300.000 envelope, one swap (ayam to tempe, Rp148.956) gives Rp1.242.402. Full suite: 331 tests passing.
+
+## 2026-11-24 (dapur-app frontend, tasks 9-18)
+
+- Frontend scaffold (Vite 7, React 19, TS strict, Tailwind v4, React Router 7, TanStack Query, zod), `jalankan-frontend.cmd` (dev, or `demo` for the offline build on port 4173).
+- Opaque money types (`Rupiah`, `Bps`, `Minutes`, `Hours`) with a compile-time test that arithmetic does not compile; ESLint bans `Math.*`, `parseFloat`, `toFixed` and unwrapping money in screens and components.
+- Typed API client with zod schemas, 409/422/parse/offline errors, offline fallback to `public/demo-bundle` (43 real backend responses from `scripts/make_demo_bundle.py`, guarded by a backend staleness test).
+- Shared components (engine label, source badges, audit footer, missing-price sheet, original SVG icons), i18n ID/EN with banned-word check, device-only stores, app shell, 5-step onboarding with "Pakai keluarga demo", and "Bulan ini" ranking.
+- Backend: `GET /recipes` lists commodity ids; fixed missing provenance badges on shopping list and market movers.
+- Checks: `npm.cmd run lint` OK, `npm.cmd run build` and `build:demo` OK, Vitest 135 tests passing.
