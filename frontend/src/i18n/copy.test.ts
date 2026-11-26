@@ -25,6 +25,30 @@ describe("banned words", () => {
   });
 });
 
+describe("bento copy (Requirements 14.1, 17.3)", () => {
+  const banned = /\b(boros|irit|hemat)\b/i;
+
+  it.each([
+    ["id.json", id],
+    ["en.json", en],
+  ])("%s has no boros/irit/hemat in any value", (_name, dict) => {
+    const hits = Object.entries(dict as Record<string, string>)
+      .filter(([, text]) => banned.test(text))
+      .map(([key]) => key);
+    expect(hits).toEqual([]);
+  });
+
+  it("covers the bento areas with at least one key each", () => {
+    for (const prefix of ["bulan.", "rencana.", "minggu.", "detail.", "pasar.", "harga.", "dompet.", "tunda."]) {
+      expect(Object.keys(id).some((k) => k.startsWith(prefix)), prefix).toBe(true);
+    }
+  });
+
+  it('uses "Sisa uang bebas" for dompet.free in id', () => {
+    expect(id["dompet.free"]).toBe("Sisa uang bebas");
+  });
+});
+
 describe("dictionaries", () => {
   it("have identical keys", () => {
     expect(Object.keys(en).sort()).toEqual(Object.keys(id).sort());

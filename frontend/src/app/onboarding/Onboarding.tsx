@@ -56,7 +56,7 @@ export function Onboarding() {
       }
     }
     profileStore.set(toProfile(draft, periods, skipMoney));
-    navigate("/", { replace: true });
+    navigate("/app", { replace: true });
   };
 
   const next = () => {

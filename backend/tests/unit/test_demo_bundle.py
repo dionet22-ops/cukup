@@ -46,7 +46,7 @@ def test_bundle_covers_the_demo_requests(tmp_path: Path) -> None:
     assert sum(k.startswith("POST /api/v1/dishes/ranking ") for k in keys) == 1
     for recipe_id in demo["favorite_recipe_ids"]:
         assert any(k.startswith(f"POST /api/v1/dishes/{recipe_id}/delta ") for k in keys)
-    assert sum(k.startswith("POST /api/v1/plan/shopping-list ") for k in keys) == 5
+    assert sum(k.startswith("POST /api/v1/plan/shopping-list ") for k in keys) == 15  # 5 weeks x 3 variants
     assert sum(k.startswith("POST /api/v1/dompet/breathing-room ") for k in keys) == 2
     for entry in index["entries"].values():
         assert (tmp_path / entry["file"]).is_file()

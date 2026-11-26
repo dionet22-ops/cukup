@@ -411,7 +411,19 @@ def plan_shopping_list(req: ShoppingRequest) -> Response:
         )
     days_in_week = min(7, bundle.days - first_day)
     week_slots = [s for s in bundle.month.slots if first_day <= s.day < first_day + days_in_week]
+    swap_rules = {r.id: r for r in bundle.catalog.swap_rules}
+    accepted = None if req.accepted_swaps is None else frozenset(req.accepted_swaps)
+    # Applied swaps bring in their to_commodity, which must be priced (HTTP 409 otherwise).
+    swap_targets = {
+        swap_rules[s.swap_rule_id].to_commodity
+        for s in week_slots
+        if s.swap_rule_id in swap_rules
+        and (accepted is None or f"swap:{s.recipe_id}:{s.swap_rule_id}" in accepted)
+    }
+    _ensure_prices(bundle.resolver, swap_targets)
     result = shopping_list(
+        swap_rules=swap_rules,
+        accepted_swap_ids=accepted,
         week_slots=week_slots,
         recipes=bundle.catalog.recipes,
         staples=bundle.staples,

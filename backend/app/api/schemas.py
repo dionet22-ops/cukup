@@ -11,6 +11,7 @@ Count = Annotated[int, Field(strict=True, ge=0, le=20)]
 Slug = Annotated[str, Field(pattern=r"^[a-z0-9_-]{1,40}$")]
 Period = Annotated[str, Field(pattern=r"^\d{4}-(0[1-9]|1[0-2])$")]
 CommodityId = Annotated[str, Field(pattern=r"^[a-z0-9_]{1,60}$")]
+SwapActionId = Annotated[str, Field(pattern=r"^swap:[a-z0-9_-]{1,60}:[a-z0-9_-]{1,60}$")]
 Overrides = dict[CommodityId, Annotated[int, Field(strict=True, gt=0)]]
 
 
@@ -78,6 +79,8 @@ class PlanIn(_Strict):
 class ShoppingRequest(_Strict):
     plan: PlanIn
     week_index: Annotated[int, Field(strict=True, ge=0, le=8)]
+    # None (omitted) = every swap the planner made; [] = none; a list = only those.
+    accepted_swaps: list[SwapActionId] | None = Field(default=None, max_length=50)
 
 
 class MoversRequest(_Strict):

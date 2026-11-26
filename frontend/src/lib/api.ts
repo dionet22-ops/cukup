@@ -12,6 +12,7 @@ import type { z } from "zod";
 
 import type { Profile } from "../state/profile";
 import { offlineStore } from "../state/offline";
+import { type SwapChoices, swapsStore } from "../state/swaps";
 import { keyFor, withQuery } from "./canonical";
 import type { Lang } from "./format";
 import { type Rupiah, rawInt } from "./money";
@@ -294,10 +295,24 @@ export const postMonthlyImpact = (p: Profile, recipeId: string, ruleId: string) 
     rule_id: ruleId,
   });
 export const postPlan = (p: Profile) => call(S.planResponse, "POST", `${API}/plan`, planBody(p));
-export const postShoppingList = (p: Profile, weekIndex: number) =>
+/** Sorted swap action ids ("swap:<recipe>:<rule>") from the swaps store; the shopping-list key part. */
+export function acceptedSwapIds(choices: SwapChoices = swapsStore.get()): string[] {
+  return choices.accepted.map((a) => `swap:${a.recipeId}:${a.ruleId}`).sort();
+}
+
+/**
+ * `accepted` is always an explicit sorted list (default: from the swaps store; [] means none),
+ * matching the demo-bundle generator. Pass `null` to omit the field (backend: all planner swaps).
+ */
+export const postShoppingList = (
+  p: Profile,
+  weekIndex: number,
+  accepted: readonly string[] | null = acceptedSwapIds(),
+) =>
   call(S.shoppingResponse, "POST", `${API}/plan/shopping-list`, {
     plan: planBody(p),
     week_index: weekIndex,
+    ...(accepted === null ? {} : { accepted_swaps: [...accepted].sort() }),
   });
 export const postMarketMovers = (p: Profile) =>
   call(S.moversResponse, "POST", `${API}/market/movers`, {

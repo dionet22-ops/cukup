@@ -1,0 +1,64 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+
+import { screen, within } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
+
+import { configureApi } from "../lib/api";
+import { profileStore } from "../state/profile";
+import { demoProfile, liveFetch } from "../test/bundle";
+import { renderApp } from "../test/render";
+
+describe("routing", () => {
+  it("renders the Landing in English at /", async () => {
+    configureApi({ fetch: liveFetch(), offlineOnly: false });
+    renderApp("/");
+
+    expect(await screen.findByRole("heading", { level: 1, name: "Downgrade the bill, not your life." })).toBeInTheDocument();
+    expect(document.documentElement.lang).toBe("en");
+  });
+
+  it("renders the Shell at /app", async () => {
+    configureApi({ fetch: liveFetch(), offlineOnly: false });
+    profileStore.set(demoProfile());
+    renderApp("/app");
+
+    expect(await screen.findByRole("navigation", { name: "Navigasi utama" })).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Downgrade the bill, not your life." })).toBeNull();
+  });
+
+  it("links 'Open the app' to /app", async () => {
+    configureApi({ fetch: liveFetch(), offlineOnly: false });
+    renderApp("/");
+
+    expect(await screen.findByRole("link", { name: "Open the app" })).toHaveAttribute("href", "/app");
+  });
+
+  it("declares /app as the manifest start_url", () => {
+    const manifest = JSON.parse(readFileSync(resolve(process.cwd(), "public/manifest.webmanifest"), "utf8")) as {
+      start_url: string;
+    };
+    expect(manifest.start_url).toBe("/app");
+  });
+});
+
+describe("landing content", () => {
+  it("shows nine tiles, six why points, eleven micro-app tiles and the fictional-household footer", async () => {
+    configureApi({ fetch: liveFetch(), offlineOnly: false });
+    const { container } = renderApp("/");
+    await screen.findByRole("heading", { level: 1, name: "Downgrade the bill, not your life." });
+
+    const overview = container.querySelector("#overview") as HTMLElement;
+    expect(overview.querySelectorAll(".rounded-tile")).toHaveLength(9);
+
+    const why = container.querySelector("#why") as HTMLElement;
+    expect(within(why).getAllByRole("listitem")).toHaveLength(6);
+
+    const apps = container.querySelector("#apps") as HTMLElement;
+    expect(within(apps).getAllByRole("article")).toHaveLength(11);
+    expect(within(apps).getAllByText("Live in the demo")).toHaveLength(4);
+    expect(within(apps).getAllByText("Coming next")).toHaveLength(7);
+
+    expect(within(container.querySelector("footer") as HTMLElement).getByText("Demo household is fictional.")).toBeInTheDocument();
+  });
+});

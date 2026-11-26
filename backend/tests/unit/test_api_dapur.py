@@ -302,3 +302,78 @@ def test_new_endpoints_are_byte_deterministic() -> None:
         first = client.post(f"/api/v1{path}", json=body).content
         second = client.post(f"/api/v1{path}", json=body).content
         assert first == second, path
+
+
+# --------------------------------------------------------------------------- accepted swaps (bento-ui 1.9)
+
+
+def _swap_week_and_action() -> tuple[int, str]:
+    plan = _post("/plan", PLAN)["plan"]
+    (change,) = plan["changes"]
+    action_id = f"swap:{change['recipe_id']}:{change['rule_id']}"
+    week = next(s["day"] for s in plan["slots"] if s.get("swap_rule_id") == change["rule_id"]) // 7
+    return week, action_id
+
+
+def _shopping_qty(body: dict, commodity_id: str) -> int | None:
+    lines = _post("/plan/shopping-list", body)["shopping_list"]["lines"]
+    return next((ln["total_qty_base"] for ln in lines if ln["commodity_id"] == commodity_id), None)
+
+
+def test_shopping_list_accepted_swaps_omitted_applies_every_plan_swap() -> None:
+    week, _ = _swap_week_and_action()
+    body = {"plan": PLAN, "week_index": week}
+    assert _shopping_qty(body, "tempe") is not None
+
+
+def test_shopping_list_accepted_swaps_empty_applies_none() -> None:
+    week, _ = _swap_week_and_action()
+    body = {"plan": PLAN, "week_index": week, "accepted_swaps": []}
+    assert _shopping_qty(body, "tempe") is None
+    assert _shopping_qty(body, "daging_ayam_ras") is not None
+
+
+def test_shopping_list_accepted_swaps_with_plan_swap_id_matches_omitted() -> None:
+    week, action_id = _swap_week_and_action()
+    omitted = _post("/plan/shopping-list", {"plan": PLAN, "week_index": week})
+    accepted = _post("/plan/shopping-list", {"plan": PLAN, "week_index": week, "accepted_swaps": [action_id]})
+    assert accepted == omitted
+
+
+@pytest.mark.parametrize("bad_id", ["swap:Ayam:rule", "swap:onlyone", "tempe", "swap:a:b c", "swap::x"])
+def test_shopping_list_malformed_swap_id_is_422(bad_id: str) -> None:
+    body = {"plan": PLAN, "week_index": 0, "accepted_swaps": [bad_id]}
+    assert client.post("/api/v1/plan/shopping-list", json=body).status_code == 422
+
+
+def test_shopping_list_missing_price_on_swap_target_is_409(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A swap's to_commodity without any price gives HTTP 409, but only when that swap is applied."""
+    from app.api import routes
+    from app.engine.prices import PriceResolver
+
+    week, action_id = _swap_week_and_action()
+
+    class _NoTempeBundle(routes._PlanBundle):
+        def __init__(self, req) -> None:  # type: ignore[no-untyped-def]
+            super().__init__(req)
+            reference = {k: v for k, v in self.catalog.reference_prices.items() if k != "tempe"}
+            prices = {k: v for k, v in self.ctx.prices.items() if k != "tempe"}
+            self.resolver = PriceResolver(prices, reference, {}, self.ctx.period)
+
+    monkeypatch.setattr(routes, "_PlanBundle", _NoTempeBundle)
+
+    body = {"plan": PLAN, "week_index": week}
+    response = client.post("/api/v1/plan/shopping-list", json=body)
+    assert response.status_code == 409, response.text
+    assert "tempe" in response.text
+    # Declining the swap removes the need for the tempe price.
+    assert client.post("/api/v1/plan/shopping-list", json={**body, "accepted_swaps": []}).status_code != 409
+    assert client.post(
+        "/api/v1/plan/shopping-list", json={**body, "accepted_swaps": [action_id]}
+    ).status_code == 409
+
+
+def test_plan_total_savings_equals_baseline_minus_total() -> None:
+    plan = _post("/plan", PLAN)["plan"]
+    assert plan["total_savings"] == plan["baseline_total"] - plan["total"] > 0
+    assert plan["total_savings"] == sum(c["savings"] for c in plan["changes"])

@@ -11,10 +11,15 @@ import { DishIcon } from "../../components/DishIcon";
 import { IconArrowDown, IconArrowUp, IconChevron, IconFlat } from "../../components/icons";
 import { AuditFooter, Card, EmptyState, ErrorState, SavedNote, Skeleton } from "../../components/layout";
 import { MissingPriceSheet } from "../../components/MissingPriceSheet";
-import { EngineLabel, MoneyText, PercentText } from "../../components/money";
+import { BentoGrid } from "../../components/bento/BentoGrid";
+import { Island } from "../../components/bento/Island";
+import { Tile } from "../../components/bento/Tile";
+import { DeltaText, EngineLabel, MoneyText, PercentText } from "../../components/money";
 import { nameOf, periodLabel, useT } from "../../i18n";
-import { getCommodities, getRecipes, postRanking } from "../../lib/api";
+import { getCommodities, getRecipes, postBreathingRoom, postMarketMovers, postPlan, postRanking } from "../../lib/api";
+import { formatRupiah } from "../../lib/format";
 import { direction } from "../../lib/money";
+import { groupSlotsByDay } from "../../lib/plan";
 import type { Ranking } from "../../lib/schemas";
 import { useLanguage } from "../../state/language";
 import { type Profile, profileStore, useProfile } from "../../state/profile";
@@ -29,6 +34,8 @@ export function useDishRanking(profile: Profile) {
   });
 }
 
+const ARROW = { up: "\u25B2", down: "\u25BC", flat: "\u2013" } as const;
+
 const ICON = { up: IconArrowUp, down: IconArrowDown, flat: IconFlat } as const;
 
 function DishRow({ dish, tags }: { dish: RankedDish; tags: string[] }) {
@@ -41,7 +48,7 @@ function DishRow({ dish, tags }: { dish: RankedDish; tags: string[] }) {
   return (
     <li>
       <Link
-        to={`/hidangan/${dish.recipe_id}`}
+        to={`/app/hidangan/${dish.recipe_id}`}
         aria-label={t("home.open", { name })}
         className="flex min-h-16 items-center gap-3 rounded-2xl border border-line bg-card p-3"
         data-testid={`dish-${dish.recipe_id}`}
@@ -93,6 +100,37 @@ function BulanIniFor({ profile }: { profile: Profile }) {
 
   const data = ranking.data?.data;
 
+  const movers = useQuery({
+    queryKey: ["movers", profile.province, profile.periodPrev, profile.periodNow, profile.favoriteRecipeIds, profile.overrides, profile.adults, profile.children, profile.childFactorPermille],
+    queryFn: () => postMarketMovers(profile),
+  });
+  const plan = useQuery({
+    queryKey: ["plan", profile.province, profile.periodNow, profile.favoriteRecipeIds, profile.overrides, profile.adults, profile.children, profile.childFactorPermille],
+    queryFn: () => postPlan(profile),
+  });
+  const planData = plan.data?.data.plan;
+  const hasIncome = Boolean(profile.income && profile.installments);
+  const room = useQuery({
+    queryKey: ["breathing-room", profile.income, profile.installments, profile.foodBudget, profile.laukSayurEnvelope, planData?.total],
+    queryFn: () => postBreathingRoom(profile, planData!.total),
+    enabled: hasIncome && Boolean(planData),
+  });
+
+  const market = movers.data?.data.market;
+  const topMovers = market ? market.movers.slice(0, 2) : [];
+  const firstChange = planData?.changes[0];
+  const cooksThisWeek = planData
+    ? groupSlotsByDay(planData.slots, profile.plan.slotsPerDay, 0).reduce((n, g) => n + g.slots.length, 0)
+    : null;
+  const topDish = data?.ranked[0];
+  const topDishUp = topDish?.delta_bps && direction(topDish.delta_bps) === "up" ? topDish : null;
+  const roomData = room.data?.data.breathing_room;
+  const refName = (id: string | null) => {
+    if (!id) return "";
+    const c = commodityList.find((x) => x.id === id);
+    return c ? nameOf(lang, c) : id;
+  };
+
   return (
     <div className="space-y-4">
       <div>
@@ -104,6 +142,83 @@ function BulanIniFor({ profile }: { profile: Profile }) {
           })}
         </p>
       </div>
+
+      <BentoGrid>
+        {market ? (
+          <div className="col-span-2 min-[760px]:col-span-4">
+            <Island dot tone={direction(market.total_impact) === "down" ? "save" : "up"}>
+              {t("bulan.vs", {
+                dir: ARROW[direction(market.total_impact)],
+                amount: formatRupiah(market.total_impact, "magnitude"),
+                month: periodLabel(lang, profile.periodPrev),
+              })}
+            </Island>
+          </div>
+        ) : null}
+
+        {market ? (
+          <Tile variant="brand" span={2} className="space-y-2">
+            <h2 className="text-xl font-bold" data-testid="bulan-rise">
+              {t("bulan.rise", { amount: formatRupiah(market.total_impact, "magnitude") })}
+            </h2>
+            <p className="text-sm">{t("bulan.topMovers")}</p>
+            <ul className="space-y-1">
+              {topMovers.map((m) => (
+                <li key={m.commodity_id} className="flex justify-between gap-2 text-sm font-semibold">
+                  <span>{refName(m.commodity_id)}</span>
+                  <DeltaText value={m.impact} kind="rupiah" />
+                </li>
+              ))}
+            </ul>
+          </Tile>
+        ) : null}
+
+        {firstChange ? (
+          <Tile variant="colored" color="purple" span={2} to="/app/rencana" className="space-y-2">
+            <Island dot tone="save">
+              {firstChange.from_commodity && firstChange.to_commodity
+                ? t("bulan.swapTile", { to: refName(firstChange.to_commodity), from: refName(firstChange.from_commodity) })
+                : lang === "en"
+                  ? firstChange.description_en
+                  : firstChange.description_id}
+            </Island>
+            <p className="text-sm font-semibold">
+              {t("bulan.swapSaves", { amount: formatRupiah(firstChange.savings, "magnitude") })}
+            </p>
+            <p className="text-sm">{t("bulan.openPlan")}</p>
+          </Tile>
+        ) : null}
+
+        {cooksThisWeek !== null ? (
+          <Tile variant="white" to="/app/minggu" className="space-y-1">
+            <p className="text-3xl font-extrabold" data-testid="bulan-cooks">
+              {cooksThisWeek}
+              {"\u00D7"}
+            </p>
+            <p className="text-sm text-ink-soft">{t("bulan.cooks")}</p>
+          </Tile>
+        ) : null}
+
+        {topDishUp?.delta_bps ? (
+          <Tile variant="white" to={`/app/hidangan/${topDishUp.recipe_id}`} className="space-y-1">
+            <p className="text-2xl font-extrabold text-up" data-testid="bulan-top-dish">
+              <DeltaText value={topDishUp.delta_bps} kind="percent" />
+            </p>
+            <p className="text-sm text-ink-soft">{t("bulan.topDish", { name: nameOf(lang, topDishUp) })}</p>
+          </Tile>
+        ) : null}
+
+        {roomData ? (
+          <Tile variant="colored" color="teal" span={2} className="space-y-1">
+            <p className="text-sm">{t("bulan.envelope")}</p>
+            <p className="text-2xl font-extrabold" data-testid="bulan-envelope">
+              {direction(roomData.over_by) === "up"
+                ? t("bulan.envelopeOver", { amount: formatRupiah(roomData.over_by, "magnitude") })
+                : t("bulan.envelopeLeft", { amount: formatRupiah(roomData.remaining, "magnitude") })}
+            </p>
+          </Tile>
+        ) : null}
+      </BentoGrid>
 
       <Card title={t("home.subtitle")} headingLevel={2} action={<EngineLabel />}>
         {ranking.isPending ? <Skeleton lines={5} /> : null}

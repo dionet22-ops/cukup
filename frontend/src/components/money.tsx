@@ -1,7 +1,7 @@
 /** Display of engine integers (dapur-app Requirement 2). Formatting only, no arithmetic. */
 
-import { formatBps, formatHours, formatRupiah, type SignMode } from "../lib/format";
-import type { Bps, Hours, Rupiah } from "../lib/money";
+import { formatBps, formatBpsWhole, formatHours, formatRupiah, type SignMode } from "../lib/format";
+import { direction, type Bps, type Hours, type Rupiah } from "../lib/money";
 import { useLanguage } from "../state/language";
 import { useT } from "../i18n";
 import { IconCog } from "./icons";
@@ -19,6 +19,42 @@ export function PercentText({ value, mode = "plain", className = "" }: { value: 
   return (
     <span className={`tabular whitespace-nowrap ${className}`} data-money="bps">
       {formatBps(value, lang, mode)}
+    </span>
+  );
+}
+
+/**
+ * Direction-carrying value (bento-ui Requirements 5.6, 5.8, 17.2): arrow, explicit sign and value,
+ * so direction never rests on color alone. Zero renders an en dash with no sign.
+ */
+export function DeltaText({
+  value,
+  kind,
+  className = "",
+}: {
+  value: Rupiah | Bps;
+  kind: "rupiah" | "percent" | "percent-exact";
+  className?: string;
+}) {
+  const lang = useLanguage();
+  const dir = direction(value);
+  if (dir === "flat") {
+    return (
+      <span className={`tabular whitespace-nowrap ${className}`} data-direction="flat">
+        {"\u2013"}
+      </span>
+    );
+  }
+  const arrow = dir === "up" ? "\u25B2" : "\u25BC";
+  const body =
+    kind === "rupiah"
+      ? formatRupiah(value as Rupiah, "signed")
+      : kind === "percent"
+        ? formatBpsWhole(value as Bps, "signed")
+        : formatBps(value as Bps, lang, "signed");
+  return (
+    <span className={`tabular whitespace-nowrap ${className}`} data-direction={dir}>
+      <span aria-hidden="true">{arrow}</span> {body}
     </span>
   );
 }

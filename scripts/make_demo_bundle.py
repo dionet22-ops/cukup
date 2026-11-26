@@ -11,7 +11,13 @@ Runs the FastAPI app in-process (no server), sends a fixed list of demo requests
 Keys follow `frontend/src/lib/canonical.ts`:
     "<METHOD> <path>"                      (no body)
     "<METHOD> <path> <canonical body>"     (canonical = sorted keys, no whitespace, ASCII)
-GET query strings are sorted by key. Every number in the bundle is engine output; nothing is
+GET query strings are sorted by key.
+
+Shopping lists are emitted per week for three variants: `accepted_swaps` omitted, `[]` (no swap
+accepted) and every swap action id of the plan (sorted). The offline demo can only answer
+combinations present in the bundle. With a single swap in the plan these cover all cases; if a
+plan holds more than one swap, accepting a subset needs single-swap variants (one request per
+swap id, and per combination the UI allows) added here before regenerating. Every number in the bundle is engine output; nothing is
 computed here. The demo household is fictional.
 """
 
@@ -52,6 +58,28 @@ def with_query(path: str, params: dict[str, str]) -> str:
     return f"{path}?{urlencode(sorted(params.items()))}"
 
 
+def explain_facts(
+    delta: dict[str, Any],
+    delta_response: dict[str, Any],
+    commodities: list[dict[str, Any]],
+    lang: str,
+) -> dict[str, Any]:
+    """Explain facts exactly as frontend/src/microapps/dapur/DetailHidangan.tsx builds them.
+
+    The raw engine delta plus `recipe_name` and a `commodity_name` on every driver (display
+    names in the request language; the commodity id when the catalogue has no entry).
+    """
+    names = {c["id"]: c[f"name_{lang}"] for c in commodities}
+    return {
+        **delta,
+        "recipe_name": delta_response[f"recipe_name_{lang}"],
+        "drivers": [
+            {**d, "commodity_name": names.get(d["commodity_id"], d["commodity_id"])}
+            for d in delta["drivers"]
+        ],
+    }
+
+
 def build_bundle(out_dir: Path = OUT_DIR) -> dict[str, Any]:
     """Send the demo requests in-process and write the bundle to `out_dir`.
 
@@ -82,7 +110,7 @@ def build_bundle(out_dir: Path = OUT_DIR) -> dict[str, Any]:
         return response.json()
 
     send("GET", f"{API}/recipes")
-    send("GET", f"{API}/commodities")
+    commodity_rows = send("GET", f"{API}/commodities")["commodities"]
     demo = send("GET", f"{API}/demo/household")["household"]
 
     province = demo["province"]
@@ -111,9 +139,10 @@ def build_bundle(out_dir: Path = OUT_DIR) -> dict[str, Any]:
     )
 
     deltas: dict[str, Any] = {}
+    delta_responses: dict[str, Any] = {}
     swaps: dict[str, list[dict[str, Any]]] = {}
     for recipe_id in favorites:
-        deltas[recipe_id] = send(
+        delta_responses[recipe_id] = send(
             "POST",
             f"{API}/dishes/{recipe_id}/delta",
             {
@@ -123,7 +152,8 @@ def build_bundle(out_dir: Path = OUT_DIR) -> dict[str, Any]:
                 "period_now": period_now,
                 "user_overrides": overrides,
             },
-        )["delta"]
+        )
+        deltas[recipe_id] = delta_responses[recipe_id]["delta"]
         swaps[recipe_id] = send(
             "POST",
             f"{API}/swaps/evaluate",
@@ -139,7 +169,13 @@ def build_bundle(out_dir: Path = OUT_DIR) -> dict[str, Any]:
             send(
                 "POST",
                 f"{API}/explain",
-                {"kind": "dish_delta", "facts": deltas[recipe_id], "lang": lang},
+                {
+                    "kind": "dish_delta",
+                    "facts": explain_facts(
+                        deltas[recipe_id], delta_responses[recipe_id], commodity_rows, lang
+                    ),
+                    "lang": lang,
+                },
             )
 
     settings = demo["plan"]
@@ -158,8 +194,13 @@ def build_bundle(out_dir: Path = OUT_DIR) -> dict[str, Any]:
     plan = send("POST", f"{API}/plan", plan_body)["plan"]
 
     weeks = (settings["days"] + 6) // 7
+    # Swap action ids of the plan, sorted: the same shape the frontend sends (acceptedSwapIds).
+    swap_ids = sorted(c["action_id"] for c in plan["changes"] if c["kind"] == "swap")
     for week_index in range(weeks):
-        send("POST", f"{API}/plan/shopping-list", {"plan": plan_body, "week_index": week_index})
+        week_body = {"plan": plan_body, "week_index": week_index}
+        send("POST", f"{API}/plan/shopping-list", week_body)  # accepted_swaps omitted
+        send("POST", f"{API}/plan/shopping-list", {**week_body, "accepted_swaps": []})
+        send("POST", f"{API}/plan/shopping-list", {**week_body, "accepted_swaps": swap_ids})
 
     for recipe_id in favorites:
         for swap in swaps[recipe_id]:

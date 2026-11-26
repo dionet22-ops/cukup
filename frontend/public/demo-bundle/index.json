@@ -191,8 +191,8 @@
    },
    "status": 200
   },
-  "POST /api/v1/explain {\"facts\":{\"cost_now\":10467,\"cost_prev\":10269,\"delta_bps\":193,\"delta_rupiah\":198,\"drivers\":[{\"commodity_id\":\"bawang_merah\",\"contribution\":195,\"cost_now\":1305,\"cost_prev\":1110},{\"commodity_id\":\"cabai_rawit_merah\",\"contribution\":-27,\"cost_now\":1553,\"cost_prev\":1580},{\"commodity_id\":\"bawang_putih\",\"contribution\":22,\"cost_now\":602,\"cost_prev\":580},{\"commodity_id\":\"gula_pasir_lokal\",\"contribution\":8,\"cost_now\":297,\"cost_prev\":289},{\"commodity_id\":\"asam_jawa\",\"contribution\":0,\"cost_now\":750,\"cost_prev\":750},{\"commodity_id\":\"kacang_panjang\",\"contribution\":0,\"cost_now\":1880,\"cost_prev\":1880},{\"commodity_id\":\"labu_siam\",\"contribution\":0,\"cost_now\":1920,\"cost_prev\":1920},{\"commodity_id\":\"melinjo\",\"contribution\":0,\"cost_now\":900,\"cost_prev\":900},{\"commodity_id\":\"wortel\",\"contribution\":0,\"cost_now\":1260,\"cost_prev\":1260}],\"recipe_id\":\"sayur_asam\"},\"kind\":\"dish_delta\",\"lang\":\"en\"}": {
-   "file": "694735bcbba85cde.json",
+  "POST /api/v1/explain {\"facts\":{\"cost_now\":10467,\"cost_prev\":10269,\"delta_bps\":193,\"delta_rupiah\":198,\"drivers\":[{\"commodity_id\":\"bawang_merah\",\"commodity_name\":\"Bawang Merah\",\"contribution\":195,\"cost_now\":1305,\"cost_prev\":1110},{\"commodity_id\":\"cabai_rawit_merah\",\"commodity_name\":\"Cabai Rawit Merah\",\"contribution\":-27,\"cost_now\":1553,\"cost_prev\":1580},{\"commodity_id\":\"bawang_putih\",\"commodity_name\":\"Bawang Putih\",\"contribution\":22,\"cost_now\":602,\"cost_prev\":580},{\"commodity_id\":\"gula_pasir_lokal\",\"commodity_name\":\"Gula Pasir Lokal\",\"contribution\":8,\"cost_now\":297,\"cost_prev\":289},{\"commodity_id\":\"asam_jawa\",\"commodity_name\":\"Asam Jawa\",\"contribution\":0,\"cost_now\":750,\"cost_prev\":750},{\"commodity_id\":\"kacang_panjang\",\"commodity_name\":\"Kacang Panjang\",\"contribution\":0,\"cost_now\":1880,\"cost_prev\":1880},{\"commodity_id\":\"labu_siam\",\"commodity_name\":\"Labu Siam\",\"contribution\":0,\"cost_now\":1920,\"cost_prev\":1920},{\"commodity_id\":\"melinjo\",\"commodity_name\":\"Melinjo\",\"contribution\":0,\"cost_now\":900,\"cost_prev\":900},{\"commodity_id\":\"wortel\",\"commodity_name\":\"Wortel\",\"contribution\":0,\"cost_now\":1260,\"cost_prev\":1260}],\"recipe_id\":\"sayur_asam\",\"recipe_name\":\"Sayur Asam\"},\"kind\":\"dish_delta\",\"lang\":\"id\"}": {
+   "file": "570adf8fe632fb06.json",
    "request": {
     "body": {
      "facts": {
@@ -203,71 +203,81 @@
       "drivers": [
        {
         "commodity_id": "bawang_merah",
+        "commodity_name": "Bawang Merah",
         "contribution": 195,
         "cost_now": 1305,
         "cost_prev": 1110
        },
        {
         "commodity_id": "cabai_rawit_merah",
+        "commodity_name": "Cabai Rawit Merah",
         "contribution": -27,
         "cost_now": 1553,
         "cost_prev": 1580
        },
        {
         "commodity_id": "bawang_putih",
+        "commodity_name": "Bawang Putih",
         "contribution": 22,
         "cost_now": 602,
         "cost_prev": 580
        },
        {
         "commodity_id": "gula_pasir_lokal",
+        "commodity_name": "Gula Pasir Lokal",
         "contribution": 8,
         "cost_now": 297,
         "cost_prev": 289
        },
        {
         "commodity_id": "asam_jawa",
+        "commodity_name": "Asam Jawa",
         "contribution": 0,
         "cost_now": 750,
         "cost_prev": 750
        },
        {
         "commodity_id": "kacang_panjang",
+        "commodity_name": "Kacang Panjang",
         "contribution": 0,
         "cost_now": 1880,
         "cost_prev": 1880
        },
        {
         "commodity_id": "labu_siam",
+        "commodity_name": "Labu Siam",
         "contribution": 0,
         "cost_now": 1920,
         "cost_prev": 1920
        },
        {
         "commodity_id": "melinjo",
+        "commodity_name": "Melinjo",
         "contribution": 0,
         "cost_now": 900,
         "cost_prev": 900
        },
        {
         "commodity_id": "wortel",
+        "commodity_name": "Wortel",
         "contribution": 0,
         "cost_now": 1260,
         "cost_prev": 1260
        }
       ],
-      "recipe_id": "sayur_asam"
+      "recipe_id": "sayur_asam",
+      "recipe_name": "Sayur Asam"
      },
      "kind": "dish_delta",
-     "lang": "en"
+     "lang": "id"
     },
     "method": "POST",
     "path": "/api/v1/explain"
    },
    "status": 200
   },
-  "POST /api/v1/explain {\"facts\":{\"cost_now\":10467,\"cost_prev\":10269,\"delta_bps\":193,\"delta_rupiah\":198,\"drivers\":[{\"commodity_id\":\"bawang_merah\",\"contribution\":195,\"cost_now\":1305,\"cost_prev\":1110},{\"commodity_id\":\"cabai_rawit_merah\",\"contribution\":-27,\"cost_now\":1553,\"cost_prev\":1580},{\"commodity_id\":\"bawang_putih\",\"contribution\":22,\"cost_now\":602,\"cost_prev\":580},{\"commodity_id\":\"gula_pasir_lokal\",\"contribution\":8,\"cost_now\":297,\"cost_prev\":289},{\"commodity_id\":\"asam_jawa\",\"contribution\":0,\"cost_now\":750,\"cost_prev\":750},{\"commodity_id\":\"kacang_panjang\",\"contribution\":0,\"cost_now\":1880,\"cost_prev\":1880},{\"commodity_id\":\"labu_siam\",\"contribution\":0,\"cost_now\":1920,\"cost_prev\":1920},{\"commodity_id\":\"melinjo\",\"contribution\":0,\"cost_now\":900,\"cost_prev\":900},{\"commodity_id\":\"wortel\",\"contribution\":0,\"cost_now\":1260,\"cost_prev\":1260}],\"recipe_id\":\"sayur_asam\"},\"kind\":\"dish_delta\",\"lang\":\"id\"}": {
-   "file": "22ebca8f4a8c1e86.json",
+  "POST /api/v1/explain {\"facts\":{\"cost_now\":10467,\"cost_prev\":10269,\"delta_bps\":193,\"delta_rupiah\":198,\"drivers\":[{\"commodity_id\":\"bawang_merah\",\"commodity_name\":\"Shallot\",\"contribution\":195,\"cost_now\":1305,\"cost_prev\":1110},{\"commodity_id\":\"cabai_rawit_merah\",\"commodity_name\":\"Red Bird's-eye Chili\",\"contribution\":-27,\"cost_now\":1553,\"cost_prev\":1580},{\"commodity_id\":\"bawang_putih\",\"commodity_name\":\"Garlic\",\"contribution\":22,\"cost_now\":602,\"cost_prev\":580},{\"commodity_id\":\"gula_pasir_lokal\",\"commodity_name\":\"Local Granulated Sugar\",\"contribution\":8,\"cost_now\":297,\"cost_prev\":289},{\"commodity_id\":\"asam_jawa\",\"commodity_name\":\"Tamarind\",\"contribution\":0,\"cost_now\":750,\"cost_prev\":750},{\"commodity_id\":\"kacang_panjang\",\"commodity_name\":\"Long Bean\",\"contribution\":0,\"cost_now\":1880,\"cost_prev\":1880},{\"commodity_id\":\"labu_siam\",\"commodity_name\":\"Chayote\",\"contribution\":0,\"cost_now\":1920,\"cost_prev\":1920},{\"commodity_id\":\"melinjo\",\"commodity_name\":\"Melinjo (Gnetum gnemon)\",\"contribution\":0,\"cost_now\":900,\"cost_prev\":900},{\"commodity_id\":\"wortel\",\"commodity_name\":\"Carrot\",\"contribution\":0,\"cost_now\":1260,\"cost_prev\":1260}],\"recipe_id\":\"sayur_asam\",\"recipe_name\":\"Tamarind Vegetable Soup\"},\"kind\":\"dish_delta\",\"lang\":\"en\"}": {
+   "file": "713e571af9a23efb.json",
    "request": {
     "body": {
      "facts": {
@@ -278,71 +288,81 @@
       "drivers": [
        {
         "commodity_id": "bawang_merah",
+        "commodity_name": "Shallot",
         "contribution": 195,
         "cost_now": 1305,
         "cost_prev": 1110
        },
        {
         "commodity_id": "cabai_rawit_merah",
+        "commodity_name": "Red Bird's-eye Chili",
         "contribution": -27,
         "cost_now": 1553,
         "cost_prev": 1580
        },
        {
         "commodity_id": "bawang_putih",
+        "commodity_name": "Garlic",
         "contribution": 22,
         "cost_now": 602,
         "cost_prev": 580
        },
        {
         "commodity_id": "gula_pasir_lokal",
+        "commodity_name": "Local Granulated Sugar",
         "contribution": 8,
         "cost_now": 297,
         "cost_prev": 289
        },
        {
         "commodity_id": "asam_jawa",
+        "commodity_name": "Tamarind",
         "contribution": 0,
         "cost_now": 750,
         "cost_prev": 750
        },
        {
         "commodity_id": "kacang_panjang",
+        "commodity_name": "Long Bean",
         "contribution": 0,
         "cost_now": 1880,
         "cost_prev": 1880
        },
        {
         "commodity_id": "labu_siam",
+        "commodity_name": "Chayote",
         "contribution": 0,
         "cost_now": 1920,
         "cost_prev": 1920
        },
        {
         "commodity_id": "melinjo",
+        "commodity_name": "Melinjo (Gnetum gnemon)",
         "contribution": 0,
         "cost_now": 900,
         "cost_prev": 900
        },
        {
         "commodity_id": "wortel",
+        "commodity_name": "Carrot",
         "contribution": 0,
         "cost_now": 1260,
         "cost_prev": 1260
        }
       ],
-      "recipe_id": "sayur_asam"
+      "recipe_id": "sayur_asam",
+      "recipe_name": "Tamarind Vegetable Soup"
      },
      "kind": "dish_delta",
-     "lang": "id"
+     "lang": "en"
     },
     "method": "POST",
     "path": "/api/v1/explain"
    },
    "status": 200
   },
-  "POST /api/v1/explain {\"facts\":{\"cost_now\":14821,\"cost_prev\":13971,\"delta_bps\":608,\"delta_rupiah\":850,\"drivers\":[{\"commodity_id\":\"cabai_merah_keriting\",\"contribution\":651,\"cost_now\":5952,\"cost_prev\":5301},{\"commodity_id\":\"bawang_merah\",\"contribution\":293,\"cost_now\":1958,\"cost_prev\":1665},{\"commodity_id\":\"telur_ayam_ras\",\"contribution\":-144,\"cost_now\":5202,\"cost_prev\":5346},{\"commodity_id\":\"bawang_putih\",\"contribution\":34,\"cost_now\":962,\"cost_prev\":928},{\"commodity_id\":\"minyak_goreng_kemasan_1\",\"contribution\":16,\"cost_now\":747,\"cost_prev\":731}],\"recipe_id\":\"telur_balado\"},\"kind\":\"dish_delta\",\"lang\":\"en\"}": {
-   "file": "3151c2bef62b00e6.json",
+  "POST /api/v1/explain {\"facts\":{\"cost_now\":14821,\"cost_prev\":13971,\"delta_bps\":608,\"delta_rupiah\":850,\"drivers\":[{\"commodity_id\":\"cabai_merah_keriting\",\"commodity_name\":\"Cabai Merah Keriting\",\"contribution\":651,\"cost_now\":5952,\"cost_prev\":5301},{\"commodity_id\":\"bawang_merah\",\"commodity_name\":\"Bawang Merah\",\"contribution\":293,\"cost_now\":1958,\"cost_prev\":1665},{\"commodity_id\":\"telur_ayam_ras\",\"commodity_name\":\"Telur Ayam Ras\",\"contribution\":-144,\"cost_now\":5202,\"cost_prev\":5346},{\"commodity_id\":\"bawang_putih\",\"commodity_name\":\"Bawang Putih\",\"contribution\":34,\"cost_now\":962,\"cost_prev\":928},{\"commodity_id\":\"minyak_goreng_kemasan_1\",\"commodity_name\":\"Minyak Goreng Kemasan I\",\"contribution\":16,\"cost_now\":747,\"cost_prev\":731}],\"recipe_id\":\"telur_balado\",\"recipe_name\":\"Telur Balado\"},\"kind\":\"dish_delta\",\"lang\":\"id\"}": {
+   "file": "a034e5371f5a8387.json",
    "request": {
     "body": {
      "facts": {
@@ -353,47 +373,53 @@
       "drivers": [
        {
         "commodity_id": "cabai_merah_keriting",
+        "commodity_name": "Cabai Merah Keriting",
         "contribution": 651,
         "cost_now": 5952,
         "cost_prev": 5301
        },
        {
         "commodity_id": "bawang_merah",
+        "commodity_name": "Bawang Merah",
         "contribution": 293,
         "cost_now": 1958,
         "cost_prev": 1665
        },
        {
         "commodity_id": "telur_ayam_ras",
+        "commodity_name": "Telur Ayam Ras",
         "contribution": -144,
         "cost_now": 5202,
         "cost_prev": 5346
        },
        {
         "commodity_id": "bawang_putih",
+        "commodity_name": "Bawang Putih",
         "contribution": 34,
         "cost_now": 962,
         "cost_prev": 928
        },
        {
         "commodity_id": "minyak_goreng_kemasan_1",
+        "commodity_name": "Minyak Goreng Kemasan I",
         "contribution": 16,
         "cost_now": 747,
         "cost_prev": 731
        }
       ],
-      "recipe_id": "telur_balado"
+      "recipe_id": "telur_balado",
+      "recipe_name": "Telur Balado"
      },
      "kind": "dish_delta",
-     "lang": "en"
+     "lang": "id"
     },
     "method": "POST",
     "path": "/api/v1/explain"
    },
    "status": 200
   },
-  "POST /api/v1/explain {\"facts\":{\"cost_now\":14821,\"cost_prev\":13971,\"delta_bps\":608,\"delta_rupiah\":850,\"drivers\":[{\"commodity_id\":\"cabai_merah_keriting\",\"contribution\":651,\"cost_now\":5952,\"cost_prev\":5301},{\"commodity_id\":\"bawang_merah\",\"contribution\":293,\"cost_now\":1958,\"cost_prev\":1665},{\"commodity_id\":\"telur_ayam_ras\",\"contribution\":-144,\"cost_now\":5202,\"cost_prev\":5346},{\"commodity_id\":\"bawang_putih\",\"contribution\":34,\"cost_now\":962,\"cost_prev\":928},{\"commodity_id\":\"minyak_goreng_kemasan_1\",\"contribution\":16,\"cost_now\":747,\"cost_prev\":731}],\"recipe_id\":\"telur_balado\"},\"kind\":\"dish_delta\",\"lang\":\"id\"}": {
-   "file": "cbf1744b4e76d616.json",
+  "POST /api/v1/explain {\"facts\":{\"cost_now\":14821,\"cost_prev\":13971,\"delta_bps\":608,\"delta_rupiah\":850,\"drivers\":[{\"commodity_id\":\"cabai_merah_keriting\",\"commodity_name\":\"Curly Red Chili\",\"contribution\":651,\"cost_now\":5952,\"cost_prev\":5301},{\"commodity_id\":\"bawang_merah\",\"commodity_name\":\"Shallot\",\"contribution\":293,\"cost_now\":1958,\"cost_prev\":1665},{\"commodity_id\":\"telur_ayam_ras\",\"commodity_name\":\"Chicken Egg\",\"contribution\":-144,\"cost_now\":5202,\"cost_prev\":5346},{\"commodity_id\":\"bawang_putih\",\"commodity_name\":\"Garlic\",\"contribution\":34,\"cost_now\":962,\"cost_prev\":928},{\"commodity_id\":\"minyak_goreng_kemasan_1\",\"commodity_name\":\"Packaged Cooking Oil I\",\"contribution\":16,\"cost_now\":747,\"cost_prev\":731}],\"recipe_id\":\"telur_balado\",\"recipe_name\":\"Spicy Scrambled Egg\"},\"kind\":\"dish_delta\",\"lang\":\"en\"}": {
+   "file": "f1632b4173194f11.json",
    "request": {
     "body": {
      "facts": {
@@ -404,47 +430,53 @@
       "drivers": [
        {
         "commodity_id": "cabai_merah_keriting",
+        "commodity_name": "Curly Red Chili",
         "contribution": 651,
         "cost_now": 5952,
         "cost_prev": 5301
        },
        {
         "commodity_id": "bawang_merah",
+        "commodity_name": "Shallot",
         "contribution": 293,
         "cost_now": 1958,
         "cost_prev": 1665
        },
        {
         "commodity_id": "telur_ayam_ras",
+        "commodity_name": "Chicken Egg",
         "contribution": -144,
         "cost_now": 5202,
         "cost_prev": 5346
        },
        {
         "commodity_id": "bawang_putih",
+        "commodity_name": "Garlic",
         "contribution": 34,
         "cost_now": 962,
         "cost_prev": 928
        },
        {
         "commodity_id": "minyak_goreng_kemasan_1",
+        "commodity_name": "Packaged Cooking Oil I",
         "contribution": 16,
         "cost_now": 747,
         "cost_prev": 731
        }
       ],
-      "recipe_id": "telur_balado"
+      "recipe_id": "telur_balado",
+      "recipe_name": "Spicy Scrambled Egg"
      },
      "kind": "dish_delta",
-     "lang": "id"
+     "lang": "en"
     },
     "method": "POST",
     "path": "/api/v1/explain"
    },
    "status": 200
   },
-  "POST /api/v1/explain {\"facts\":{\"cost_now\":18421,\"cost_prev\":18389,\"delta_bps\":17,\"delta_rupiah\":32,\"drivers\":[{\"commodity_id\":\"cabai_merah_besar\",\"contribution\":-309,\"cost_now\":1905,\"cost_prev\":2214},{\"commodity_id\":\"bawang_merah\",\"contribution\":293,\"cost_now\":1958,\"cost_prev\":1665},{\"commodity_id\":\"bawang_putih\",\"contribution\":34,\"cost_now\":962,\"cost_prev\":928},{\"commodity_id\":\"minyak_goreng_kemasan_1\",\"contribution\":14,\"cost_now\":598,\"cost_prev\":584},{\"commodity_id\":\"kacang_panjang\",\"contribution\":0,\"cost_now\":1880,\"cost_prev\":1880},{\"commodity_id\":\"kentang\",\"contribution\":0,\"cost_now\":3143,\"cost_prev\":3143},{\"commodity_id\":\"labu_siam\",\"contribution\":0,\"cost_now\":3200,\"cost_prev\":3200},{\"commodity_id\":\"lengkuas\",\"contribution\":0,\"cost_now\":200,\"cost_prev\":200},{\"commodity_id\":\"santan_kelapa\",\"contribution\":0,\"cost_now\":3000,\"cost_prev\":3000},{\"commodity_id\":\"wortel\",\"contribution\":0,\"cost_now\":1575,\"cost_prev\":1575}],\"recipe_id\":\"sayur_lodeh\"},\"kind\":\"dish_delta\",\"lang\":\"en\"}": {
-   "file": "78f9a06e7bbf66ac.json",
+  "POST /api/v1/explain {\"facts\":{\"cost_now\":18421,\"cost_prev\":18389,\"delta_bps\":17,\"delta_rupiah\":32,\"drivers\":[{\"commodity_id\":\"cabai_merah_besar\",\"commodity_name\":\"Cabai Merah Besar\",\"contribution\":-309,\"cost_now\":1905,\"cost_prev\":2214},{\"commodity_id\":\"bawang_merah\",\"commodity_name\":\"Bawang Merah\",\"contribution\":293,\"cost_now\":1958,\"cost_prev\":1665},{\"commodity_id\":\"bawang_putih\",\"commodity_name\":\"Bawang Putih\",\"contribution\":34,\"cost_now\":962,\"cost_prev\":928},{\"commodity_id\":\"minyak_goreng_kemasan_1\",\"commodity_name\":\"Minyak Goreng Kemasan I\",\"contribution\":14,\"cost_now\":598,\"cost_prev\":584},{\"commodity_id\":\"kacang_panjang\",\"commodity_name\":\"Kacang Panjang\",\"contribution\":0,\"cost_now\":1880,\"cost_prev\":1880},{\"commodity_id\":\"kentang\",\"commodity_name\":\"Kentang\",\"contribution\":0,\"cost_now\":3143,\"cost_prev\":3143},{\"commodity_id\":\"labu_siam\",\"commodity_name\":\"Labu Siam\",\"contribution\":0,\"cost_now\":3200,\"cost_prev\":3200},{\"commodity_id\":\"lengkuas\",\"commodity_name\":\"Lengkuas\",\"contribution\":0,\"cost_now\":200,\"cost_prev\":200},{\"commodity_id\":\"santan_kelapa\",\"commodity_name\":\"Santan Kelapa\",\"contribution\":0,\"cost_now\":3000,\"cost_prev\":3000},{\"commodity_id\":\"wortel\",\"commodity_name\":\"Wortel\",\"contribution\":0,\"cost_now\":1575,\"cost_prev\":1575}],\"recipe_id\":\"sayur_lodeh\",\"recipe_name\":\"Sayur Lodeh\"},\"kind\":\"dish_delta\",\"lang\":\"id\"}": {
+   "file": "f468d394a5877214.json",
    "request": {
     "body": {
      "facts": {
@@ -455,77 +487,88 @@
       "drivers": [
        {
         "commodity_id": "cabai_merah_besar",
+        "commodity_name": "Cabai Merah Besar",
         "contribution": -309,
         "cost_now": 1905,
         "cost_prev": 2214
        },
        {
         "commodity_id": "bawang_merah",
+        "commodity_name": "Bawang Merah",
         "contribution": 293,
         "cost_now": 1958,
         "cost_prev": 1665
        },
        {
         "commodity_id": "bawang_putih",
+        "commodity_name": "Bawang Putih",
         "contribution": 34,
         "cost_now": 962,
         "cost_prev": 928
        },
        {
         "commodity_id": "minyak_goreng_kemasan_1",
+        "commodity_name": "Minyak Goreng Kemasan I",
         "contribution": 14,
         "cost_now": 598,
         "cost_prev": 584
        },
        {
         "commodity_id": "kacang_panjang",
+        "commodity_name": "Kacang Panjang",
         "contribution": 0,
         "cost_now": 1880,
         "cost_prev": 1880
        },
        {
         "commodity_id": "kentang",
+        "commodity_name": "Kentang",
         "contribution": 0,
         "cost_now": 3143,
         "cost_prev": 3143
        },
        {
         "commodity_id": "labu_siam",
+        "commodity_name": "Labu Siam",
         "contribution": 0,
         "cost_now": 3200,
         "cost_prev": 3200
        },
        {
         "commodity_id": "lengkuas",
+        "commodity_name": "Lengkuas",
         "contribution": 0,
         "cost_now": 200,
         "cost_prev": 200
        },
        {
         "commodity_id": "santan_kelapa",
+        "commodity_name": "Santan Kelapa",
         "contribution": 0,
         "cost_now": 3000,
         "cost_prev": 3000
        },
        {
         "commodity_id": "wortel",
+        "commodity_name": "Wortel",
         "contribution": 0,
         "cost_now": 1575,
         "cost_prev": 1575
        }
       ],
-      "recipe_id": "sayur_lodeh"
+      "recipe_id": "sayur_lodeh",
+      "recipe_name": "Sayur Lodeh"
      },
      "kind": "dish_delta",
-     "lang": "en"
+     "lang": "id"
     },
     "method": "POST",
     "path": "/api/v1/explain"
    },
    "status": 200
   },
-  "POST /api/v1/explain {\"facts\":{\"cost_now\":18421,\"cost_prev\":18389,\"delta_bps\":17,\"delta_rupiah\":32,\"drivers\":[{\"commodity_id\":\"cabai_merah_besar\",\"contribution\":-309,\"cost_now\":1905,\"cost_prev\":2214},{\"commodity_id\":\"bawang_merah\",\"contribution\":293,\"cost_now\":1958,\"cost_prev\":1665},{\"commodity_id\":\"bawang_putih\",\"contribution\":34,\"cost_now\":962,\"cost_prev\":928},{\"commodity_id\":\"minyak_goreng_kemasan_1\",\"contribution\":14,\"cost_now\":598,\"cost_prev\":584},{\"commodity_id\":\"kacang_panjang\",\"contribution\":0,\"cost_now\":1880,\"cost_prev\":1880},{\"commodity_id\":\"kentang\",\"contribution\":0,\"cost_now\":3143,\"cost_prev\":3143},{\"commodity_id\":\"labu_siam\",\"contribution\":0,\"cost_now\":3200,\"cost_prev\":3200},{\"commodity_id\":\"lengkuas\",\"contribution\":0,\"cost_now\":200,\"cost_prev\":200},{\"commodity_id\":\"santan_kelapa\",\"contribution\":0,\"cost_now\":3000,\"cost_prev\":3000},{\"commodity_id\":\"wortel\",\"contribution\":0,\"cost_now\":1575,\"cost_prev\":1575}],\"recipe_id\":\"sayur_lodeh\"},\"kind\":\"dish_delta\",\"lang\":\"id\"}": {
-   "file": "56affc4d706f8532.json",
+  "POST /api/v1/explain {\"facts\":{\"cost_now\":18421,\"cost_prev\":18389,\"delta_bps\":17,\"delta_rupiah\":32,\"drivers\":[{\"commodity_id\":\"cabai_merah_besar\",\"commodity_name\":\"Large Red Chili\",\"contribution\":-309,\"cost_now\":1905,\"cost_prev\":2214},{\"commodity_id\":\"bawang_merah\",\"commodity_name\":\"Shallot\",\"contribution\":293,\"cost_now\":1958,\"cost_prev\":1665},{\"commodity_id\":\"bawang_putih\",\"commodity_name\":\"Garlic\",\"contribution\":34,\"cost_now\":962,\"cost_prev\":928},{\"commodity_id\":\"minyak_goreng_kemasan_1\",\"commodity_name\":\"Packaged Cooking Oil I\",\"contribution\":14,\"cost_now\":598,\"cost_prev\":584},{\"commodity_id\":\"kacang_panjang\",\"commodity_name\":\"Long Bean\",\"contribution\":0,\"cost_now\":1880,\"cost_prev\":1880},{\"commodity_id\":\"kentang\",\"commodity_name\":\"Potato\",\"contribution\":0,\"cost_now\":3143,\"cost_prev\":3143},{\"commodity_id\":\"labu_siam\",\"commodity_name\":\"Chayote\",\"contribution\":0,\"cost_now\":3200,\"cost_prev\":3200},{\"commodity_id\":\"lengkuas\",\"commodity_name\":\"Galangal\",\"contribution\":0,\"cost_now\":200,\"cost_prev\":200},{\"commodity_id\":\"santan_kelapa\",\"commodity_name\":\"Coconut Milk\",\"contribution\":0,\"cost_now\":3000,\"cost_prev\":3000},{\"commodity_id\":\"wortel\",\"commodity_name\":\"Carrot\",\"contribution\":0,\"cost_now\":1575,\"cost_prev\":1575}],\"recipe_id\":\"sayur_lodeh\",\"recipe_name\":\"Coconut Milk Vegetable Soup\"},\"kind\":\"dish_delta\",\"lang\":\"en\"}": {
+   "file": "6328321bb5e7ab0c.json",
    "request": {
     "body": {
      "facts": {
@@ -536,77 +579,88 @@
       "drivers": [
        {
         "commodity_id": "cabai_merah_besar",
+        "commodity_name": "Large Red Chili",
         "contribution": -309,
         "cost_now": 1905,
         "cost_prev": 2214
        },
        {
         "commodity_id": "bawang_merah",
+        "commodity_name": "Shallot",
         "contribution": 293,
         "cost_now": 1958,
         "cost_prev": 1665
        },
        {
         "commodity_id": "bawang_putih",
+        "commodity_name": "Garlic",
         "contribution": 34,
         "cost_now": 962,
         "cost_prev": 928
        },
        {
         "commodity_id": "minyak_goreng_kemasan_1",
+        "commodity_name": "Packaged Cooking Oil I",
         "contribution": 14,
         "cost_now": 598,
         "cost_prev": 584
        },
        {
         "commodity_id": "kacang_panjang",
+        "commodity_name": "Long Bean",
         "contribution": 0,
         "cost_now": 1880,
         "cost_prev": 1880
        },
        {
         "commodity_id": "kentang",
+        "commodity_name": "Potato",
         "contribution": 0,
         "cost_now": 3143,
         "cost_prev": 3143
        },
        {
         "commodity_id": "labu_siam",
+        "commodity_name": "Chayote",
         "contribution": 0,
         "cost_now": 3200,
         "cost_prev": 3200
        },
        {
         "commodity_id": "lengkuas",
+        "commodity_name": "Galangal",
         "contribution": 0,
         "cost_now": 200,
         "cost_prev": 200
        },
        {
         "commodity_id": "santan_kelapa",
+        "commodity_name": "Coconut Milk",
         "contribution": 0,
         "cost_now": 3000,
         "cost_prev": 3000
        },
        {
         "commodity_id": "wortel",
+        "commodity_name": "Carrot",
         "contribution": 0,
         "cost_now": 1575,
         "cost_prev": 1575
        }
       ],
-      "recipe_id": "sayur_lodeh"
+      "recipe_id": "sayur_lodeh",
+      "recipe_name": "Coconut Milk Vegetable Soup"
      },
      "kind": "dish_delta",
-     "lang": "id"
+     "lang": "en"
     },
     "method": "POST",
     "path": "/api/v1/explain"
    },
    "status": 200
   },
-  "POST /api/v1/explain {\"facts\":{\"cost_now\":24826,\"cost_prev\":24908,\"delta_bps\":-33,\"delta_rupiah\":-82,\"drivers\":[{\"commodity_id\":\"daging_ayam_ras\",\"contribution\":-540,\"cost_now\":18023,\"cost_prev\":18563},{\"commodity_id\":\"bawang_merah\",\"contribution\":390,\"cost_now\":2610,\"cost_prev\":2220},{\"commodity_id\":\"bawang_putih\",\"contribution\":43,\"cost_now\":1203,\"cost_prev\":1160},{\"commodity_id\":\"minyak_goreng_kemasan_1\",\"contribution\":25,\"cost_now\":1121,\"cost_prev\":1096},{\"commodity_id\":\"jahe\",\"contribution\":0,\"cost_now\":400,\"cost_prev\":400},{\"commodity_id\":\"kemiri\",\"contribution\":0,\"cost_now\":850,\"cost_prev\":850},{\"commodity_id\":\"kunyit\",\"contribution\":0,\"cost_now\":244,\"cost_prev\":244},{\"commodity_id\":\"serai\",\"contribution\":0,\"cost_now\":375,\"cost_prev\":375}],\"recipe_id\":\"ayam_goreng_bumbu_kuning\"},\"kind\":\"dish_delta\",\"lang\":\"en\"}": {
-   "file": "687e0551c69c9364.json",
+  "POST /api/v1/explain {\"facts\":{\"cost_now\":24826,\"cost_prev\":24908,\"delta_bps\":-33,\"delta_rupiah\":-82,\"drivers\":[{\"commodity_id\":\"daging_ayam_ras\",\"commodity_name\":\"Broiler Chicken\",\"contribution\":-540,\"cost_now\":18023,\"cost_prev\":18563},{\"commodity_id\":\"bawang_merah\",\"commodity_name\":\"Shallot\",\"contribution\":390,\"cost_now\":2610,\"cost_prev\":2220},{\"commodity_id\":\"bawang_putih\",\"commodity_name\":\"Garlic\",\"contribution\":43,\"cost_now\":1203,\"cost_prev\":1160},{\"commodity_id\":\"minyak_goreng_kemasan_1\",\"commodity_name\":\"Packaged Cooking Oil I\",\"contribution\":25,\"cost_now\":1121,\"cost_prev\":1096},{\"commodity_id\":\"jahe\",\"commodity_name\":\"Ginger\",\"contribution\":0,\"cost_now\":400,\"cost_prev\":400},{\"commodity_id\":\"kemiri\",\"commodity_name\":\"Candlenut\",\"contribution\":0,\"cost_now\":850,\"cost_prev\":850},{\"commodity_id\":\"kunyit\",\"commodity_name\":\"Turmeric\",\"contribution\":0,\"cost_now\":244,\"cost_prev\":244},{\"commodity_id\":\"serai\",\"commodity_name\":\"Lemongrass\",\"contribution\":0,\"cost_now\":375,\"cost_prev\":375}],\"recipe_id\":\"ayam_goreng_bumbu_kuning\",\"recipe_name\":\"Turmeric Fried Chicken\"},\"kind\":\"dish_delta\",\"lang\":\"en\"}": {
+   "file": "331243d5c00d042e.json",
    "request": {
     "body": {
      "facts": {
@@ -617,54 +671,63 @@
       "drivers": [
        {
         "commodity_id": "daging_ayam_ras",
+        "commodity_name": "Broiler Chicken",
         "contribution": -540,
         "cost_now": 18023,
         "cost_prev": 18563
        },
        {
         "commodity_id": "bawang_merah",
+        "commodity_name": "Shallot",
         "contribution": 390,
         "cost_now": 2610,
         "cost_prev": 2220
        },
        {
         "commodity_id": "bawang_putih",
+        "commodity_name": "Garlic",
         "contribution": 43,
         "cost_now": 1203,
         "cost_prev": 1160
        },
        {
         "commodity_id": "minyak_goreng_kemasan_1",
+        "commodity_name": "Packaged Cooking Oil I",
         "contribution": 25,
         "cost_now": 1121,
         "cost_prev": 1096
        },
        {
         "commodity_id": "jahe",
+        "commodity_name": "Ginger",
         "contribution": 0,
         "cost_now": 400,
         "cost_prev": 400
        },
        {
         "commodity_id": "kemiri",
+        "commodity_name": "Candlenut",
         "contribution": 0,
         "cost_now": 850,
         "cost_prev": 850
        },
        {
         "commodity_id": "kunyit",
+        "commodity_name": "Turmeric",
         "contribution": 0,
         "cost_now": 244,
         "cost_prev": 244
        },
        {
         "commodity_id": "serai",
+        "commodity_name": "Lemongrass",
         "contribution": 0,
         "cost_now": 375,
         "cost_prev": 375
        }
       ],
-      "recipe_id": "ayam_goreng_bumbu_kuning"
+      "recipe_id": "ayam_goreng_bumbu_kuning",
+      "recipe_name": "Turmeric Fried Chicken"
      },
      "kind": "dish_delta",
      "lang": "en"
@@ -674,8 +737,8 @@
    },
    "status": 200
   },
-  "POST /api/v1/explain {\"facts\":{\"cost_now\":24826,\"cost_prev\":24908,\"delta_bps\":-33,\"delta_rupiah\":-82,\"drivers\":[{\"commodity_id\":\"daging_ayam_ras\",\"contribution\":-540,\"cost_now\":18023,\"cost_prev\":18563},{\"commodity_id\":\"bawang_merah\",\"contribution\":390,\"cost_now\":2610,\"cost_prev\":2220},{\"commodity_id\":\"bawang_putih\",\"contribution\":43,\"cost_now\":1203,\"cost_prev\":1160},{\"commodity_id\":\"minyak_goreng_kemasan_1\",\"contribution\":25,\"cost_now\":1121,\"cost_prev\":1096},{\"commodity_id\":\"jahe\",\"contribution\":0,\"cost_now\":400,\"cost_prev\":400},{\"commodity_id\":\"kemiri\",\"contribution\":0,\"cost_now\":850,\"cost_prev\":850},{\"commodity_id\":\"kunyit\",\"contribution\":0,\"cost_now\":244,\"cost_prev\":244},{\"commodity_id\":\"serai\",\"contribution\":0,\"cost_now\":375,\"cost_prev\":375}],\"recipe_id\":\"ayam_goreng_bumbu_kuning\"},\"kind\":\"dish_delta\",\"lang\":\"id\"}": {
-   "file": "839cd89976f91a77.json",
+  "POST /api/v1/explain {\"facts\":{\"cost_now\":24826,\"cost_prev\":24908,\"delta_bps\":-33,\"delta_rupiah\":-82,\"drivers\":[{\"commodity_id\":\"daging_ayam_ras\",\"commodity_name\":\"Daging Ayam Ras\",\"contribution\":-540,\"cost_now\":18023,\"cost_prev\":18563},{\"commodity_id\":\"bawang_merah\",\"commodity_name\":\"Bawang Merah\",\"contribution\":390,\"cost_now\":2610,\"cost_prev\":2220},{\"commodity_id\":\"bawang_putih\",\"commodity_name\":\"Bawang Putih\",\"contribution\":43,\"cost_now\":1203,\"cost_prev\":1160},{\"commodity_id\":\"minyak_goreng_kemasan_1\",\"commodity_name\":\"Minyak Goreng Kemasan I\",\"contribution\":25,\"cost_now\":1121,\"cost_prev\":1096},{\"commodity_id\":\"jahe\",\"commodity_name\":\"Jahe\",\"contribution\":0,\"cost_now\":400,\"cost_prev\":400},{\"commodity_id\":\"kemiri\",\"commodity_name\":\"Kemiri\",\"contribution\":0,\"cost_now\":850,\"cost_prev\":850},{\"commodity_id\":\"kunyit\",\"commodity_name\":\"Kunyit\",\"contribution\":0,\"cost_now\":244,\"cost_prev\":244},{\"commodity_id\":\"serai\",\"commodity_name\":\"Serai\",\"contribution\":0,\"cost_now\":375,\"cost_prev\":375}],\"recipe_id\":\"ayam_goreng_bumbu_kuning\",\"recipe_name\":\"Ayam Goreng Bumbu Kuning\"},\"kind\":\"dish_delta\",\"lang\":\"id\"}": {
+   "file": "3f8993fad6b35c14.json",
    "request": {
     "body": {
      "facts": {
@@ -686,54 +749,63 @@
       "drivers": [
        {
         "commodity_id": "daging_ayam_ras",
+        "commodity_name": "Daging Ayam Ras",
         "contribution": -540,
         "cost_now": 18023,
         "cost_prev": 18563
        },
        {
         "commodity_id": "bawang_merah",
+        "commodity_name": "Bawang Merah",
         "contribution": 390,
         "cost_now": 2610,
         "cost_prev": 2220
        },
        {
         "commodity_id": "bawang_putih",
+        "commodity_name": "Bawang Putih",
         "contribution": 43,
         "cost_now": 1203,
         "cost_prev": 1160
        },
        {
         "commodity_id": "minyak_goreng_kemasan_1",
+        "commodity_name": "Minyak Goreng Kemasan I",
         "contribution": 25,
         "cost_now": 1121,
         "cost_prev": 1096
        },
        {
         "commodity_id": "jahe",
+        "commodity_name": "Jahe",
         "contribution": 0,
         "cost_now": 400,
         "cost_prev": 400
        },
        {
         "commodity_id": "kemiri",
+        "commodity_name": "Kemiri",
         "contribution": 0,
         "cost_now": 850,
         "cost_prev": 850
        },
        {
         "commodity_id": "kunyit",
+        "commodity_name": "Kunyit",
         "contribution": 0,
         "cost_now": 244,
         "cost_prev": 244
        },
        {
         "commodity_id": "serai",
+        "commodity_name": "Serai",
         "contribution": 0,
         "cost_now": 375,
         "cost_prev": 375
        }
       ],
-      "recipe_id": "ayam_goreng_bumbu_kuning"
+      "recipe_id": "ayam_goreng_bumbu_kuning",
+      "recipe_name": "Ayam Goreng Bumbu Kuning"
      },
      "kind": "dish_delta",
      "lang": "id"
@@ -743,8 +815,8 @@
    },
    "status": 200
   },
-  "POST /api/v1/explain {\"facts\":{\"cost_now\":27724,\"cost_prev\":27015,\"delta_bps\":262,\"delta_rupiah\":709,\"drivers\":[{\"commodity_id\":\"cabai_merah_keriting\",\"contribution\":814,\"cost_now\":7440,\"cost_prev\":6626},{\"commodity_id\":\"daging_ayam_ras\",\"contribution\":-432,\"cost_now\":14418,\"cost_prev\":14850},{\"commodity_id\":\"bawang_merah\",\"contribution\":293,\"cost_now\":1958,\"cost_prev\":1665},{\"commodity_id\":\"bawang_putih\",\"contribution\":34,\"cost_now\":962,\"cost_prev\":928},{\"commodity_id\":\"cabai_rawit_merah\",\"contribution\":-27,\"cost_now\":1553,\"cost_prev\":1580},{\"commodity_id\":\"minyak_goreng_kemasan_1\",\"contribution\":19,\"cost_now\":896,\"cost_prev\":877},{\"commodity_id\":\"gula_pasir_lokal\",\"contribution\":8,\"cost_now\":297,\"cost_prev\":289},{\"commodity_id\":\"lengkuas\",\"contribution\":0,\"cost_now\":200,\"cost_prev\":200}],\"recipe_id\":\"sambal_goreng_ayam\"},\"kind\":\"dish_delta\",\"lang\":\"en\"}": {
-   "file": "d96b1f3de47d5b22.json",
+  "POST /api/v1/explain {\"facts\":{\"cost_now\":27724,\"cost_prev\":27015,\"delta_bps\":262,\"delta_rupiah\":709,\"drivers\":[{\"commodity_id\":\"cabai_merah_keriting\",\"commodity_name\":\"Cabai Merah Keriting\",\"contribution\":814,\"cost_now\":7440,\"cost_prev\":6626},{\"commodity_id\":\"daging_ayam_ras\",\"commodity_name\":\"Daging Ayam Ras\",\"contribution\":-432,\"cost_now\":14418,\"cost_prev\":14850},{\"commodity_id\":\"bawang_merah\",\"commodity_name\":\"Bawang Merah\",\"contribution\":293,\"cost_now\":1958,\"cost_prev\":1665},{\"commodity_id\":\"bawang_putih\",\"commodity_name\":\"Bawang Putih\",\"contribution\":34,\"cost_now\":962,\"cost_prev\":928},{\"commodity_id\":\"cabai_rawit_merah\",\"commodity_name\":\"Cabai Rawit Merah\",\"contribution\":-27,\"cost_now\":1553,\"cost_prev\":1580},{\"commodity_id\":\"minyak_goreng_kemasan_1\",\"commodity_name\":\"Minyak Goreng Kemasan I\",\"contribution\":19,\"cost_now\":896,\"cost_prev\":877},{\"commodity_id\":\"gula_pasir_lokal\",\"commodity_name\":\"Gula Pasir Lokal\",\"contribution\":8,\"cost_now\":297,\"cost_prev\":289},{\"commodity_id\":\"lengkuas\",\"commodity_name\":\"Lengkuas\",\"contribution\":0,\"cost_now\":200,\"cost_prev\":200}],\"recipe_id\":\"sambal_goreng_ayam\",\"recipe_name\":\"Sambal Goreng Ayam\"},\"kind\":\"dish_delta\",\"lang\":\"id\"}": {
+   "file": "5629c8a6a3097b16.json",
    "request": {
     "body": {
      "facts": {
@@ -755,126 +827,144 @@
       "drivers": [
        {
         "commodity_id": "cabai_merah_keriting",
+        "commodity_name": "Cabai Merah Keriting",
         "contribution": 814,
         "cost_now": 7440,
         "cost_prev": 6626
        },
        {
         "commodity_id": "daging_ayam_ras",
+        "commodity_name": "Daging Ayam Ras",
         "contribution": -432,
         "cost_now": 14418,
         "cost_prev": 14850
        },
        {
         "commodity_id": "bawang_merah",
+        "commodity_name": "Bawang Merah",
         "contribution": 293,
         "cost_now": 1958,
         "cost_prev": 1665
        },
        {
         "commodity_id": "bawang_putih",
+        "commodity_name": "Bawang Putih",
         "contribution": 34,
         "cost_now": 962,
         "cost_prev": 928
        },
        {
         "commodity_id": "cabai_rawit_merah",
+        "commodity_name": "Cabai Rawit Merah",
         "contribution": -27,
         "cost_now": 1553,
         "cost_prev": 1580
        },
        {
         "commodity_id": "minyak_goreng_kemasan_1",
+        "commodity_name": "Minyak Goreng Kemasan I",
         "contribution": 19,
         "cost_now": 896,
         "cost_prev": 877
        },
        {
         "commodity_id": "gula_pasir_lokal",
+        "commodity_name": "Gula Pasir Lokal",
         "contribution": 8,
         "cost_now": 297,
         "cost_prev": 289
        },
        {
         "commodity_id": "lengkuas",
+        "commodity_name": "Lengkuas",
         "contribution": 0,
         "cost_now": 200,
         "cost_prev": 200
        }
       ],
-      "recipe_id": "sambal_goreng_ayam"
+      "recipe_id": "sambal_goreng_ayam",
+      "recipe_name": "Sambal Goreng Ayam"
+     },
+     "kind": "dish_delta",
+     "lang": "id"
+    },
+    "method": "POST",
+    "path": "/api/v1/explain"
+   },
+   "status": 200
+  },
+  "POST /api/v1/explain {\"facts\":{\"cost_now\":27724,\"cost_prev\":27015,\"delta_bps\":262,\"delta_rupiah\":709,\"drivers\":[{\"commodity_id\":\"cabai_merah_keriting\",\"commodity_name\":\"Curly Red Chili\",\"contribution\":814,\"cost_now\":7440,\"cost_prev\":6626},{\"commodity_id\":\"daging_ayam_ras\",\"commodity_name\":\"Broiler Chicken\",\"contribution\":-432,\"cost_now\":14418,\"cost_prev\":14850},{\"commodity_id\":\"bawang_merah\",\"commodity_name\":\"Shallot\",\"contribution\":293,\"cost_now\":1958,\"cost_prev\":1665},{\"commodity_id\":\"bawang_putih\",\"commodity_name\":\"Garlic\",\"contribution\":34,\"cost_now\":962,\"cost_prev\":928},{\"commodity_id\":\"cabai_rawit_merah\",\"commodity_name\":\"Red Bird's-eye Chili\",\"contribution\":-27,\"cost_now\":1553,\"cost_prev\":1580},{\"commodity_id\":\"minyak_goreng_kemasan_1\",\"commodity_name\":\"Packaged Cooking Oil I\",\"contribution\":19,\"cost_now\":896,\"cost_prev\":877},{\"commodity_id\":\"gula_pasir_lokal\",\"commodity_name\":\"Local Granulated Sugar\",\"contribution\":8,\"cost_now\":297,\"cost_prev\":289},{\"commodity_id\":\"lengkuas\",\"commodity_name\":\"Galangal\",\"contribution\":0,\"cost_now\":200,\"cost_prev\":200}],\"recipe_id\":\"sambal_goreng_ayam\",\"recipe_name\":\"Spicy Stir-fried Chicken\"},\"kind\":\"dish_delta\",\"lang\":\"en\"}": {
+   "file": "d2b555bbd91a6e83.json",
+   "request": {
+    "body": {
+     "facts": {
+      "cost_now": 27724,
+      "cost_prev": 27015,
+      "delta_bps": 262,
+      "delta_rupiah": 709,
+      "drivers": [
+       {
+        "commodity_id": "cabai_merah_keriting",
+        "commodity_name": "Curly Red Chili",
+        "contribution": 814,
+        "cost_now": 7440,
+        "cost_prev": 6626
+       },
+       {
+        "commodity_id": "daging_ayam_ras",
+        "commodity_name": "Broiler Chicken",
+        "contribution": -432,
+        "cost_now": 14418,
+        "cost_prev": 14850
+       },
+       {
+        "commodity_id": "bawang_merah",
+        "commodity_name": "Shallot",
+        "contribution": 293,
+        "cost_now": 1958,
+        "cost_prev": 1665
+       },
+       {
+        "commodity_id": "bawang_putih",
+        "commodity_name": "Garlic",
+        "contribution": 34,
+        "cost_now": 962,
+        "cost_prev": 928
+       },
+       {
+        "commodity_id": "cabai_rawit_merah",
+        "commodity_name": "Red Bird's-eye Chili",
+        "contribution": -27,
+        "cost_now": 1553,
+        "cost_prev": 1580
+       },
+       {
+        "commodity_id": "minyak_goreng_kemasan_1",
+        "commodity_name": "Packaged Cooking Oil I",
+        "contribution": 19,
+        "cost_now": 896,
+        "cost_prev": 877
+       },
+       {
+        "commodity_id": "gula_pasir_lokal",
+        "commodity_name": "Local Granulated Sugar",
+        "contribution": 8,
+        "cost_now": 297,
+        "cost_prev": 289
+       },
+       {
+        "commodity_id": "lengkuas",
+        "commodity_name": "Galangal",
+        "contribution": 0,
+        "cost_now": 200,
+        "cost_prev": 200
+       }
+      ],
+      "recipe_id": "sambal_goreng_ayam",
+      "recipe_name": "Spicy Stir-fried Chicken"
      },
      "kind": "dish_delta",
      "lang": "en"
-    },
-    "method": "POST",
-    "path": "/api/v1/explain"
-   },
-   "status": 200
-  },
-  "POST /api/v1/explain {\"facts\":{\"cost_now\":27724,\"cost_prev\":27015,\"delta_bps\":262,\"delta_rupiah\":709,\"drivers\":[{\"commodity_id\":\"cabai_merah_keriting\",\"contribution\":814,\"cost_now\":7440,\"cost_prev\":6626},{\"commodity_id\":\"daging_ayam_ras\",\"contribution\":-432,\"cost_now\":14418,\"cost_prev\":14850},{\"commodity_id\":\"bawang_merah\",\"contribution\":293,\"cost_now\":1958,\"cost_prev\":1665},{\"commodity_id\":\"bawang_putih\",\"contribution\":34,\"cost_now\":962,\"cost_prev\":928},{\"commodity_id\":\"cabai_rawit_merah\",\"contribution\":-27,\"cost_now\":1553,\"cost_prev\":1580},{\"commodity_id\":\"minyak_goreng_kemasan_1\",\"contribution\":19,\"cost_now\":896,\"cost_prev\":877},{\"commodity_id\":\"gula_pasir_lokal\",\"contribution\":8,\"cost_now\":297,\"cost_prev\":289},{\"commodity_id\":\"lengkuas\",\"contribution\":0,\"cost_now\":200,\"cost_prev\":200}],\"recipe_id\":\"sambal_goreng_ayam\"},\"kind\":\"dish_delta\",\"lang\":\"id\"}": {
-   "file": "7b3051828c8cacb3.json",
-   "request": {
-    "body": {
-     "facts": {
-      "cost_now": 27724,
-      "cost_prev": 27015,
-      "delta_bps": 262,
-      "delta_rupiah": 709,
-      "drivers": [
-       {
-        "commodity_id": "cabai_merah_keriting",
-        "contribution": 814,
-        "cost_now": 7440,
-        "cost_prev": 6626
-       },
-       {
-        "commodity_id": "daging_ayam_ras",
-        "contribution": -432,
-        "cost_now": 14418,
-        "cost_prev": 14850
-       },
-       {
-        "commodity_id": "bawang_merah",
-        "contribution": 293,
-        "cost_now": 1958,
-        "cost_prev": 1665
-       },
-       {
-        "commodity_id": "bawang_putih",
-        "contribution": 34,
-        "cost_now": 962,
-        "cost_prev": 928
-       },
-       {
-        "commodity_id": "cabai_rawit_merah",
-        "contribution": -27,
-        "cost_now": 1553,
-        "cost_prev": 1580
-       },
-       {
-        "commodity_id": "minyak_goreng_kemasan_1",
-        "contribution": 19,
-        "cost_now": 896,
-        "cost_prev": 877
-       },
-       {
-        "commodity_id": "gula_pasir_lokal",
-        "contribution": 8,
-        "cost_now": 297,
-        "cost_prev": 289
-       },
-       {
-        "commodity_id": "lengkuas",
-        "contribution": 0,
-        "cost_now": 200,
-        "cost_prev": 200
-       }
-      ],
-      "recipe_id": "sambal_goreng_ayam"
-     },
-     "kind": "dish_delta",
-     "lang": "id"
     },
     "method": "POST",
     "path": "/api/v1/explain"
@@ -951,6 +1041,406 @@
     },
     "method": "POST",
     "path": "/api/v1/plan"
+   },
+   "status": 200
+  },
+  "POST /api/v1/plan/shopping-list {\"accepted_swaps\":[\"swap:ayam_goreng_bumbu_kuning:swap_ayam_to_tempe_plant\"],\"plan\":{\"budget\":1300000,\"days\":30,\"favorite_recipe_ids\":[\"telur_balado\",\"ayam_goreng_bumbu_kuning\",\"sambal_goreng_ayam\",\"sayur_lodeh\",\"sayur_asam\"],\"household\":{\"adults\":2,\"child_factor_permille\":500,\"children\":2},\"max_per_week\":3,\"period\":\"2026-11\",\"province\":\"nasional\",\"slots_per_day\":2,\"staples\":[{\"commodity_id\":\"beras_medium_1\",\"qty_base_per_portion_per_day\":150}],\"user_overrides\":{}},\"week_index\":0}": {
+   "file": "629d67449faf7634.json",
+   "request": {
+    "body": {
+     "accepted_swaps": [
+      "swap:ayam_goreng_bumbu_kuning:swap_ayam_to_tempe_plant"
+     ],
+     "plan": {
+      "budget": 1300000,
+      "days": 30,
+      "favorite_recipe_ids": [
+       "telur_balado",
+       "ayam_goreng_bumbu_kuning",
+       "sambal_goreng_ayam",
+       "sayur_lodeh",
+       "sayur_asam"
+      ],
+      "household": {
+       "adults": 2,
+       "child_factor_permille": 500,
+       "children": 2
+      },
+      "max_per_week": 3,
+      "period": "2026-11",
+      "province": "nasional",
+      "slots_per_day": 2,
+      "staples": [
+       {
+        "commodity_id": "beras_medium_1",
+        "qty_base_per_portion_per_day": 150
+       }
+      ],
+      "user_overrides": {}
+     },
+     "week_index": 0
+    },
+    "method": "POST",
+    "path": "/api/v1/plan/shopping-list"
+   },
+   "status": 200
+  },
+  "POST /api/v1/plan/shopping-list {\"accepted_swaps\":[\"swap:ayam_goreng_bumbu_kuning:swap_ayam_to_tempe_plant\"],\"plan\":{\"budget\":1300000,\"days\":30,\"favorite_recipe_ids\":[\"telur_balado\",\"ayam_goreng_bumbu_kuning\",\"sambal_goreng_ayam\",\"sayur_lodeh\",\"sayur_asam\"],\"household\":{\"adults\":2,\"child_factor_permille\":500,\"children\":2},\"max_per_week\":3,\"period\":\"2026-11\",\"province\":\"nasional\",\"slots_per_day\":2,\"staples\":[{\"commodity_id\":\"beras_medium_1\",\"qty_base_per_portion_per_day\":150}],\"user_overrides\":{}},\"week_index\":1}": {
+   "file": "ac3d661423a5ddd8.json",
+   "request": {
+    "body": {
+     "accepted_swaps": [
+      "swap:ayam_goreng_bumbu_kuning:swap_ayam_to_tempe_plant"
+     ],
+     "plan": {
+      "budget": 1300000,
+      "days": 30,
+      "favorite_recipe_ids": [
+       "telur_balado",
+       "ayam_goreng_bumbu_kuning",
+       "sambal_goreng_ayam",
+       "sayur_lodeh",
+       "sayur_asam"
+      ],
+      "household": {
+       "adults": 2,
+       "child_factor_permille": 500,
+       "children": 2
+      },
+      "max_per_week": 3,
+      "period": "2026-11",
+      "province": "nasional",
+      "slots_per_day": 2,
+      "staples": [
+       {
+        "commodity_id": "beras_medium_1",
+        "qty_base_per_portion_per_day": 150
+       }
+      ],
+      "user_overrides": {}
+     },
+     "week_index": 1
+    },
+    "method": "POST",
+    "path": "/api/v1/plan/shopping-list"
+   },
+   "status": 200
+  },
+  "POST /api/v1/plan/shopping-list {\"accepted_swaps\":[\"swap:ayam_goreng_bumbu_kuning:swap_ayam_to_tempe_plant\"],\"plan\":{\"budget\":1300000,\"days\":30,\"favorite_recipe_ids\":[\"telur_balado\",\"ayam_goreng_bumbu_kuning\",\"sambal_goreng_ayam\",\"sayur_lodeh\",\"sayur_asam\"],\"household\":{\"adults\":2,\"child_factor_permille\":500,\"children\":2},\"max_per_week\":3,\"period\":\"2026-11\",\"province\":\"nasional\",\"slots_per_day\":2,\"staples\":[{\"commodity_id\":\"beras_medium_1\",\"qty_base_per_portion_per_day\":150}],\"user_overrides\":{}},\"week_index\":2}": {
+   "file": "4ba5208e18247542.json",
+   "request": {
+    "body": {
+     "accepted_swaps": [
+      "swap:ayam_goreng_bumbu_kuning:swap_ayam_to_tempe_plant"
+     ],
+     "plan": {
+      "budget": 1300000,
+      "days": 30,
+      "favorite_recipe_ids": [
+       "telur_balado",
+       "ayam_goreng_bumbu_kuning",
+       "sambal_goreng_ayam",
+       "sayur_lodeh",
+       "sayur_asam"
+      ],
+      "household": {
+       "adults": 2,
+       "child_factor_permille": 500,
+       "children": 2
+      },
+      "max_per_week": 3,
+      "period": "2026-11",
+      "province": "nasional",
+      "slots_per_day": 2,
+      "staples": [
+       {
+        "commodity_id": "beras_medium_1",
+        "qty_base_per_portion_per_day": 150
+       }
+      ],
+      "user_overrides": {}
+     },
+     "week_index": 2
+    },
+    "method": "POST",
+    "path": "/api/v1/plan/shopping-list"
+   },
+   "status": 200
+  },
+  "POST /api/v1/plan/shopping-list {\"accepted_swaps\":[\"swap:ayam_goreng_bumbu_kuning:swap_ayam_to_tempe_plant\"],\"plan\":{\"budget\":1300000,\"days\":30,\"favorite_recipe_ids\":[\"telur_balado\",\"ayam_goreng_bumbu_kuning\",\"sambal_goreng_ayam\",\"sayur_lodeh\",\"sayur_asam\"],\"household\":{\"adults\":2,\"child_factor_permille\":500,\"children\":2},\"max_per_week\":3,\"period\":\"2026-11\",\"province\":\"nasional\",\"slots_per_day\":2,\"staples\":[{\"commodity_id\":\"beras_medium_1\",\"qty_base_per_portion_per_day\":150}],\"user_overrides\":{}},\"week_index\":3}": {
+   "file": "2fb01ac0a7c6fdbe.json",
+   "request": {
+    "body": {
+     "accepted_swaps": [
+      "swap:ayam_goreng_bumbu_kuning:swap_ayam_to_tempe_plant"
+     ],
+     "plan": {
+      "budget": 1300000,
+      "days": 30,
+      "favorite_recipe_ids": [
+       "telur_balado",
+       "ayam_goreng_bumbu_kuning",
+       "sambal_goreng_ayam",
+       "sayur_lodeh",
+       "sayur_asam"
+      ],
+      "household": {
+       "adults": 2,
+       "child_factor_permille": 500,
+       "children": 2
+      },
+      "max_per_week": 3,
+      "period": "2026-11",
+      "province": "nasional",
+      "slots_per_day": 2,
+      "staples": [
+       {
+        "commodity_id": "beras_medium_1",
+        "qty_base_per_portion_per_day": 150
+       }
+      ],
+      "user_overrides": {}
+     },
+     "week_index": 3
+    },
+    "method": "POST",
+    "path": "/api/v1/plan/shopping-list"
+   },
+   "status": 200
+  },
+  "POST /api/v1/plan/shopping-list {\"accepted_swaps\":[\"swap:ayam_goreng_bumbu_kuning:swap_ayam_to_tempe_plant\"],\"plan\":{\"budget\":1300000,\"days\":30,\"favorite_recipe_ids\":[\"telur_balado\",\"ayam_goreng_bumbu_kuning\",\"sambal_goreng_ayam\",\"sayur_lodeh\",\"sayur_asam\"],\"household\":{\"adults\":2,\"child_factor_permille\":500,\"children\":2},\"max_per_week\":3,\"period\":\"2026-11\",\"province\":\"nasional\",\"slots_per_day\":2,\"staples\":[{\"commodity_id\":\"beras_medium_1\",\"qty_base_per_portion_per_day\":150}],\"user_overrides\":{}},\"week_index\":4}": {
+   "file": "40beb125d901e14a.json",
+   "request": {
+    "body": {
+     "accepted_swaps": [
+      "swap:ayam_goreng_bumbu_kuning:swap_ayam_to_tempe_plant"
+     ],
+     "plan": {
+      "budget": 1300000,
+      "days": 30,
+      "favorite_recipe_ids": [
+       "telur_balado",
+       "ayam_goreng_bumbu_kuning",
+       "sambal_goreng_ayam",
+       "sayur_lodeh",
+       "sayur_asam"
+      ],
+      "household": {
+       "adults": 2,
+       "child_factor_permille": 500,
+       "children": 2
+      },
+      "max_per_week": 3,
+      "period": "2026-11",
+      "province": "nasional",
+      "slots_per_day": 2,
+      "staples": [
+       {
+        "commodity_id": "beras_medium_1",
+        "qty_base_per_portion_per_day": 150
+       }
+      ],
+      "user_overrides": {}
+     },
+     "week_index": 4
+    },
+    "method": "POST",
+    "path": "/api/v1/plan/shopping-list"
+   },
+   "status": 200
+  },
+  "POST /api/v1/plan/shopping-list {\"accepted_swaps\":[],\"plan\":{\"budget\":1300000,\"days\":30,\"favorite_recipe_ids\":[\"telur_balado\",\"ayam_goreng_bumbu_kuning\",\"sambal_goreng_ayam\",\"sayur_lodeh\",\"sayur_asam\"],\"household\":{\"adults\":2,\"child_factor_permille\":500,\"children\":2},\"max_per_week\":3,\"period\":\"2026-11\",\"province\":\"nasional\",\"slots_per_day\":2,\"staples\":[{\"commodity_id\":\"beras_medium_1\",\"qty_base_per_portion_per_day\":150}],\"user_overrides\":{}},\"week_index\":0}": {
+   "file": "2b9cb2714cc19eb1.json",
+   "request": {
+    "body": {
+     "accepted_swaps": [],
+     "plan": {
+      "budget": 1300000,
+      "days": 30,
+      "favorite_recipe_ids": [
+       "telur_balado",
+       "ayam_goreng_bumbu_kuning",
+       "sambal_goreng_ayam",
+       "sayur_lodeh",
+       "sayur_asam"
+      ],
+      "household": {
+       "adults": 2,
+       "child_factor_permille": 500,
+       "children": 2
+      },
+      "max_per_week": 3,
+      "period": "2026-11",
+      "province": "nasional",
+      "slots_per_day": 2,
+      "staples": [
+       {
+        "commodity_id": "beras_medium_1",
+        "qty_base_per_portion_per_day": 150
+       }
+      ],
+      "user_overrides": {}
+     },
+     "week_index": 0
+    },
+    "method": "POST",
+    "path": "/api/v1/plan/shopping-list"
+   },
+   "status": 200
+  },
+  "POST /api/v1/plan/shopping-list {\"accepted_swaps\":[],\"plan\":{\"budget\":1300000,\"days\":30,\"favorite_recipe_ids\":[\"telur_balado\",\"ayam_goreng_bumbu_kuning\",\"sambal_goreng_ayam\",\"sayur_lodeh\",\"sayur_asam\"],\"household\":{\"adults\":2,\"child_factor_permille\":500,\"children\":2},\"max_per_week\":3,\"period\":\"2026-11\",\"province\":\"nasional\",\"slots_per_day\":2,\"staples\":[{\"commodity_id\":\"beras_medium_1\",\"qty_base_per_portion_per_day\":150}],\"user_overrides\":{}},\"week_index\":1}": {
+   "file": "1a1ecba90f4e6803.json",
+   "request": {
+    "body": {
+     "accepted_swaps": [],
+     "plan": {
+      "budget": 1300000,
+      "days": 30,
+      "favorite_recipe_ids": [
+       "telur_balado",
+       "ayam_goreng_bumbu_kuning",
+       "sambal_goreng_ayam",
+       "sayur_lodeh",
+       "sayur_asam"
+      ],
+      "household": {
+       "adults": 2,
+       "child_factor_permille": 500,
+       "children": 2
+      },
+      "max_per_week": 3,
+      "period": "2026-11",
+      "province": "nasional",
+      "slots_per_day": 2,
+      "staples": [
+       {
+        "commodity_id": "beras_medium_1",
+        "qty_base_per_portion_per_day": 150
+       }
+      ],
+      "user_overrides": {}
+     },
+     "week_index": 1
+    },
+    "method": "POST",
+    "path": "/api/v1/plan/shopping-list"
+   },
+   "status": 200
+  },
+  "POST /api/v1/plan/shopping-list {\"accepted_swaps\":[],\"plan\":{\"budget\":1300000,\"days\":30,\"favorite_recipe_ids\":[\"telur_balado\",\"ayam_goreng_bumbu_kuning\",\"sambal_goreng_ayam\",\"sayur_lodeh\",\"sayur_asam\"],\"household\":{\"adults\":2,\"child_factor_permille\":500,\"children\":2},\"max_per_week\":3,\"period\":\"2026-11\",\"province\":\"nasional\",\"slots_per_day\":2,\"staples\":[{\"commodity_id\":\"beras_medium_1\",\"qty_base_per_portion_per_day\":150}],\"user_overrides\":{}},\"week_index\":2}": {
+   "file": "408e277b98ac6e2d.json",
+   "request": {
+    "body": {
+     "accepted_swaps": [],
+     "plan": {
+      "budget": 1300000,
+      "days": 30,
+      "favorite_recipe_ids": [
+       "telur_balado",
+       "ayam_goreng_bumbu_kuning",
+       "sambal_goreng_ayam",
+       "sayur_lodeh",
+       "sayur_asam"
+      ],
+      "household": {
+       "adults": 2,
+       "child_factor_permille": 500,
+       "children": 2
+      },
+      "max_per_week": 3,
+      "period": "2026-11",
+      "province": "nasional",
+      "slots_per_day": 2,
+      "staples": [
+       {
+        "commodity_id": "beras_medium_1",
+        "qty_base_per_portion_per_day": 150
+       }
+      ],
+      "user_overrides": {}
+     },
+     "week_index": 2
+    },
+    "method": "POST",
+    "path": "/api/v1/plan/shopping-list"
+   },
+   "status": 200
+  },
+  "POST /api/v1/plan/shopping-list {\"accepted_swaps\":[],\"plan\":{\"budget\":1300000,\"days\":30,\"favorite_recipe_ids\":[\"telur_balado\",\"ayam_goreng_bumbu_kuning\",\"sambal_goreng_ayam\",\"sayur_lodeh\",\"sayur_asam\"],\"household\":{\"adults\":2,\"child_factor_permille\":500,\"children\":2},\"max_per_week\":3,\"period\":\"2026-11\",\"province\":\"nasional\",\"slots_per_day\":2,\"staples\":[{\"commodity_id\":\"beras_medium_1\",\"qty_base_per_portion_per_day\":150}],\"user_overrides\":{}},\"week_index\":3}": {
+   "file": "04d38deaf66581c4.json",
+   "request": {
+    "body": {
+     "accepted_swaps": [],
+     "plan": {
+      "budget": 1300000,
+      "days": 30,
+      "favorite_recipe_ids": [
+       "telur_balado",
+       "ayam_goreng_bumbu_kuning",
+       "sambal_goreng_ayam",
+       "sayur_lodeh",
+       "sayur_asam"
+      ],
+      "household": {
+       "adults": 2,
+       "child_factor_permille": 500,
+       "children": 2
+      },
+      "max_per_week": 3,
+      "period": "2026-11",
+      "province": "nasional",
+      "slots_per_day": 2,
+      "staples": [
+       {
+        "commodity_id": "beras_medium_1",
+        "qty_base_per_portion_per_day": 150
+       }
+      ],
+      "user_overrides": {}
+     },
+     "week_index": 3
+    },
+    "method": "POST",
+    "path": "/api/v1/plan/shopping-list"
+   },
+   "status": 200
+  },
+  "POST /api/v1/plan/shopping-list {\"accepted_swaps\":[],\"plan\":{\"budget\":1300000,\"days\":30,\"favorite_recipe_ids\":[\"telur_balado\",\"ayam_goreng_bumbu_kuning\",\"sambal_goreng_ayam\",\"sayur_lodeh\",\"sayur_asam\"],\"household\":{\"adults\":2,\"child_factor_permille\":500,\"children\":2},\"max_per_week\":3,\"period\":\"2026-11\",\"province\":\"nasional\",\"slots_per_day\":2,\"staples\":[{\"commodity_id\":\"beras_medium_1\",\"qty_base_per_portion_per_day\":150}],\"user_overrides\":{}},\"week_index\":4}": {
+   "file": "842a40e63e910761.json",
+   "request": {
+    "body": {
+     "accepted_swaps": [],
+     "plan": {
+      "budget": 1300000,
+      "days": 30,
+      "favorite_recipe_ids": [
+       "telur_balado",
+       "ayam_goreng_bumbu_kuning",
+       "sambal_goreng_ayam",
+       "sayur_lodeh",
+       "sayur_asam"
+      ],
+      "household": {
+       "adults": 2,
+       "child_factor_permille": 500,
+       "children": 2
+      },
+      "max_per_week": 3,
+      "period": "2026-11",
+      "province": "nasional",
+      "slots_per_day": 2,
+      "staples": [
+       {
+        "commodity_id": "beras_medium_1",
+        "qty_base_per_portion_per_day": 150
+       }
+      ],
+      "user_overrides": {}
+     },
+     "week_index": 4
+    },
+    "method": "POST",
+    "path": "/api/v1/plan/shopping-list"
    },
    "status": 200
   },

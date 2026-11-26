@@ -87,3 +87,21 @@ Guard: `[100%]` — all tests pass, 0 failures. Spec: cukup-engine / task 9.
 - Shared components (engine label, source badges, audit footer, missing-price sheet, original SVG icons), i18n ID/EN with banned-word check, device-only stores, app shell, 5-step onboarding with "Pakai keluarga demo", and "Bulan ini" ranking.
 - Backend: `GET /recipes` lists commodity ids; fixed missing provenance badges on shopping list and market movers.
 - Checks: `npm.cmd run lint` OK, `npm.cmd run build` and `build:demo` OK, Vitest 135 tests passing.
+## 2026-11-25 (bento-ui task 1.5)
+- Spec `bento-ui`, task 1.5: Hypothesis Properties 2 (total equals sum of once-rounded lines) and 3 (deterministic, sorted, slot-order independent) added to `backend/tests/property/test_shopping_property.py`, 100 examples each, swapped slots included. Full backend suite green.
+## 2026-11-25 (bento-ui task 7.12)
+- Spec `bento-ui`, task 7.12: `frontend/src/App.tsx` now routes `/app/rencana`, `minggu`, `hidangan/:recipeId`, `pasar`, `dompet`, `tunda` to the real screens (Requirements 3.2, 16.2).
+- Lint cleanup: moved bar-width and days-left arithmetic out of `DetailHidangan.tsx` and `Tunda.tsx` into `frontend/src/lib/driverBars.ts` and `frontend/src/lib/coolingOff.ts`. `npm.cmd run lint` and `npm.cmd test` pass (19 files, 223 tests).
+
+## 2026-11-25 — bento-ui task 8 (checkpoint: frontend green)
+- Fixed offline demo "Mengapa berubah": `scripts/make_demo_bundle.py` now builds `/explain` facts exactly as `DetailHidangan.tsx` does (raw delta + `recipe_name` + per-driver `commodity_name`, per language), so bundle keys match the UI request. Bundle regenerated.
+- Removed the `/explain` override workaround from the Detail test in `frontend/src/microapps/screens.test.tsx`.
+- Backend suite, `npm run lint` and `npm test` (235 tests) green.
+
+## 2026-11-25 — bento-ui final entry (task 10.2)
+- Spec `bento-ui`, tasks 1–10: the bento-style frontend redesign is complete.
+- Engine: shopping list now applies accepted swaps (Properties 2 and 3 cover total reconciliation and determinism).
+- Demo bundle: regenerated with `accepted_swaps` variants and `/explain` facts that match the UI requests.
+- Frontend: design tokens and shared components, landing page and routing, and the new screens Bulan ini, Rencana, Minggu, Detail hidangan, Pasar, Dompet and Tunda.
+- Tests: Playwright smoke tests and touch-target tests added.
+- Requirements: 20.1.

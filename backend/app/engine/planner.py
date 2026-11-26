@@ -18,7 +18,7 @@ change list.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import NamedTuple
+from typing import ClassVar, NamedTuple
 
 from app.engine.costing import recipe_cost
 from app.engine.money import EngineValidationError, Rupiah, div_round_half_up
@@ -94,12 +94,15 @@ class SlotAssignment:
         day:        0-based day number.
         recipe_id:  Recipe assigned to this slot.
         cost:       Rupiah cost for this household.
+        swap_rule_id: SwapRule.id of the ingredient swap applied to this slot,
+                    or None (no swap, or the slot was replaced).
     """
 
     slot_index: int
     day: int
     recipe_id: str
     cost: Rupiah
+    swap_rule_id: str | None = None
 
 
 @dataclass(frozen=True)
@@ -159,6 +162,17 @@ class MonthPlan:
     shortfall: Rupiah
     budget: Rupiah
     baseline_total: Rupiah
+
+    # Computed properties included by serialize.to_plain.
+    SERIALIZE_PROPERTIES: ClassVar[tuple[str, ...]] = ("total_savings",)
+
+    @property
+    def total_savings(self) -> Rupiah:
+        """Sum of savings of all applied changes (Rupiah).
+
+        Equals baseline_total - total.
+        """
+        return sum(change.savings for change in self.changes)
 
 
 # ---------------------------------------------------------------------------
@@ -579,6 +593,7 @@ def plan(request: PlanRequest) -> MonthPlan:
                         day=slot.day,
                         recipe_id=slot.recipe_id,
                         cost=cost_after_per_slot,
+                        swap_rule_id=extra["rule_id"],
                     )
 
             if actual_savings <= 0:

@@ -36,7 +36,7 @@ describe("SourceBadge", () => {
   it.each([
     ["official", "resmi"],
     ["reference_estimate", "perkiraan"],
-    ["yours", "harga Anda"],
+    ["yours", "Punyamu"],
   ] as const)("%s", (badge, text) => {
     render(<SourceBadge badge={badge} />);
     expect(screen.getByText(text)).toBeInTheDocument();

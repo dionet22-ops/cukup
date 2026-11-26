@@ -21,7 +21,7 @@ export function Settings() {
     clearAll();
     reloadAllStores();
     queryClient.clear();
-    navigate("/mulai", { replace: true });
+    navigate("/app/mulai", { replace: true });
   };
 
   return (
@@ -45,7 +45,7 @@ export function Settings() {
         </fieldset>
       </Card>
       <Card>
-        <Link to="/mulai" className="flex min-h-11 items-center font-medium text-brand underline">
+        <Link to="/app/mulai" className="flex min-h-11 items-center font-medium text-brand underline">
           {t("settings.editProfile")}
         </Link>
       </Card>

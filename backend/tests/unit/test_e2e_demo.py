@@ -204,7 +204,7 @@ def test_demo_story_matches_pinned_engine_output() -> None:
 
     # Shopping list reconciles.
     shopping = out["shopping"]
-    assert shopping["total"] == sum(line["cost"] for line in shopping["lines"]) == 329_073
+    assert shopping["total"] == sum(line["cost"] for line in shopping["lines"]) == 291_835  # swaps applied (ayam -> tempe)
 
     # Market movers: sorted, biggest rupiah impact first.
     market = out["market"]

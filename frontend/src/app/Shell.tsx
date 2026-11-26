@@ -2,21 +2,21 @@
 
 import { useQuery } from "@tanstack/react-query";
 import type { ComponentType, SVGProps } from "react";
-import { Link, NavLink, Navigate, Outlet } from "react-router";
+import { Link, Navigate, Outlet } from "react-router";
 
-import { IconCalendar, IconCloudOff, IconGear, IconHome, IconHourglass, IconRadar, IconWallet } from "../components/icons";
+import { TabBar } from "../components/bento/TabBar";
+import { IconCloudOff, IconGear, IconHome, IconHourglass, IconRadar, IconWallet } from "../components/icons";
 import { type MessageKey, useT } from "../i18n";
 import { demoSnapshotId, isOfflineOnlyBuild } from "../lib/api";
 import { languageStore, useLanguage } from "../state/language";
 import { useOffline } from "../state/offline";
 import { useProfile } from "../state/profile";
 
-const NAV: { to: string; label: MessageKey; Icon: ComponentType<SVGProps<SVGSVGElement>> }[] = [
-  { to: "/", label: "nav.home", Icon: IconHome },
-  { to: "/rencana", label: "nav.plan", Icon: IconCalendar },
-  { to: "/dompet", label: "nav.wallet", Icon: IconWallet },
-  { to: "/radar", label: "nav.radar", Icon: IconRadar },
-  { to: "/tunda", label: "nav.wait", Icon: IconHourglass },
+const TABS: { id: string; to: string; label: MessageKey; Icon: ComponentType<SVGProps<SVGSVGElement>> }[] = [
+  { id: "dapur", to: "/app", label: "tabs.dapur", Icon: IconHome },
+  { id: "pasar", to: "/app/pasar", label: "tabs.pasar", Icon: IconRadar },
+  { id: "uang", to: "/app/dompet", label: "tabs.uang", Icon: IconWallet },
+  { id: "tunda", to: "/app/tunda", label: "tabs.tunda", Icon: IconHourglass },
 ];
 
 export function LangToggle() {
@@ -50,7 +50,7 @@ export function OfflineBanner() {
 /** Redirects to onboarding when no profile is stored (Requirement 3). */
 export function RequireProfile() {
   const profile = useProfile();
-  if (!profile) return <Navigate to="/mulai" replace />;
+  if (!profile) return <Navigate to="/app/mulai" replace />;
   return <Shell />;
 }
 
@@ -59,14 +59,14 @@ export function Shell() {
   return (
     <div className="mx-auto flex min-h-dvh max-w-md flex-col">
       <header className="sticky top-0 z-20 flex items-center justify-between gap-2 border-b border-line bg-paper/95 px-4 py-2 backdrop-blur">
-        <Link to="/" className="flex min-h-11 items-center gap-2 font-bold text-brand">
+        <Link to="/app" className="flex min-h-11 items-center gap-2 font-bold text-brand">
           <img src="/icons/cukup.svg" alt="" width={28} height={28} />
           {t("app.name")}
         </Link>
         <div className="flex items-center gap-2">
           <LangToggle />
           <Link
-            to="/pengaturan"
+            to="/app/pengaturan"
             aria-label={t("nav.settings")}
             className="flex min-h-11 min-w-11 items-center justify-center rounded-xl border border-line"
           >
@@ -78,29 +78,11 @@ export function Shell() {
       <main className="flex-1 px-4 pb-28 pt-4">
         <Outlet />
       </main>
-      <nav
-        aria-label={t("nav.main")}
-        className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-card pb-[env(safe-area-inset-bottom)]"
-      >
-        <ul className="mx-auto flex max-w-md">
-          {NAV.map(({ to, label, Icon }) => (
-            <li key={to} className="flex-1">
-              <NavLink
-                to={to}
-                end={to === "/"}
-                className={({ isActive }) =>
-                  `flex min-h-14 flex-col items-center justify-center gap-0.5 text-xs ${
-                    isActive ? "font-semibold text-brand" : "text-ink-soft"
-                  }`
-                }
-              >
-                <Icon />
-                {t(label)}
-              </NavLink>
-            </li>
-          ))}
-        </ul>
-      </nav>
+      <TabBar
+        label={t("nav.main")}
+        exactIds={["dapur"]}
+        tabs={TABS.map(({ id, to, label, Icon }) => ({ id, to, label: t(label), icon: <Icon /> }))}
+      />
     </div>
   );
 }

@@ -25,7 +25,7 @@ from dataclasses import dataclass
 from app.engine.money import EngineValidationError, Rupiah, div_round_half_up
 from app.engine.planner import SlotAssignment, StapleSetting
 from app.engine.prices import PriceResolver
-from app.engine.units import REFERENCE_SIZE, Commodity, Household, Recipe
+from app.engine.units import REFERENCE_SIZE, Commodity, Household, Recipe, SwapRule
 
 
 # ---------------------------------------------------------------------------
@@ -80,6 +80,9 @@ def shopping_list(
     household: Household,
     commodities: dict[str, Commodity],
     resolver: PriceResolver,
+    *,
+    swap_rules: dict[str, SwapRule] | None = None,
+    accepted_swap_ids: frozenset[str] | set[str] | None = None,
 ) -> ShoppingList:
     """Compute the shopping list for a week.
 
@@ -99,6 +102,16 @@ def shopping_list(
                       (adults * 1000 + children * child_factor_permille).
         commodities:  Commodity catalogue (dict of commodity_id -> Commodity).
         resolver:     PriceResolver; raises MissingPriceError for unknown prices.
+        swap_rules:   Keyword-only. Dict of SwapRule.id -> SwapRule. When None, no
+                      swaps are applied (backward compatible).
+        accepted_swap_ids: Keyword-only. Planner action ids
+                      ("swap:<recipe_id>:<rule_id>") to apply. None applies every
+                      swap recorded on the slots (slot.swap_rule_id); an empty set
+                      applies none. Only used when swap_rules is given.
+
+    A swapped slot replaces each from_commodity line with to_commodity, quantity
+    div_round_half_up(qty * ratio_permille, 1000) (same as swaps.evaluate), so the
+    replaced commodity's quantity for that slot is omitted.
 
     Returns:
         ShoppingList with:
@@ -125,8 +138,29 @@ def shopping_list(
                 f"shopping_list: recipe '{slot.recipe_id}' (slot {slot.slot_index}) not found"
             )
         recipe = recipes[slot.recipe_id]
+        rule: SwapRule | None = None
+        if swap_rules is not None and slot.swap_rule_id is not None:
+            action_id = f"swap:{slot.recipe_id}:{slot.swap_rule_id}"
+            if accepted_swap_ids is None or action_id in accepted_swap_ids:
+                if slot.swap_rule_id not in swap_rules:
+                    raise EngineValidationError(
+                        f"shopping_list: swap rule '{slot.swap_rule_id}' "
+                        f"(slot {slot.slot_index}) not found"
+                    )
+                rule = swap_rules[slot.swap_rule_id]
+                if rule.to_commodity not in commodities:
+                    raise EngineValidationError(
+                        f"shopping_list: swap target commodity '{rule.to_commodity}' "
+                        f"of rule '{rule.id}' not found in catalogue"
+                    )
         for rl in recipe.lines:
-            qty_map[rl.commodity_id] = qty_map.get(rl.commodity_id, 0) + rl.qty_base
+            if rule is not None and rl.commodity_id == rule.from_commodity:
+                cid = rule.to_commodity
+                qty = div_round_half_up(rl.qty_base * rule.ratio_permille, 1000)
+            else:
+                cid = rl.commodity_id
+                qty = rl.qty_base
+            qty_map[cid] = qty_map.get(cid, 0) + qty
 
     # Staple quantities scaled by days_in_week
     for staple in staples:

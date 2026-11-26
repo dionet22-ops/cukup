@@ -287,3 +287,146 @@ def test_missing_price_raises() -> None:
             commodities=COMMODITIES,
             resolver=resolver_no_prices,
         )
+
+
+# ---------------------------------------------------------------------------
+# Accepted swaps on the seed catalogue (bento-ui task 1.9; Req 1.4, 1.7)
+# ---------------------------------------------------------------------------
+
+from app.db.seed import load_catalog, load_price_context  # noqa: E402
+
+AYAM_RECIPE = "ayam_goreng_bumbu_kuning"
+AYAM_RULE = "swap_ayam_to_tempe_plant"
+SARI = Household(id="sari", adults=2, children=2, child_factor_permille=500, province="nasional")
+
+
+def _seed_inputs():
+    catalog = load_catalog()
+    ctx = load_price_context("nasional", "2026-11")
+    resolver = PriceResolver(ctx.prices, catalog.reference_prices, {}, ctx.period)
+    swap_rules = {r.id: r for r in catalog.swap_rules}
+    return catalog, resolver, swap_rules
+
+
+def _slots(*swap_ids: str | None) -> list[SlotAssignment]:
+    return [
+        SlotAssignment(slot_index=i, day=i, recipe_id=AYAM_RECIPE, cost=0, swap_rule_id=sid)
+        for i, sid in enumerate(swap_ids)
+    ]
+
+
+def _line_qty(result: ShoppingList, commodity_id: str) -> int | None:
+    for line in result.lines:
+        if line.commodity_id == commodity_id:
+            return line.total_qty_base
+    return None
+
+
+def test_ayam_to_tempe_swap_scales_tempe_and_drops_ayam() -> None:
+    catalog, resolver, swap_rules = _seed_inputs()
+    recipe = catalog.recipes[AYAM_RECIPE]
+    ayam_qty = next(rl.qty_base for rl in recipe.lines if rl.commodity_id == "daging_ayam_ras")
+    ratio = swap_rules[AYAM_RULE].ratio_permille
+    assert ratio == 1200
+    tempe_qty = (ayam_qty * ratio + 500) // 1000  # half-up, same expression as swaps.evaluate
+
+    result = shopping_list(
+        _slots(AYAM_RULE, AYAM_RULE),
+        catalog.recipes,
+        (),
+        7,
+        SARI,
+        catalog.commodities,
+        resolver,
+        swap_rules=swap_rules,
+    )
+    assert _line_qty(result, "daging_ayam_ras") is None
+    assert _line_qty(result, "tempe") == 2 * tempe_qty
+    assert result.total == sum(line.cost for line in result.lines)
+
+
+def test_swap_applies_only_to_swapped_slots() -> None:
+    catalog, resolver, swap_rules = _seed_inputs()
+    recipe = catalog.recipes[AYAM_RECIPE]
+    ayam_qty = next(rl.qty_base for rl in recipe.lines if rl.commodity_id == "daging_ayam_ras")
+    tempe_qty = (ayam_qty * 1200 + 500) // 1000
+
+    result = shopping_list(
+        _slots(AYAM_RULE, None),
+        catalog.recipes,
+        (),
+        7,
+        SARI,
+        catalog.commodities,
+        resolver,
+        swap_rules=swap_rules,
+    )
+    assert _line_qty(result, "daging_ayam_ras") == ayam_qty  # the unswapped slot keeps ayam
+    assert _line_qty(result, "tempe") == tempe_qty
+
+
+def test_empty_accepted_set_applies_no_swap() -> None:
+    catalog, resolver, swap_rules = _seed_inputs()
+    kwargs = dict(
+        recipes=catalog.recipes,
+        staples=(),
+        days_in_week=7,
+        household=SARI,
+        commodities=catalog.commodities,
+        resolver=resolver,
+    )
+    swapped_none = shopping_list(
+        week_slots=_slots(AYAM_RULE, AYAM_RULE),
+        swap_rules=swap_rules,
+        accepted_swap_ids=frozenset(),
+        **kwargs,
+    )
+    baseline = shopping_list(week_slots=_slots(None, None), **kwargs)
+    assert swapped_none == baseline
+    assert _line_qty(swapped_none, "tempe") is None
+
+
+def test_accepted_set_gates_swap_by_action_id() -> None:
+    catalog, resolver, swap_rules = _seed_inputs()
+    result = shopping_list(
+        _slots(AYAM_RULE),
+        catalog.recipes,
+        (),
+        7,
+        SARI,
+        catalog.commodities,
+        resolver,
+        swap_rules=swap_rules,
+        accepted_swap_ids=frozenset({f"swap:{AYAM_RECIPE}:{AYAM_RULE}"}),
+    )
+    assert _line_qty(result, "tempe") is not None
+    assert _line_qty(result, "daging_ayam_ras") is None
+
+
+def test_backward_compatible_without_swap_arguments() -> None:
+    """Without swap_rules the slot's swap_rule_id is ignored: original recipe lines are used."""
+    catalog, resolver, _ = _seed_inputs()
+    recipe = catalog.recipes[AYAM_RECIPE]
+    ayam_qty = next(rl.qty_base for rl in recipe.lines if rl.commodity_id == "daging_ayam_ras")
+
+    with_flag = shopping_list(
+        _slots(AYAM_RULE, AYAM_RULE),
+        catalog.recipes,
+        (),
+        7,
+        SARI,
+        catalog.commodities,
+        resolver,
+    )
+    plain = shopping_list(
+        _slots(None, None),
+        catalog.recipes,
+        (),
+        7,
+        SARI,
+        catalog.commodities,
+        resolver,
+    )
+    assert with_flag == plain
+    assert _line_qty(with_flag, "daging_ayam_ras") == 2 * ayam_qty
+    assert _line_qty(with_flag, "tempe") is None

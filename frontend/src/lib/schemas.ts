@@ -200,6 +200,7 @@ export const planResponse = z.object({
     shortfall: zRupiah,
     budget: zRupiah,
     baseline_total: zRupiah,
+    total_savings: zRupiah,
   }),
 });
 
