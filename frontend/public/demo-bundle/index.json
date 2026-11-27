@@ -36,6 +36,30 @@
    },
    "status": 200
   },
+  "POST /api/v1/budget/impact {\"food_envelope\":1300000,\"plan_total\":1242402}": {
+   "file": "c691c1a2233e9708.json",
+   "request": {
+    "body": {
+     "food_envelope": 1300000,
+     "plan_total": 1242402
+    },
+    "method": "POST",
+    "path": "/api/v1/budget/impact"
+   },
+   "status": 200
+  },
+  "POST /api/v1/budget/impact {\"food_envelope\":1300000,\"plan_total\":1391358}": {
+   "file": "4b5adccfef6475a4.json",
+   "request": {
+    "body": {
+     "food_envelope": 1300000,
+     "plan_total": 1391358
+    },
+    "method": "POST",
+    "path": "/api/v1/budget/impact"
+   },
+   "status": 200
+  },
   "POST /api/v1/dishes/ayam_goreng_bumbu_kuning/delta {\"household\":{\"adults\":2,\"child_factor_permille\":500,\"children\":2},\"period_now\":\"2026-11\",\"period_prev\":\"2026-10\",\"province\":\"nasional\",\"user_overrides\":{}}": {
    "file": "6b3bb03455cc38be.json",
    "request": {
@@ -418,8 +442,8 @@
    },
    "status": 200
   },
-  "POST /api/v1/explain {\"facts\":{\"cost_now\":14821,\"cost_prev\":13971,\"delta_bps\":608,\"delta_rupiah\":850,\"drivers\":[{\"commodity_id\":\"cabai_merah_keriting\",\"commodity_name\":\"Curly Red Chili\",\"contribution\":651,\"cost_now\":5952,\"cost_prev\":5301},{\"commodity_id\":\"bawang_merah\",\"commodity_name\":\"Shallot\",\"contribution\":293,\"cost_now\":1958,\"cost_prev\":1665},{\"commodity_id\":\"telur_ayam_ras\",\"commodity_name\":\"Chicken Egg\",\"contribution\":-144,\"cost_now\":5202,\"cost_prev\":5346},{\"commodity_id\":\"bawang_putih\",\"commodity_name\":\"Garlic\",\"contribution\":34,\"cost_now\":962,\"cost_prev\":928},{\"commodity_id\":\"minyak_goreng_kemasan_1\",\"commodity_name\":\"Packaged Cooking Oil I\",\"contribution\":16,\"cost_now\":747,\"cost_prev\":731}],\"recipe_id\":\"telur_balado\",\"recipe_name\":\"Spicy Scrambled Egg\"},\"kind\":\"dish_delta\",\"lang\":\"en\"}": {
-   "file": "f1632b4173194f11.json",
+  "POST /api/v1/explain {\"facts\":{\"cost_now\":14821,\"cost_prev\":13971,\"delta_bps\":608,\"delta_rupiah\":850,\"drivers\":[{\"commodity_id\":\"cabai_merah_keriting\",\"commodity_name\":\"Curly Red Chili\",\"contribution\":651,\"cost_now\":5952,\"cost_prev\":5301},{\"commodity_id\":\"bawang_merah\",\"commodity_name\":\"Shallot\",\"contribution\":293,\"cost_now\":1958,\"cost_prev\":1665},{\"commodity_id\":\"telur_ayam_ras\",\"commodity_name\":\"Chicken Egg\",\"contribution\":-144,\"cost_now\":5202,\"cost_prev\":5346},{\"commodity_id\":\"bawang_putih\",\"commodity_name\":\"Garlic\",\"contribution\":34,\"cost_now\":962,\"cost_prev\":928},{\"commodity_id\":\"minyak_goreng_kemasan_1\",\"commodity_name\":\"Packaged Cooking Oil I\",\"contribution\":16,\"cost_now\":747,\"cost_prev\":731}],\"recipe_id\":\"telur_balado\",\"recipe_name\":\"Telur Balado \\u2014 eggs in chili sauce\"},\"kind\":\"dish_delta\",\"lang\":\"en\"}": {
+   "file": "b408c8ec899bd0a2.json",
    "request": {
     "body": {
      "facts": {
@@ -465,7 +489,7 @@
        }
       ],
       "recipe_id": "telur_balado",
-      "recipe_name": "Spicy Scrambled Egg"
+      "recipe_name": "Telur Balado \u2014 eggs in chili sauce"
      },
      "kind": "dish_delta",
      "lang": "en"

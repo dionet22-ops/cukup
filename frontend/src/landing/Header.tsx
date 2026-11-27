@@ -11,7 +11,7 @@ export function Header() {
   return (
     <header className="flex flex-wrap items-center justify-between gap-3 py-4">
       <p className="text-2xl font-extrabold tracking-tight">cukup.</p>
-      <nav aria-label="Sections" className="order-3 flex w-full gap-1 overflow-x-auto min-[760px]:order-none min-[760px]:w-auto">
+      <nav aria-label="Sections" className="order-3 flex w-full min-w-0 gap-1 overflow-x-auto min-[760px]:order-none min-[760px]:w-auto">
         {NAV.map((item) => (
           <a
             key={item.href}

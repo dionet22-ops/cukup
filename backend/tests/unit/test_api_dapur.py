@@ -63,7 +63,9 @@ def test_commodities_sorted_with_units() -> None:
 def test_recipes_list_their_commodities() -> None:
     recipes = {r["id"]: r for r in client.get("/api/v1/recipes").json()["recipes"]}
     assert "kecap_manis" in recipes["tumis_kangkung"]["commodity_ids"]
-    assert recipes["telur_balado"]["commodity_ids"] == sorted(recipes["telur_balado"]["commodity_ids"])
+    assert recipes["telur_balado"]["commodity_ids"] == sorted(
+        recipes["telur_balado"]["commodity_ids"]
+    )
 
 
 # --------------------------------------------------------------------------- ranking
@@ -115,9 +117,19 @@ def test_ranking_user_override_prices_the_dish() -> None:
 
 
 def test_ranking_invalid_requests_are_422() -> None:
-    assert client.post("/api/v1/dishes/ranking", json={**RANKING, "recipe_ids": ["nope"]}).status_code == 422
-    assert client.post("/api/v1/dishes/ranking", json={**RANKING, "recipe_ids": ["sayur_asam", "sayur_asam"]}).status_code == 422
-    assert client.post("/api/v1/dishes/ranking", json={**RANKING, "recipe_ids": []}).status_code == 422
+    assert (
+        client.post("/api/v1/dishes/ranking", json={**RANKING, "recipe_ids": ["nope"]}).status_code
+        == 422
+    )
+    assert (
+        client.post(
+            "/api/v1/dishes/ranking", json={**RANKING, "recipe_ids": ["sayur_asam", "sayur_asam"]}
+        ).status_code
+        == 422
+    )
+    assert (
+        client.post("/api/v1/dishes/ranking", json={**RANKING, "recipe_ids": []}).status_code == 422
+    )
 
 
 def test_delta_accepts_user_override_for_unpriced_dish() -> None:
@@ -156,7 +168,11 @@ def test_plan_exposes_baseline_total_and_change_details() -> None:
 
 
 def test_swap_monthly_impact_matches_plan_change() -> None:
-    body = {"plan": PLAN, "recipe_id": "ayam_goreng_bumbu_kuning", "rule_id": "swap_ayam_to_tempe_plant"}
+    body = {
+        "plan": PLAN,
+        "recipe_id": "ayam_goreng_bumbu_kuning",
+        "rule_id": "swap_ayam_to_tempe_plant",
+    }
     data = _post("/swaps/monthly-impact", body)
     assert data["occurrences"] > 0
     assert data["savings_per_meal"] == data["cost_before"] - data["cost_after"] > 0
@@ -190,7 +206,9 @@ BREATHING = {
 
 def test_breathing_room_before_and_after() -> None:
     before = _post("/dompet/breathing-room", BREATHING)["breathing_room"]
-    after = _post("/dompet/breathing-room", {**BREATHING, "lauk_sayur_spend": 1_242_402})["breathing_room"]
+    after = _post("/dompet/breathing-room", {**BREATHING, "lauk_sayur_spend": 1_242_402})[
+        "breathing_room"
+    ]
     assert (before["remaining"], before["over_by"], before["basis"]) == (12_908_642, 0, "exact")
     assert after["remaining"] == 13_057_598
     assert [(e["id"], e["amount"]) for e in before["envelopes"]] == [
@@ -200,7 +218,12 @@ def test_breathing_room_before_and_after() -> None:
 
 
 def test_breathing_room_range_is_conservative() -> None:
-    body = {**BREATHING, "income_low": 18_000_000, "income_high": 22_000_000, "installments_high": 4_500_000}
+    body = {
+        **BREATHING,
+        "income_low": 18_000_000,
+        "income_high": 22_000_000,
+        "installments_high": 4_500_000,
+    }
     result = _post("/dompet/breathing-room", body)["breathing_room"]
     assert (result["income"], result["fixed_installments"], result["basis"]) == (
         18_000_000,
@@ -228,7 +251,9 @@ def test_breathing_room_over_by_when_commitments_exceed_income() -> None:
     ],
 )
 def test_breathing_room_invalid_is_422(patch: dict) -> None:
-    assert client.post("/api/v1/dompet/breathing-room", json={**BREATHING, **patch}).status_code == 422
+    assert (
+        client.post("/api/v1/dompet/breathing-room", json={**BREATHING, **patch}).status_code == 422
+    )
 
 
 # --------------------------------------------------------------------------- tunda
@@ -279,7 +304,9 @@ def test_shopping_list_and_movers_carry_source_badges() -> None:
     assert by_id["beras_medium_1"]["badge"] == "official"
     assert by_id["labu_siam"]["badge"] == "reference_estimate"
     movers = _post("/market/movers", {"plan": PLAN, "period_prev": "2026-10"})["market"]["movers"]
-    assert movers and all(m["badge_now"] in {"official", "reference_estimate", "yours"} for m in movers)
+    assert movers and all(
+        m["badge_now"] in {"official", "reference_estimate", "yours"} for m in movers
+    )
 
 
 # --------------------------------------------------------------------------- determinism
@@ -291,11 +318,19 @@ def test_new_endpoints_are_byte_deterministic() -> None:
         ("/dompet/breathing-room", BREATHING),
         (
             "/tunda/hours-of-work",
-            {"monthly_income": 20_000_000, "work_hours_per_month": 173, "items": [{"id": "a", "price": 5}]},
+            {
+                "monthly_income": 20_000_000,
+                "work_hours_per_month": 173,
+                "items": [{"id": "a", "price": 5}],
+            },
         ),
         (
             "/swaps/monthly-impact",
-            {"plan": PLAN, "recipe_id": "ayam_goreng_bumbu_kuning", "rule_id": "swap_ayam_to_tempe_plant"},
+            {
+                "plan": PLAN,
+                "recipe_id": "ayam_goreng_bumbu_kuning",
+                "rule_id": "swap_ayam_to_tempe_plant",
+            },
         ),
     ]
     for path, body in calls:
@@ -304,7 +339,7 @@ def test_new_endpoints_are_byte_deterministic() -> None:
         assert first == second, path
 
 
-# --------------------------------------------------------------------------- accepted swaps (bento-ui 1.9)
+# ------------------------------------------------------------------ accepted swaps (bento-ui 1.9)
 
 
 def _swap_week_and_action() -> tuple[int, str]:
@@ -336,18 +371,22 @@ def test_shopping_list_accepted_swaps_empty_applies_none() -> None:
 def test_shopping_list_accepted_swaps_with_plan_swap_id_matches_omitted() -> None:
     week, action_id = _swap_week_and_action()
     omitted = _post("/plan/shopping-list", {"plan": PLAN, "week_index": week})
-    accepted = _post("/plan/shopping-list", {"plan": PLAN, "week_index": week, "accepted_swaps": [action_id]})
+    accepted = _post(
+        "/plan/shopping-list", {"plan": PLAN, "week_index": week, "accepted_swaps": [action_id]}
+    )
     assert accepted == omitted
 
 
-@pytest.mark.parametrize("bad_id", ["swap:Ayam:rule", "swap:onlyone", "tempe", "swap:a:b c", "swap::x"])
+@pytest.mark.parametrize(
+    "bad_id", ["swap:Ayam:rule", "swap:onlyone", "tempe", "swap:a:b c", "swap::x"]
+)
 def test_shopping_list_malformed_swap_id_is_422(bad_id: str) -> None:
     body = {"plan": PLAN, "week_index": 0, "accepted_swaps": [bad_id]}
     assert client.post("/api/v1/plan/shopping-list", json=body).status_code == 422
 
 
 def test_shopping_list_missing_price_on_swap_target_is_409(monkeypatch: pytest.MonkeyPatch) -> None:
-    """A swap's to_commodity without any price gives HTTP 409, but only when that swap is applied."""
+    """A swap's to_commodity without any price gives HTTP 409, only when that swap is applied."""
     from app.api import routes
     from app.engine.prices import PriceResolver
 
@@ -367,10 +406,16 @@ def test_shopping_list_missing_price_on_swap_target_is_409(monkeypatch: pytest.M
     assert response.status_code == 409, response.text
     assert "tempe" in response.text
     # Declining the swap removes the need for the tempe price.
-    assert client.post("/api/v1/plan/shopping-list", json={**body, "accepted_swaps": []}).status_code != 409
-    assert client.post(
-        "/api/v1/plan/shopping-list", json={**body, "accepted_swaps": [action_id]}
-    ).status_code == 409
+    assert (
+        client.post("/api/v1/plan/shopping-list", json={**body, "accepted_swaps": []}).status_code
+        != 409
+    )
+    assert (
+        client.post(
+            "/api/v1/plan/shopping-list", json={**body, "accepted_swaps": [action_id]}
+        ).status_code
+        == 409
+    )
 
 
 def test_plan_total_savings_equals_baseline_minus_total() -> None:

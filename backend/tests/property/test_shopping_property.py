@@ -10,9 +10,9 @@ from __future__ import annotations
 from hypothesis import given, settings
 from hypothesis import strategies as st
 
+from app.engine.planner import SlotAssignment, StapleSetting
 from app.engine.prices import PriceResolver
 from app.engine.shopping import shopping_list
-from app.engine.planner import SlotAssignment, StapleSetting
 from app.engine.units import Commodity, Household, Recipe, RecipeLine, SwapRule
 
 # ---------------------------------------------------------------------------
@@ -94,8 +94,7 @@ def test_p12_total_equals_sum_of_lines(
     )
 
     week_slots = [
-        SlotAssignment(slot_index=i, day=i, recipe_id="synthetic", cost=0)
-        for i in range(num_slots)
+        SlotAssignment(slot_index=i, day=i, recipe_id="synthetic", cost=0) for i in range(num_slots)
     ]
 
     household = Household(
@@ -145,12 +144,9 @@ def _swap_scenario(draw: st.DrawFn) -> dict:
     rules: dict[str, SwapRule] = {}
     for i in range(n_recipes):
         rid = _RECIPE_IDS[i]
-        cids = draw(
-            st.lists(st.sampled_from(_ALL_IDS[:4]), min_size=1, max_size=4, unique=True)
-        )
+        cids = draw(st.lists(st.sampled_from(_ALL_IDS[:4]), min_size=1, max_size=4, unique=True))
         lines = tuple(
-            RecipeLine(commodity_id=c, qty_base=draw(st.integers(1, 5_000)))
-            for c in cids
+            RecipeLine(commodity_id=c, qty_base=draw(st.integers(1, 5_000))) for c in cids
         )
         recipes[rid] = Recipe(id=rid, name_id=rid, name_en=rid, lines=lines)
         rule_id = f"rule_{i}"
@@ -213,8 +209,7 @@ def test_bento_p1_quantities_follow_swapped_recipe_model(sc: dict) -> None:
     Validates: Requirements 1.1, 1.2, 1.3, 1.5, 2.3
     """
     commodities = {
-        c: Commodity(id=c, name_id=c, name_en=c, base_unit="g", category="test")
-        for c in _ALL_IDS
+        c: Commodity(id=c, name_id=c, name_en=c, base_unit="g", category="test") for c in _ALL_IDS
     }
     resolver = PriceResolver(
         snapshot_prices=sc["prices"],
@@ -255,8 +250,7 @@ def test_bento_p1_quantities_follow_swapped_recipe_model(sc: dict) -> None:
             expected[cid] = expected.get(cid, 0) + qty
     for st_ in sc["staples"]:
         expected[st_.commodity_id] = (
-            expected.get(st_.commodity_id, 0)
-            + st_.qty_base_per_portion_per_day * sc["days"]
+            expected.get(st_.commodity_id, 0) + st_.qty_base_per_portion_per_day * sc["days"]
         )
 
     assert {sl.commodity_id: sl.total_qty_base for sl in result.lines} == expected
@@ -270,8 +264,7 @@ def test_bento_p1_quantities_follow_swapped_recipe_model(sc: dict) -> None:
 def _run_shopping(sc: dict, slots: list[SlotAssignment] | None = None):
     """Run shopping_list on a drawn scenario (all commodities in grams)."""
     commodities = {
-        c: Commodity(id=c, name_id=c, name_en=c, base_unit="g", category="test")
-        for c in _ALL_IDS
+        c: Commodity(id=c, name_id=c, name_en=c, base_unit="g", category="test") for c in _ALL_IDS
     }
     resolver = PriceResolver(
         snapshot_prices=sc["prices"],
@@ -309,10 +302,12 @@ def test_bento_p2_total_equals_sum_of_once_rounded_lines(sc: dict) -> None:
     ref_size = 1000  # all test commodities use grams (reference size 1000 g)
 
     for line in result.lines:
-        numerator = line.price_per_ref_unit * line.total_qty_base * portion
-        denominator = ref_size * 1000
-        # Half-up division on non-negative ints, rounded once per line.
-        assert line.cost == (2 * numerator + denominator) // (2 * denominator)
+        # polish-v2 C02: the family quantity is rounded once, then the cost is
+        # computed from it with one more half-up rounding per line.
+        q = line.total_qty_base * portion
+        assert line.qty_family_base == (2 * q + 1000) // 2000
+        numerator = line.price_per_ref_unit * line.qty_family_base
+        assert line.cost == (2 * numerator + ref_size) // (2 * ref_size)
     assert result.total == sum(line.cost for line in result.lines)
 
 
@@ -364,14 +359,13 @@ def test_bento_p4_unknown_swap_target_rejected_by_name(
     Feature: bento-ui, Property 4
     Validates: Requirements 1.9
     """
-    from app.engine.money import EngineValidationError
-
     import pytest
+
+    from app.engine.money import EngineValidationError
 
     missing_id = f"zz_{missing_suffix}"  # never in the catalogue below
     commodities = {
-        c: Commodity(id=c, name_id=c, name_en=c, base_unit="g", category="test")
-        for c in _ALL_IDS
+        c: Commodity(id=c, name_id=c, name_en=c, base_unit="g", category="test") for c in _ALL_IDS
     }
     recipe = Recipe(
         id="r0",
@@ -430,9 +424,7 @@ def _action_id(slot: SlotAssignment) -> str:
 # Feature: bento-ui, Property 6
 @given(sc=_swap_scenario(), data=st.data())
 @settings(max_examples=100)
-def test_bento_p6_only_accepted_swaps_change_the_list(
-    sc: dict, data: st.DataObject
-) -> None:
+def test_bento_p6_only_accepted_swaps_change_the_list(sc: dict, data: st.DataObject) -> None:
     """Property 6: Only accepted swaps change the list.
 
     Feature: bento-ui, Property 6
@@ -456,3 +448,118 @@ def test_bento_p6_only_accepted_swaps_change_the_list(
     baseline_slots = [replace(s, swap_rule_id=None) for s in sc["slots"]]
     baseline = _run_shopping({**sc, "accepted": None, "rules": {}}, baseline_slots)
     assert _run_shopping({**sc, "accepted": frozenset()}) == baseline
+
+
+# ---------------------------------------------------------------------------
+# polish-v2 Property 1: quantity and cost share one portion-scaled basis
+# ---------------------------------------------------------------------------
+
+
+# Feature: polish-v2, Property 1: Shopping line quantity and cost share one portion-scaled basis
+@given(
+    unit=base_unit_st,
+    qty=st.integers(min_value=0, max_value=100_000),
+    price=st.integers(min_value=1, max_value=2_000_000),
+    adults=st.integers(min_value=0, max_value=6),
+    children=st.integers(min_value=0, max_value=6),
+    child_factor=st.integers(min_value=0, max_value=3000),
+)
+@settings(max_examples=100)
+def test_polish_p1_line_quantity_and_cost_share_portion_basis(
+    unit: str,
+    qty: int,
+    price: int,
+    adults: int,
+    children: int,
+    child_factor: int,
+) -> None:
+    """Property 1: Shopping line quantity and cost share one portion-scaled basis.
+
+    Feature: polish-v2, Property 1
+    Validates: Requirements 1.1, 1.2, 1.4, 1.6
+    """
+    from app.engine.money import div_round_half_up
+    from app.engine.units import REFERENCE_SIZE
+
+    commodities = {
+        "x": Commodity(id="x", name_id="x", name_en="x", base_unit=unit, category="test")  # type: ignore[arg-type]
+    }
+    recipe = Recipe(
+        id="r", name_id="r", name_en="r", lines=(RecipeLine(commodity_id="x", qty_base=qty),)
+    )
+    resolver = PriceResolver(
+        snapshot_prices={"x": price},
+        reference_prices={},
+        user_overrides={},
+        period="2026-11",
+    )
+    household = Household(
+        id="hh", adults=adults, children=children, child_factor_permille=child_factor
+    )
+
+    result = shopping_list(
+        week_slots=[SlotAssignment(slot_index=0, day=0, recipe_id="r", cost=0)],
+        recipes={"r": recipe},
+        staples=(),
+        days_in_week=1,
+        household=household,
+        commodities=commodities,
+        resolver=resolver,
+    )
+
+    portion = adults * 1000 + children * child_factor
+    assert len(result.lines) == 1
+    line = result.lines[0]
+    assert line.total_qty_base == qty  # unscaled input quantity
+    assert line.qty_family_base == div_round_half_up(qty * portion, 1000)
+    assert line.cost == div_round_half_up(line.qty_family_base * price, REFERENCE_SIZE[unit])
+
+
+# ---------------------------------------------------------------------------
+# polish-v2 Property 2: list total equals the sum of its line costs exactly
+# ---------------------------------------------------------------------------
+
+
+# Feature: polish-v2, Property 2: Shopping list total equals the sum of its line costs exactly
+@given(
+    sc=_swap_scenario(),
+    adults=st.integers(min_value=0, max_value=6),
+    children=st.integers(min_value=0, max_value=6),
+    child_factor=st.integers(min_value=0, max_value=3000),
+)
+@settings(max_examples=100)
+def test_polish_p2_total_equals_sum_of_line_costs(
+    sc: dict, adults: int, children: int, child_factor: int
+) -> None:
+    """Property 2: Shopping list total equals the sum of its line costs exactly.
+
+    Feature: polish-v2, Property 2
+    Validates: Requirements 1.3, 1.7
+    """
+    commodities = {
+        c: Commodity(id=c, name_id=c, name_en=c, base_unit="g", category="test") for c in _ALL_IDS
+    }
+    resolver = PriceResolver(
+        snapshot_prices=sc["prices"],
+        reference_prices={},
+        user_overrides={},
+        period="2026-11",
+    )
+    household = Household(
+        id="hh", adults=adults, children=children, child_factor_permille=child_factor
+    )
+    result = shopping_list(
+        week_slots=sc["slots"],
+        recipes=sc["recipes"],
+        staples=sc["staples"],
+        days_in_week=sc["days"],
+        household=household,
+        commodities=commodities,
+        resolver=resolver,
+        swap_rules=sc["rules"],
+        accepted_swap_ids=sc["accepted"],
+    )
+
+    assert all(isinstance(line.cost, int) and line.cost >= 0 for line in result.lines)
+    assert isinstance(result.total, int)
+    assert result.total == sum(line.cost for line in result.lines)

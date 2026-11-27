@@ -7,7 +7,6 @@ by REFERENCE_SIZE.
 
 from __future__ import annotations
 
-import dataclasses
 from dataclasses import dataclass
 from typing import Literal
 
@@ -114,5 +113,6 @@ def validate_recipe(recipe: Recipe, commodities: dict[str, Commodity]) -> None:
     for line in recipe.lines:
         if line.commodity_id not in commodities:
             raise EngineValidationError(
-                f"Recipe '{recipe.id}': commodity '{line.commodity_id}' not found in commodity catalogue"
+                f"Recipe '{recipe.id}': commodity '{line.commodity_id}' "
+                "not found in commodity catalogue"
             )

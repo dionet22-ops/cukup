@@ -1,16 +1,16 @@
 /** App shell: header, offline indicator, content, bottom navigation (dapur-app task 16). */
 
-import { useQuery } from "@tanstack/react-query";
 import type { ComponentType, SVGProps } from "react";
 import { Link, Navigate, Outlet } from "react-router";
 
 import { TabBar } from "../components/bento/TabBar";
+import { DemoBadge } from "../components/DemoBadge";
 import { IconCloudOff, IconGear, IconHome, IconHourglass, IconRadar, IconWallet } from "../components/icons";
 import { type MessageKey, useT } from "../i18n";
-import { demoSnapshotId, isOfflineOnlyBuild } from "../lib/api";
+import { isOfflineOnlyBuild } from "../lib/api";
 import { languageStore, useLanguage } from "../state/language";
 import { useOffline } from "../state/offline";
-import { useProfile } from "../state/profile";
+import { useActiveProfile } from "../state/activeSlot";
 
 const TABS: { id: string; to: string; label: MessageKey; Icon: ComponentType<SVGProps<SVGSVGElement>> }[] = [
   { id: "dapur", to: "/app", label: "tabs.dapur", Icon: IconHome },
@@ -37,19 +37,18 @@ export function LangToggle() {
 export function OfflineBanner() {
   const t = useT();
   const offline = useOffline() || isOfflineOnlyBuild();
-  const snapshot = useQuery({ queryKey: ["demo-snapshot"], queryFn: demoSnapshotId, enabled: offline });
   if (!offline) return null;
   return (
     <p role="status" className="flex items-center gap-2 bg-note px-4 py-2 text-sm" data-testid="offline-banner">
       <IconCloudOff width={18} height={18} />
-      {snapshot.data ? t("offline.banner", { snapshot: snapshot.data }) : t("offline.bannerNoId")}
+      {t("offline.bannerNoId")}
     </p>
   );
 }
 
 /** Redirects to onboarding when no profile is stored (Requirement 3). */
 export function RequireProfile() {
-  const profile = useProfile();
+  const profile = useActiveProfile();
   if (!profile) return <Navigate to="/app/mulai" replace />;
   return <Shell />;
 }
@@ -57,7 +56,7 @@ export function RequireProfile() {
 export function Shell() {
   const t = useT();
   return (
-    <div className="mx-auto flex min-h-dvh max-w-md flex-col">
+    <div className="mx-auto flex min-h-dvh w-full max-w-[1200px] flex-col" data-testid="app-container">
       <header className="sticky top-0 z-20 flex items-center justify-between gap-2 border-b border-line bg-paper/95 px-4 py-2 backdrop-blur">
         <Link to="/app" className="flex min-h-11 items-center gap-2 font-bold text-brand">
           <img src="/icons/cukup.svg" alt="" width={28} height={28} />
@@ -74,8 +73,9 @@ export function Shell() {
           </Link>
         </div>
       </header>
+      <DemoBadge />
       <OfflineBanner />
-      <main className="flex-1 px-4 pb-28 pt-4">
+      <main className="flex-1 px-4 pb-[calc(7rem+env(safe-area-inset-bottom))] pt-4 md:px-8">
         <Outlet />
       </main>
       <TabBar

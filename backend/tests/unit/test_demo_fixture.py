@@ -15,7 +15,13 @@ from pathlib import Path
 import pytest
 
 import app.db.seed as seed_module
-from app.db.seed import compute_snapshot_id, data_dir, load_catalog, load_price_context, load_snapshot
+from app.db.seed import (
+    compute_snapshot_id,
+    data_dir,
+    load_catalog,
+    load_price_context,
+    load_snapshot,
+)
 from app.engine.costing import recipe_cost
 from app.engine.delta import compare
 from app.engine.prices import PriceResolver
@@ -62,7 +68,9 @@ def _demo_costs() -> dict[str, tuple[int, int]]:
     catalog = load_catalog()
     demo = catalog.demo
     household = Household(
-        id="d", adults=demo["adults"], children=demo["children"],
+        id="d",
+        adults=demo["adults"],
+        children=demo["children"],
         child_factor_permille=demo["child_factor_permille"],
     )
     out = {}
@@ -71,7 +79,9 @@ def _demo_costs() -> dict[str, tuple[int, int]]:
         for period in ("2026-10", "2026-11"):
             ctx = load_price_context(demo["province"], period)
             resolver = PriceResolver(ctx.prices, catalog.reference_prices, {}, period)
-            totals.append(recipe_cost(catalog.recipes[rid], household, catalog.commodities, resolver).total)
+            totals.append(
+                recipe_cost(catalog.recipes[rid], household, catalog.commodities, resolver).total
+            )
         out[rid] = (totals[0], totals[1])
     return out
 

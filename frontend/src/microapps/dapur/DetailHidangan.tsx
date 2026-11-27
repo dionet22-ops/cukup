@@ -16,13 +16,15 @@ import { HargaSheet } from "../../components/HargaSheet";
 import { AuditFooter, EmptyState, ErrorState, Skeleton } from "../../components/layout";
 import { DeltaText, MoneyText, PercentText } from "../../components/money";
 import { Badge } from "../../components/SourceBadge";
+import { SourceScope } from "../../components/SourceScope";
 import { nameOf, useT } from "../../i18n";
 import { getCommodities, getPrices, postDelta, postExplain, postSwaps } from "../../lib/api";
 import { barWidths } from "../../lib/driverBars";
 import { direction } from "../../lib/money";
 import type { Badge as BadgeSource } from "../../lib/schemas";
 import { useLanguage } from "../../state/language";
-import { type Profile, useProfile } from "../../state/profile";
+import { useActiveProfile } from "../../state/activeSlot";
+import type { Profile } from "../../state/profile";
 
 interface RawDriver {
   commodity_id: string;
@@ -30,7 +32,7 @@ interface RawDriver {
 }
 
 export function DetailHidangan() {
-  const profile = useProfile();
+  const profile = useActiveProfile();
   const { recipeId = "" } = useParams();
   if (!profile) return null;
   return <DetailFor profile={profile} recipeId={recipeId} />;
@@ -62,7 +64,7 @@ function DetailFor({ profile, recipeId }: { profile: Profile; recipeId: string }
   const priceRows = prices.data?.data.prices ?? [];
   const commodityName = (id: string) => {
     const c = commodityList.find((x) => x.id === id);
-    return c ? nameOf(lang, c) : id;
+    return nameOf(lang, c ?? { id });
   };
   const badgeOf = (id: string): BadgeSource => {
     if (profile.overrides[id] !== undefined) return "yours";
@@ -88,6 +90,7 @@ function DetailFor({ profile, recipeId }: { profile: Profile; recipeId: string }
     enabled: facts !== null && !commodities.isPending,
   });
 
+  const scopeMeta = result?.data ?? null;
   const topSwap = swaps.data?.data.swaps[0];
   const sheetPrice = sheetFor ? priceRows.find((p) => p.commodity_id === sheetFor) : undefined;
   const topDriverId = d?.drivers[0]?.commodity_id ?? null;
@@ -100,6 +103,7 @@ function DetailFor({ profile, recipeId }: { profile: Profile; recipeId: string }
           {t("detail.back")}
         </Link>
         <h1 className="text-2xl font-bold">{recipeName || t("detail.title")}</h1>
+        {scopeMeta ? <SourceScope scope={scopeMeta.province} period={scopeMeta.period} className="basis-full" /> : null}
       </div>
 
       {delta.isPending ? <Skeleton lines={4} /> : null}
@@ -108,8 +112,17 @@ function DetailFor({ profile, recipeId }: { profile: Profile; recipeId: string }
       {result && d ? (
         <>
           <BentoGrid>
-            <Tile variant="colored" color={dir === "down" ? "teal" : "coral"} span={2}>
+            <Tile
+              variant="colored"
+              color={dir === "down" ? "green" : "coral"}
+              span={2}
+              className="h-fit self-start"
+            >
               <p className="text-sm font-semibold">{t("detail.title")}</p>
+              <p className="text-xs" data-testid="detail-period">
+                {t("detail.period", { prev: result.data.period_prev, now: result.data.period })} ·{" "}
+                {t("detail.basis")}
+              </p>
               <p className="mt-2 flex flex-wrap items-baseline gap-2 text-lg">
                 <span className="flex flex-col">
                   <span className="text-xs">{t("detail.before")}</span>
@@ -151,7 +164,7 @@ function DetailFor({ profile, recipeId }: { profile: Profile; recipeId: string }
                           <DeltaText
                             value={driver.contribution}
                             kind="rupiah"
-                            className={up ? "text-up" : "text-down"}
+                            className={`shrink-0 ${up ? "text-up" : "text-down"}`}
                           />
                         </div>
                         <div className="mt-1 h-2 w-full rounded-full bg-line/60" aria-hidden="true">
@@ -178,7 +191,7 @@ function DetailFor({ profile, recipeId }: { profile: Profile; recipeId: string }
               ) : null}
             </Tile>
 
-            <Tile variant="colored" color="purple" span={2}>
+            <Tile variant="colored" color="green" span={2}>
               {topSwap ? (
                 <p className="mb-2 flex flex-wrap items-center gap-2 text-sm">
                   <span>
@@ -223,6 +236,7 @@ function DetailFor({ profile, recipeId }: { profile: Profile; recipeId: string }
           name={commodityName(sheetFor)}
           officialPrice={sheetPrice?.price_per_ref_unit ?? null}
           officialSource={sheetPrice?.badge === "reference_estimate" ? "reference_estimate" : "official"}
+          unit={commodityList.find((x) => x.id === sheetFor)?.base_unit}
           onClose={() => setSheetFor(null)}
         />
       ) : null}

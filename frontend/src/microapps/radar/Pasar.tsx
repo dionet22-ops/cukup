@@ -12,6 +12,7 @@ import { HargaSheet } from "../../components/HargaSheet";
 import { EmptyState, ErrorState, Skeleton } from "../../components/layout";
 import { DeltaText, EngineLabel, MoneyText } from "../../components/money";
 import { Badge } from "../../components/SourceBadge";
+import { SourceScope } from "../../components/SourceScope";
 import { BentoGrid } from "../../components/bento/BentoGrid";
 import { Tile } from "../../components/bento/Tile";
 import { nameOf, periodLabel, useT } from "../../i18n";
@@ -20,7 +21,8 @@ import { direction } from "../../lib/money";
 import { partitionMovers } from "../../lib/plan";
 import type { moversResponse } from "../../lib/schemas";
 import { useLanguage } from "../../state/language";
-import { type Profile, useProfile } from "../../state/profile";
+import { useActiveProfile } from "../../state/activeSlot";
+import type { Profile } from "../../state/profile";
 
 type Mover = z.infer<typeof moversResponse>["market"]["movers"][number];
 
@@ -49,7 +51,7 @@ function withSign(mover: Mover): { mover: Mover; impact: number } {
 }
 
 export function Pasar() {
-  const profile = useProfile();
+  const profile = useActiveProfile();
   if (!profile) return null;
   return <PasarFor profile={profile} />;
 }
@@ -64,24 +66,28 @@ function PasarFor({ profile }: { profile: Profile }) {
   const commodityList = commodities.data?.data.commodities ?? [];
   const commodityName = (id: string) => {
     const c = commodityList.find((x) => x.id === id);
-    return c ? nameOf(lang, c) : id;
+    return nameOf(lang, c ?? { id });
   };
 
-  const data = movers.data?.data;
+  const data = movers.isError ? undefined : movers.data?.data;
   const groups = data ? partitionMovers(data.market.movers.map(withSign)) : null;
 
   const renderRow = ({ mover }: { mover: Mover }) => {
     const name = commodityName(mover.commodity_id);
+    const unit = commodityList.find((x) => x.id === mover.commodity_id)?.base_unit ?? "g";
+    const priceKey = unit === "ml" ? "pasar.pricePerLitre" : unit === "pcs" ? "pasar.pricePerPiece" : "pasar.pricePerKg";
     return (
       <li key={mover.commodity_id} className="flex min-h-16 items-center gap-3 rounded-2xl bg-tile p-3 text-ink">
         <span className="flex min-w-0 flex-1 flex-col">
           <span className="font-semibold">{name}</span>
-          <span className="flex flex-wrap items-center gap-2 text-sm text-ink-soft">
+          <span className="flex flex-wrap items-center gap-2 text-sm text-ink-soft" data-testid="mover-price">
+            <span>{t(priceKey)}</span>
             <MoneyText value={mover.price_now} />
             <Badge source={mover.badge_now} stale={mover.is_stale_now} />
           </span>
         </span>
-        <span className="flex flex-col items-end text-sm font-semibold">
+        <span className="flex flex-col items-end text-sm font-semibold" data-testid="mover-impact">
+          <span className="text-xs font-normal text-ink-soft">{t("pasar.impact")}</span>
           <DeltaText value={mover.impact} kind="rupiah" />
           {mover.delta_bps ? <DeltaText value={mover.delta_bps} kind="percent" className="font-normal" /> : null}
         </span>
@@ -122,10 +128,11 @@ function PasarFor({ profile }: { profile: Profile }) {
           })}{" "}
           <EngineLabel />
         </p>
+        {data ? <SourceScope scope={data.province} period={data.period} /> : null}
       </div>
 
       {movers.isPending ? <Skeleton lines={4} /> : null}
-      {movers.isError && !data ? <ErrorState error={movers.error} onRetry={() => movers.refetch()} /> : null}
+      {movers.isError ? <ErrorState error={movers.error} onRetry={() => movers.refetch()} /> : null}
       {data && data.market.movers.length === 0 ? <EmptyState>{t("pasar.empty")}</EmptyState> : null}
 
       {groups && data && data.market.movers.length > 0 ? (
@@ -141,6 +148,7 @@ function PasarFor({ profile }: { profile: Profile }) {
           name={commodityName(sheetFor.commodity_id)}
           officialPrice={sheetFor.price_now}
           officialSource={sheetFor.badge_now === "yours" ? "official" : sheetFor.badge_now}
+          unit={commodityList.find((x) => x.id === sheetFor.commodity_id)?.base_unit}
           onClose={() => setSheetFor(null)}
         />
       ) : null}

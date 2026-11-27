@@ -7,6 +7,7 @@ All tests use @settings(max_examples=100) to keep total suite under 2 minutes on
 
 Validates: Requirements 5.1, 5.2, 5.3, 5.4
 """
+
 from __future__ import annotations
 
 from hypothesis import given, settings

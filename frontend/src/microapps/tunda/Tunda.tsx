@@ -14,26 +14,32 @@ import { EmptyState, ErrorState, Skeleton } from "../../components/layout";
 import { HoursText, MoneyText } from "../../components/money";
 import { useT } from "../../i18n";
 import { postHoursOfWork } from "../../lib/api";
-import { daysLeft } from "../../lib/coolingOff";
+import { daysLeft, waitEndDate } from "../../lib/coolingOff";
 import { parseDigits } from "../../lib/input";
+import { formatDayTitle } from "../../lib/minggu";
 import { rupiahFromApi } from "../../lib/money";
-import { type Profile, useProfile } from "../../state/profile";
-import { type WishItem, useWishlist, wishlistStore } from "../../state/wishlist";
+import { activeWishlistStore, useActiveProfile, useActiveWishlist } from "../../state/activeSlot";
+import { useLanguage } from "../../state/language";
+import type { Profile } from "../../state/profile";
+import type { WishItem } from "../../state/wishlist";
 
 export function Tunda() {
-  const profile = useProfile();
+  const profile = useActiveProfile();
   if (!profile) return null;
   return <TundaFor profile={profile} />;
 }
 
 function TundaFor({ profile }: { profile: Profile }) {
   const t = useT();
-  const items = useWishlist();
+  const items = useActiveWishlist();
   const [name, setName] = useState("");
   const [priceText, setPriceText] = useState("");
   const [touched, setTouched] = useState(false);
 
-  const income = profile.income?.low ?? null;
+  const lang = useLanguage();
+  const rawIncome = profile.income?.low ?? null;
+  // Requirement 13.7: a missing or 0 income basis means no hours figure.
+  const income = rawIncome !== null && rawIncome > 0 ? rawIncome : null;
   const price = parseDigits(priceText);
   const nameOk = name.trim().length > 0;
   const priceOk = price !== null;
@@ -61,13 +67,13 @@ function TundaFor({ profile }: { profile: Profile }) {
       price,
       createdAt: new Date().toISOString(),
     };
-    wishlistStore.update((list) => [...list, item]);
+    activeWishlistStore().update((list) => [...list, item]);
     setName("");
     setPriceText("");
     setTouched(false);
   };
 
-  const remove = (id: string) => wishlistStore.update((list) => list.filter((i) => i.id !== id));
+  const remove = (id: string) => activeWishlistStore().update((list) => list.filter((i) => i.id !== id));
   const now = Date.now();
 
   return (
@@ -126,6 +132,7 @@ function TundaFor({ profile }: { profile: Profile }) {
         {items.map((item) => {
           const h = hoursById.get(item.id);
           const left = daysLeft(item.createdAt, now);
+          const endDate = waitEndDate(item.createdAt);
           return (
             <Tile key={item.id} span={2} className="flex flex-col justify-between gap-2">
               <div>
@@ -133,7 +140,9 @@ function TundaFor({ profile }: { profile: Profile }) {
                 <MoneyText value={rupiahFromApi(item.price)} className="text-sm text-ink-soft" />
               </div>
               <p className="text-2xl font-extrabold">
-                {h ? (
+                {income === null ? (
+                  <span data-testid="tunda-unavailable">{t("tunda.unavailable")}</span>
+                ) : h ? (
                   <>
                     <HoursText value={h.hours_rounded} /> {t("tunda.hoursUnit")}
                   </>
@@ -141,6 +150,11 @@ function TundaFor({ profile }: { profile: Profile }) {
                   "\u2013"
                 )}
               </p>
+              {endDate ? (
+                <p className="text-sm text-ink-soft" data-testid="tunda-end-date">
+                  {t("tunda.endDate", { date: formatDayTitle(endDate, lang) })}
+                </p>
+              ) : null}
               <p className="text-sm text-ink-soft">
                 {left > 0 ? t("tunda.daysLeft", { days: String(left) }) : t("tunda.ready")}
               </p>

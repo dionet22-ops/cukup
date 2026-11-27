@@ -21,7 +21,7 @@ export function TabBar({ tabs, label = "Menu utama", exactIds = [] }: TabBarProp
   return (
     <nav
       aria-label={label}
-      className="fixed inset-x-0 bottom-4 z-30 mx-auto flex w-fit max-w-[calc(100%-24px)] items-center gap-1 rounded-pill bg-island p-1 shadow-xl"
+      className="fixed inset-x-0 bottom-[max(1rem,env(safe-area-inset-bottom))] z-30 mx-auto flex w-fit max-w-[calc(100%-24px)] items-center gap-1 rounded-pill bg-island p-1 shadow-xl"
     >
       {tabs.map((tab) => (
         <NavLink

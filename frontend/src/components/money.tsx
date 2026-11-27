@@ -8,7 +8,10 @@ import { IconCog } from "./icons";
 
 export function MoneyText({ value, mode = "plain", className = "" }: { value: Rupiah; mode?: SignMode; className?: string }) {
   return (
-    <span className={`tabular whitespace-nowrap ${className}`} data-money="rupiah">
+    <span
+      className={`tabular shrink-0 whitespace-nowrap overflow-visible text-clip ${className}`}
+      data-money="rupiah"
+    >
       {formatRupiah(value, mode)}
     </span>
   );

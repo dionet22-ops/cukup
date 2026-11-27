@@ -16,9 +16,13 @@ def main() -> int:
     if not (BACKEND / "pyproject.toml").exists():
         print("engine-guard: backend not scaffolded yet, skipping.")
         return 0
+    # The 95 percent engine coverage gate only applies to full runs; a single-file run
+    # cannot cover the whole engine.
+    full_run = not sys.argv[1:]
+    cov_args = ["--cov=app/engine", "--cov-report=term-missing", "--cov-fail-under=95"] if full_run else []
     try:
         result = subprocess.run(
-            ["uv", "run", "pytest", "-q", "-x", *(sys.argv[1:] or ["tests"])],
+            ["uv", "run", "pytest", "-q", "-x", *cov_args, *(sys.argv[1:] or ["tests"])],
             cwd=BACKEND, capture_output=True, text=True, timeout=170,
         )
     except FileNotFoundError:

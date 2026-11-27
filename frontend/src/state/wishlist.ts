@@ -4,7 +4,7 @@ import { z } from "zod";
 
 import { createStore } from "./store";
 
-const itemSchema = z.object({
+export const itemSchema = z.object({
   id: z.string().min(1),
   name: z.string().min(1),
   price: z.number().int().nonnegative().refine(Number.isSafeInteger),

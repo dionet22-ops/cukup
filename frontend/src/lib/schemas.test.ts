@@ -18,6 +18,7 @@ function schemaFor(path: string): z.ZodTypeAny {
   if (path === "/api/v1/plan/shopping-list") return S.shoppingResponse;
   if (path === "/api/v1/market/movers") return S.moversResponse;
   if (path === "/api/v1/dompet/breathing-room") return S.breathingRoomResponse;
+  if (path === "/api/v1/budget/impact") return S.budgetImpactResponse;
   if (path === "/api/v1/tunda/hours-of-work") return S.hoursResponse;
   if (path === "/api/v1/explain") return S.explainResponse;
   throw new Error(`no schema for ${path}`);

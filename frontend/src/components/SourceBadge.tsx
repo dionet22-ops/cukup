@@ -30,7 +30,7 @@ export function Badge({ source, stale = false }: { source: BadgeSource; stale?: 
       {stale ? (
         <span
           className="inline-flex items-center gap-1 rounded-full bg-note px-2 py-0.5 text-xs text-ink"
-          data-badge="stale"
+          data-freshness="stale"
         >
           <IconClock width={14} height={14} />
           {t("badge.stale")}

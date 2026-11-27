@@ -131,7 +131,9 @@ class _PlanBundle:
         self.staples = tuple(
             StapleSetting(s.commodity_id, s.qty_base_per_portion_per_day) for s in req.staples
         )
-        unknown = sorted(s.commodity_id for s in self.staples if s.commodity_id not in self.catalog.commodities)
+        unknown = sorted(
+            s.commodity_id for s in self.staples if s.commodity_id not in self.catalog.commodities
+        )
         if unknown:
             raise EngineValidationError(f"unknown staple commodities: {', '.join(unknown)}")
         needed = _recipe_commodities(list(self.favorites)) | {s.commodity_id for s in self.staples}
@@ -212,7 +214,9 @@ def get_prices(
             missing.append(cid)
             continue
         row = to_plain(resolved)
-        row.update(name_id=commodity.name_id, name_en=commodity.name_en, base_unit=commodity.base_unit)
+        row.update(
+            name_id=commodity.name_id, name_en=commodity.name_en, base_unit=commodity.base_unit
+        )
         rows.append(row)
     return _json(_badges({**_meta(ctx), "prices": rows, "missing": missing}))
 
@@ -481,7 +485,13 @@ def market_movers_route(req: MoversRequest) -> Response:
 @router.post("/budget/impact")
 def budget_impact_route(req: BudgetRequest) -> Response:
     """Remaining and over-by for a plan total against a food envelope."""
-    return _json({"currency": "IDR", "impact": budget_impact(req.plan_total, req.food_envelope)})
+    return _json(
+        {
+            "currency": "IDR",
+            "metric": "cooking_budget_balance",
+            "impact": budget_impact(req.plan_total, req.food_envelope),
+        }
+    )
 
 
 @router.post("/dompet/breathing-room")
@@ -491,7 +501,7 @@ def dompet_breathing_room(req: BreathingRoomRequest) -> Response:
     result = breathing_room_from_ranges(
         req.income_low, req.income_high, req.installments_low, req.installments_high, envelopes
     )
-    return _json({"currency": "IDR", "breathing_room": result})
+    return _json({"currency": "IDR", "metric": "household_balance", "breathing_room": result})
 
 
 @router.post("/tunda/hours-of-work")

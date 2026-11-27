@@ -12,6 +12,7 @@ import { configureApi } from "../lib/api";
 import { formatRupiah } from "../lib/format";
 import { rupiahFromApi } from "../lib/money";
 import { profileStore } from "../state/profile";
+import { acceptSwap } from "../state/swaps";
 import { wishlistStore } from "../state/wishlist";
 import { bundleIndex, bundleJson, demoProfile, findEntry, liveFetch } from "../test/bundle";
 import { renderApp } from "../test/render";
@@ -24,6 +25,7 @@ interface PlanChange {
   kind: string;
 }
 interface PlanJson {
+  period: string;
   plan: {
     total: number;
     baseline_total: number;
@@ -62,23 +64,26 @@ describe("screens render with bundle fixtures", () => {
     setup();
     renderApp("/app");
     expect(await screen.findByTestId("dish-telur_balado")).toBeInTheDocument();
-    expect(await screen.findByTestId("bulan-rise")).toHaveTextContent(/^Naik Rp /);
+    expect(await screen.findByTestId("bulan-rise")).toHaveTextContent(/Rp /);
   });
 
   it("Rencana shows the engine baseline total and budget", async () => {
     setup();
     renderApp("/app/rencana");
     expect(await screen.findByTestId("rencana-total")).toHaveTextContent(rp(planJson.plan.baseline_total));
-    expect(screen.getByTestId("suggestion-text")).toHaveTextContent(/tempe gantikan daging_ayam_ras|Tukar pintar/);
+    // polish-v2 6.4: the Decision_Card names the dish and the ingredient swap.
+    expect(screen.getByTestId("suggestion-text")).toHaveTextContent(/Ganti bahan di/);
+    expect(screen.getByTestId("decision-to")).toHaveTextContent(/tempe/i);
   });
 
-  it("Minggu menu groups the week's slots by day", async () => {
+  it("Minggu menu lists every calendar date of the plan month with meal labels", async () => {
     setup();
     renderApp("/app/minggu");
     const menu = await screen.findByTestId("minggu-menu");
-    expect(await within(menu).findByText("Hari 1")).toBeInTheDocument();
-    expect(within(menu).getByText("Hari 7")).toBeInTheDocument();
-    expect(within(menu).queryByText("Hari 8")).not.toBeInTheDocument();
+    const last = new Date(Date.UTC(Number(planJson.period.slice(0, 4)), Number(planJson.period.slice(5, 7)), 0)).getUTCDate();
+    await within(menu).findAllByText(/ · (makan siang|makan malam|sarapan)$/);
+    expect(menu.querySelectorAll("section")).toHaveLength(last);
+    expect(within(menu).queryByText(/Hari \d/)).not.toBeInTheDocument();
   });
 
   it("Detail hidangan shows engine before and after costs", async () => {
@@ -110,14 +115,20 @@ describe("screens render with bundle fixtures", () => {
     expect(rows("movers-down")).toBe(down);
   });
 
-  it("Dompet shows the engine total_savings and one breakdown line per change", async () => {
+  it("Dompet shows the accepted-only savings and one dish entry for the accepted swap", async () => {
     setup();
+    const swap = planJson.plan.changes.find((c) => c.kind === "swap") as PlanChange & {
+      recipe_id: string;
+      rule_id: string;
+    };
+    acceptSwap(swap.recipe_id, swap.rule_id);
     renderApp("/app/dompet");
-    expect(await screen.findByTestId("dompet-hero")).toHaveTextContent(rp(planJson.plan.total_savings));
+    expect(await screen.findByTestId("dompet-hero")).toHaveTextContent(rp(148956));
+    expect(swap.savings).toBe(148956);
     expect(planJson.plan.total_savings).toBe(planJson.plan.baseline_total - planJson.plan.total);
-    const lines = within(await screen.findByTestId("dompet-breakdown")).getAllByRole("listitem");
-    expect(lines).toHaveLength(planJson.plan.changes.length);
-    expect(await screen.findByText("Sisa uang bebas")).toBeInTheDocument();
+    const dishes = await within(await screen.findByTestId("dompet-breakdown")).findAllByTestId("dompet-dish");
+    expect(dishes).toHaveLength(1);
+    expect(await screen.findByText("Sisa setelah pos yang dicatat")).toBeInTheDocument();
   });
 
   it("Tunda shows hours of work from the engine", async () => {
@@ -137,15 +148,15 @@ describe("Rencana accept, decline and undo flow", () => {
     const total = await screen.findByTestId("rencana-total");
     expect(total).toHaveTextContent(rp(planJson.plan.baseline_total));
 
-    await userEvent.click(screen.getByRole("button", { name: "Terima" }));
+    await userEvent.click(screen.getByRole("button", { name: "Terima perubahan" }));
     expect(screen.getByTestId("rencana-total")).toHaveTextContent(rp(planJson.plan.total));
-    expect(screen.getByRole("status")).toHaveTextContent("Tukar diterima");
-    expect(screen.queryByRole("button", { name: "Terima" })).not.toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent("Perubahan diterapkan. Rencana dan daftar belanja diperbarui.");
+    expect(screen.queryByRole("button", { name: "Terima perubahan" })).not.toBeInTheDocument();
 
     await userEvent.click(screen.getByRole("button", { name: "Batalkan" }));
     expect(screen.getByTestId("rencana-total")).toHaveTextContent(rp(planJson.plan.baseline_total));
-    expect(screen.getByRole("button", { name: "Terima" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Tolak" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Terima perubahan" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /^Tetap pakai / })).toBeInTheDocument();
   });
 
   it("moves Suggested -> Declined -> Suggested and keeps the baseline total", async () => {
@@ -153,14 +164,14 @@ describe("Rencana accept, decline and undo flow", () => {
     renderApp("/app/rencana");
     await screen.findByTestId("rencana-total");
 
-    await userEvent.click(screen.getByRole("button", { name: "Tolak" }));
+    await userEvent.click(screen.getByRole("button", { name: /^Tetap pakai / }));
     expect(screen.getByRole("status")).toHaveTextContent("Tukar ditolak");
     expect(screen.getByTestId("alternatives")).toBeInTheDocument();
     expect(screen.getByTestId("rencana-total")).toHaveTextContent(rp(planJson.plan.baseline_total));
-    expect(screen.queryByRole("button", { name: "Terima" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Terima perubahan" })).not.toBeInTheDocument();
 
     await userEvent.click(screen.getByRole("button", { name: "Batalkan" }));
-    expect(screen.getByRole("button", { name: "Terima" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Terima perubahan" })).toBeInTheDocument();
     expect(screen.queryByTestId("alternatives")).not.toBeInTheDocument();
     expect(screen.getByTestId("rencana-total")).toHaveTextContent(rp(planJson.plan.baseline_total));
   });
@@ -180,7 +191,7 @@ describe("Minggu Belanja follows accepted swaps", () => {
     setup();
     const first = renderApp("/app/rencana");
     await screen.findByTestId("rencana-total");
-    await userEvent.click(screen.getByRole("button", { name: "Terima" }));
+    await userEvent.click(screen.getByRole("button", { name: "Terima perubahan" }));
     first.unmount();
 
     renderApp("/app/minggu");

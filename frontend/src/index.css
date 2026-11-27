@@ -11,15 +11,16 @@
 @import "@fontsource/plus-jakarta-sans/latin-ext-800.css";
 
 /*
- * bento-ui design tokens (spec bento-ui, Requirement 4).
- * White text on every colored tile is at least 4.5:1 (blue 6.6, coral 5.2, purple 6.5,
- * teal 6.1, graphite 14.6); verified by the token test in components/bento/bento.test.tsx.
+ * Design tokens (specs bento-ui R4, polish-v2 R12).
+ * Palette: warm off-white page, white cards, ONE green (action, savings), coral only for
+ * increases and warnings, graphite neutral, no extra accent.
+ * White text on every colored tile is at least 4.5:1 (green 7.1, coral 5.2, graphite 14.6); verified by the token test in components/bento/bento.test.tsx.
  */
 @theme {
   --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 
   /* Surfaces and text */
-  --color-page: #ececef;
+  --color-page: #f4f3f1;
   --color-tile: #ffffff;
   --color-ink: #0b0c10;
   --color-ink-soft: #3a3f4b;
@@ -27,21 +28,19 @@
   --color-island: #0a0a0c;
 
   /* Colored tiles (white text on each) */
-  --color-tile-blue: #1e4fd6;
+  --color-tile-green: #166534;
   --color-tile-coral: #c8381f;
-  --color-tile-purple: #5b3fe0;
-  --color-tile-teal: #0b6e6e;
   --color-tile-graphite: #22252c;
 
   /* Semantic */
   --color-up: #8f2a12;
   --color-up-on-dark: #ffb4a3;
-  --color-down: #0f5f86;
+  --color-down: #166534;
   --color-save-on-dark: #7cf0b0;
 
   /* Badges */
-  --color-badge-official-bg: #e8f1ff;
-  --color-badge-official-fg: #0b3d91;
+  --color-badge-official-bg: #eef0f2;
+  --color-badge-official-fg: #2d3340;
   --color-badge-reference-bg: #fff1d6;
   --color-badge-reference-fg: #6b4300;
   --color-badge-yours-bg: #d6f7e5;
@@ -57,15 +56,17 @@
   --color-paper: var(--color-page);
   --color-card: var(--color-tile);
   --color-line: #d5d6dc;
-  --color-brand: #1f5f45;
+  /* Border of interactive controls: at least 3:1 against white and the page (R12.8). */
+  --color-edge: #6f7482;
+  --color-brand: #166534;
   --color-brand-ink: #ffffff;
-  --color-brand-soft: #e3efe8;
+  --color-brand-soft: #e6f1ea;
   --color-up-soft: #fbeadf;
   --color-note: #fdf0d8;
 }
 
 :root {
-  --gradient-brand: linear-gradient(140deg, #ff7a45 0%, #e8442a 45%, #9b1f3a 100%);
+  --gradient-brand: linear-gradient(140deg, #22a05a 0%, #166534 55%, #0f4a26 100%);
   --gradient-brand-sheen: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, 0.28) 48%, transparent 62%);
   --gradient-gloss: linear-gradient(135deg, rgba(255, 255, 255, 0.22), transparent 55%);
 }
@@ -104,7 +105,7 @@ h6 {
 }
 
 :focus-visible {
-  outline: 3px solid var(--color-tile-blue);
+  outline: 3px solid var(--color-brand);
   outline-offset: 2px;
 }
 

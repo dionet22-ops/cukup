@@ -1,8 +1,10 @@
 import { defineConfig, devices } from "@playwright/test";
 
-// The smoke test runs against the static demo build (no backend). Playwright builds it and serves
-// it with `vite preview`, then stops the server when the run ends.
-const PORT = 4173;
+// The tests run against servers that Dion starts manually. Nothing here starts a server.
+//   frontend: cd frontend && npm run dev            (http://127.0.0.1:5173)
+//   backend:  cd backend && uv run fastapi dev app/main.py   (http://127.0.0.1:8000)
+// Override the target with E2E_BASE_URL (for example a `vite preview` on 4173).
+const baseURL = process.env.E2E_BASE_URL ?? "http://127.0.0.1:5173";
 
 export default defineConfig({
   testDir: "./e2e",
@@ -11,15 +13,14 @@ export default defineConfig({
   retries: 0,
   reporter: [["list"]],
   use: {
-    baseURL: `http://127.0.0.1:${PORT}`,
+    baseURL,
     viewport: { width: 390, height: 844 },
     trace: "retain-on-failure",
   },
-  projects: [{ name: "mobile-chromium", use: { ...devices["Desktop Chrome"], viewport: { width: 390, height: 844 } } }],
-  webServer: {
-    command: "npm.cmd run build:demo && npm.cmd run preview",
-    url: `http://127.0.0.1:${PORT}`,
-    reuseExistingServer: false,
-    timeout: 180_000,
-  },
+  projects: [
+    {
+      name: "mobile-chromium",
+      use: { ...devices["Desktop Chrome"], viewport: { width: 390, height: 844 } },
+    },
+  ],
 });

@@ -2,7 +2,7 @@ import type { ElementType, ReactNode } from "react";
 import { Link } from "react-router";
 
 export type TileVariant = "white" | "colored" | "brand";
-export type TileColor = "blue" | "coral" | "purple" | "teal" | "graphite";
+export type TileColor = "green" | "coral" | "graphite";
 
 interface TileProps {
   variant?: TileVariant;
@@ -18,10 +18,8 @@ interface TileProps {
 }
 
 const COLOR_CLASS: Record<TileColor, string> = {
-  blue: "bg-tile-blue",
+  green: "bg-tile-green",
   coral: "bg-tile-coral",
-  purple: "bg-tile-purple",
-  teal: "bg-tile-teal",
   graphite: "bg-tile-graphite",
 };
 
@@ -34,7 +32,7 @@ const SPAN_CLASS: Record<1 | 2 | 3 | 4, string> = {
 
 export function Tile({
   variant = "white",
-  color = "blue",
+  color = "green",
   span = 1,
   to,
   as,
@@ -48,7 +46,7 @@ export function Tile({
         ? "bg-brand-gradient text-white"
         : `${COLOR_CLASS[color]} tile-gloss text-white`;
   const classes = [
-    "block min-h-11 min-w-11 rounded-tile p-4",
+    "block min-h-11 min-w-11 rounded-tile p-4 wrap-break-word",
     surface,
     SPAN_CLASS[span],
     to ? "no-underline" : "",

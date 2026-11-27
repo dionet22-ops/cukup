@@ -42,7 +42,7 @@ describe("onboarding flow", () => {
     const envelope = screen.getByLabelText("Amplop lauk & sayur per bulan (Rp)");
     await userEvent.clear(envelope);
     await userEvent.type(envelope, "1.300.000");
-    expect(screen.getByText("Anda isi: Rp 1.300.000")).toBeInTheDocument();
+    expect(screen.getByText("Kamu isi: Rp 1.300.000")).toBeInTheDocument();
     await next();
 
     await screen.findByRole("button", { name: "Telur Balado" });

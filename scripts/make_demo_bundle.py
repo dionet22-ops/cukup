@@ -25,6 +25,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import shutil
 import sys
 from pathlib import Path
 from typing import Any
@@ -42,6 +43,14 @@ from app.main import app  # noqa: E402
 
 OUT_DIR = ROOT / "frontend" / "public" / "demo-bundle"
 API = "/api/v1"
+
+class BundleError(RuntimeError):
+    """A demo request failed; `step` is the request key that failed."""
+
+    def __init__(self, step: str, message: str) -> None:
+        super().__init__(message)
+        self.step = step
+
 
 # Fictional wishlist item used by the Tunda Dulu demo screen (price typed by the demo user).
 DEMO_WISH_ITEMS = [{"id": "demo-stroller", "price": 3_500_000}]
@@ -87,7 +96,8 @@ def build_bundle(out_dir: Path = OUT_DIR) -> dict[str, Any]:
         The index document that was written.
 
     Raises:
-        RuntimeError: If any demo request does not return HTTP 200.
+        BundleError: If any demo request fails (a RuntimeError naming the failing step). Nothing
+            is written to `out_dir` in that case.
     """
     client = TestClient(app)
     entries: dict[str, dict[str, Any]] = {}
@@ -97,9 +107,12 @@ def build_bundle(out_dir: Path = OUT_DIR) -> dict[str, Any]:
         key = request_key(method, path, body)
         if key in entries:
             return json.loads(files[entries[key]["file"]])
-        response = client.get(path) if method == "GET" else client.post(path, json=body)
+        try:
+            response = client.get(path) if method == "GET" else client.post(path, json=body)
+        except Exception as error:  # noqa: BLE001 - name the failing step
+            raise BundleError(key[:200], f"{type(error).__name__}: {error}") from error
         if response.status_code != 200:
-            raise RuntimeError(f"{key}: HTTP {response.status_code} {response.text}")
+            raise BundleError(key[:200], f"HTTP {response.status_code} {response.text}")
         name = hashlib.sha256(key.encode("utf-8")).hexdigest()[:16] + ".json"
         files[name] = response.content
         entries[key] = {
@@ -213,6 +226,12 @@ def build_bundle(out_dir: Path = OUT_DIR) -> dict[str, Any]:
     send("POST", f"{API}/market/movers", {"plan": plan_body, "period_prev": period_prev})
 
     for spend in (plan["baseline_total"], plan["total"]):
+        # Cooking_Budget_Balance card (MetricCards.CookingBudgetCard -> postBudgetImpact).
+        send(
+            "POST",
+            f"{API}/budget/impact",
+            {"plan_total": spend, "food_envelope": demo["lauk_sayur_envelope"]},
+        )
         send(
             "POST",
             f"{API}/dompet/breathing-room",
@@ -244,19 +263,57 @@ def build_bundle(out_dir: Path = OUT_DIR) -> dict[str, Any]:
         "entries": entries,
     }
 
-    out_dir.mkdir(parents=True, exist_ok=True)
-    for old in out_dir.glob("*.json"):
-        old.unlink()
-    for name, content in sorted(files.items()):
-        (out_dir / name).write_bytes(content)
-    (out_dir / "index.json").write_bytes(
-        (json.dumps(index, sort_keys=True, indent=1, ensure_ascii=True) + "\n").encode("utf-8")
+    index_bytes = (json.dumps(index, sort_keys=True, indent=1, ensure_ascii=True) + "\n").encode(
+        "utf-8"
     )
+    _publish(out_dir, files, index_bytes)
     return index
 
 
+def _publish(out_dir: Path, files: dict[str, bytes], index_bytes: bytes) -> None:
+    """Write the bundle to a temporary sibling directory, then replace `out_dir`.
+
+    `out_dir` is only touched after every file was written; if the swap fails the previous
+    bundle is restored.
+    """
+    out_dir.parent.mkdir(parents=True, exist_ok=True)
+    tmp_dir = out_dir.parent / f".{out_dir.name}.tmp"
+    backup_dir = out_dir.parent / f".{out_dir.name}.old"
+    for leftover in (tmp_dir, backup_dir):
+        if leftover.exists():
+            shutil.rmtree(leftover)
+    tmp_dir.mkdir()
+    try:
+        for name, content in sorted(files.items()):
+            (tmp_dir / name).write_bytes(content)
+        (tmp_dir / "index.json").write_bytes(index_bytes)
+        had_previous = out_dir.exists()
+        if had_previous:
+            out_dir.rename(backup_dir)
+        try:
+            tmp_dir.rename(out_dir)
+        except OSError:
+            if had_previous:
+                backup_dir.rename(out_dir)
+            raise
+        if had_previous:
+            shutil.rmtree(backup_dir)
+    finally:
+        if tmp_dir.exists():
+            shutil.rmtree(tmp_dir)
+
+
 def main() -> int:
-    index = build_bundle()
+    try:
+        index = build_bundle()
+    except BundleError as error:
+        print(f"demo bundle FAILED at step: {error.step}\n  {error}", file=sys.stderr)
+        print(f"committed bundle left unchanged: {OUT_DIR}", file=sys.stderr)
+        return 1
+    except Exception as error:  # noqa: BLE001 - report any failure with its step, exit non-zero
+        print(f"demo bundle FAILED: {type(error).__name__}: {error}", file=sys.stderr)
+        print(f"committed bundle left unchanged: {OUT_DIR}", file=sys.stderr)
+        return 1
     print(f"demo bundle: {len(index['entries'])} responses written to {OUT_DIR}")
     return 0
 

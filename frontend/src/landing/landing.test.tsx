@@ -34,6 +34,17 @@ describe("routing", () => {
     expect(await screen.findByRole("link", { name: "Open the app" })).toHaveAttribute("href", "/app");
   });
 
+  it("has exactly one h1 and mounts the hero, the four cards and the steps line", async () => {
+    configureApi({ fetch: liveFetch(), offlineOnly: false });
+    renderApp("/");
+    await screen.findByRole("heading", { level: 1, name: "Downgrade the bill, not your life." });
+
+    expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
+    expect(screen.getByTestId("hero")).toBeInTheDocument();
+    expect(within(screen.getByTestId("bento-cards")).getAllByRole("article")).toHaveLength(4);
+    expect(screen.getByTestId("steps-line")).toBeInTheDocument();
+  });
+
   it("declares /app as the manifest start_url", () => {
     const manifest = JSON.parse(readFileSync(resolve(process.cwd(), "public/manifest.webmanifest"), "utf8")) as {
       start_url: string;

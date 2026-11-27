@@ -38,9 +38,9 @@ rather than once per slot.
 import pytest
 
 from app.engine.money import EngineValidationError
-from app.engine.prices import MissingPriceError, PriceResolver
-from app.engine.shopping import ShoppingList, ShoppingLine, shopping_list
 from app.engine.planner import SlotAssignment, StapleSetting
+from app.engine.prices import MissingPriceError, PriceResolver
+from app.engine.shopping import ShoppingList, shopping_list
 from app.engine.units import Commodity, Household, Recipe, RecipeLine
 
 # ---------------------------------------------------------------------------
@@ -119,8 +119,7 @@ HOUSEHOLD_1_ADULT = Household(
 
 # 7 slots, all telur_balado
 WEEK_SLOTS = [
-    SlotAssignment(slot_index=i, day=i, recipe_id="telur_balado", cost=0)
-    for i in range(7)
+    SlotAssignment(slot_index=i, day=i, recipe_id="telur_balado", cost=0) for i in range(7)
 ]
 
 RECIPES = {"telur_balado": TELUR_BALADO}

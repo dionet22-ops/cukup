@@ -58,9 +58,7 @@ def canonical_json(obj: Any) -> str:
     Returns:
         Compact JSON text with sorted keys; identical input always yields identical text.
     """
-    return json.dumps(
-        to_plain(obj), sort_keys=True, separators=(",", ":"), ensure_ascii=True
-    )
+    return json.dumps(to_plain(obj), sort_keys=True, separators=(",", ":"), ensure_ascii=True)
 
 
 def canonical_bytes(obj: Any) -> bytes:

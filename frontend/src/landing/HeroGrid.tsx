@@ -48,13 +48,12 @@ export function HeroGrid({ data }: { data: LandingData }) {
 
       <Tile variant="brand" span={2} className="flex min-h-48 flex-col justify-between">
         <p className="text-lg font-extrabold">cukup.</p>
-        <h1 className="text-4xl font-extrabold leading-tight min-[760px]:text-5xl">Downgrade the bill, not your life.</h1>
       </Tile>
 
-      <Tile variant="colored" color="blue" className="flex flex-col justify-between gap-3">
+      <Tile variant="colored" color="green" className="flex flex-col justify-between gap-3">
         <h2 className="text-lg font-extrabold">Monthly re-price</h2>
         {movers && profile ? (
-          <Island dot tone="up">
+          <Island className="whitespace-normal!" dot tone="up">
             <DeltaText value={movers.market.total_impact} kind="rupiah" className={toneClass(movers.market.total_impact, "dark")} />{" "}
             vs {periodLabel("en", profile.periodPrev)}
           </Island>
@@ -66,7 +65,7 @@ export function HeroGrid({ data }: { data: LandingData }) {
       <Tile variant="colored" color="coral" className="flex flex-col justify-between gap-3">
         <h2 className="text-lg font-extrabold">Market Radar</h2>
         {topMover ? (
-          <Island dot tone={direction(topMover.impact) === "down" ? "save" : "up"}>
+          <Island className="whitespace-normal!" dot tone={direction(topMover.impact) === "down" ? "save" : "up"}>
             {commodityName(topMover.commodity_id)}
             {topMover.delta_bps ? (
               <>
@@ -80,13 +79,13 @@ export function HeroGrid({ data }: { data: LandingData }) {
         )}
       </Tile>
 
-      <Tile variant="colored" color="purple" span={2} className="flex flex-col justify-between gap-3">
+      <Tile variant="colored" color="green" span={2} className="flex flex-col justify-between gap-3">
         <h2 className="text-xl font-extrabold">One-tap swaps</h2>
         {firstChange && plan ? (
           <>
-            <p className="font-semibold">{firstChange.description_en}</p>
-            <Island dot tone="save">
-              <MoneyText value={firstChange.savings} mode="magnitude" className="text-save-on-dark" /> saved this month
+            <p className="font-semibold">{firstChange.from_commodity && firstChange.to_commodity ? `${commodityName(firstChange.from_commodity)} \u2192 ${commodityName(firstChange.to_commodity)}` : "One ingredient swap"}</p>
+            <Island className="whitespace-normal!" dot tone="save">
+              <MoneyText value={firstChange.savings} mode="magnitude" className="text-save-on-dark" /> potential monthly savings
             </Island>
           </>
         ) : (
@@ -108,10 +107,10 @@ export function HeroGrid({ data }: { data: LandingData }) {
         <p className="text-sm">of work for a wishlist item</p>
       </Tile>
 
-      <Tile variant="colored" color="teal" className="flex flex-col justify-between gap-3">
+      <Tile variant="colored" color="green" className="flex flex-col justify-between gap-3">
         <h2 className="text-lg font-extrabold">Dompet</h2>
         {room ? (
-          <Island dot tone="save">
+          <Island className="whitespace-normal!" dot tone="save">
             <MoneyText value={room.breathing_room.remaining} /> free
           </Island>
         ) : (

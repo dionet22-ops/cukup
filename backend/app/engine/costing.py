@@ -16,7 +16,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from app.engine.money import EngineValidationError, Rupiah, div_round_half_up
-from app.engine.prices import MissingPriceError, PriceResolver, ResolvedPrice
+from app.engine.prices import PriceResolver, ResolvedPrice
 from app.engine.units import REFERENCE_SIZE, Commodity, Household, Recipe, RecipeLine
 
 
@@ -86,8 +86,7 @@ def line_cost(
     """
     if portion_factor_permille <= 0:
         raise EngineValidationError(
-            f"line_cost: portion_factor_permille must be positive, "
-            f"got {portion_factor_permille}"
+            f"line_cost: portion_factor_permille must be positive, got {portion_factor_permille}"
         )
 
     ref_size = REFERENCE_SIZE[commodity.base_unit]

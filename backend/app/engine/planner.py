@@ -22,7 +22,7 @@ from typing import ClassVar, NamedTuple
 
 from app.engine.costing import recipe_cost
 from app.engine.money import EngineValidationError, Rupiah, div_round_half_up
-from app.engine.prices import MissingPriceError, PriceResolver
+from app.engine.prices import PriceResolver
 from app.engine.swaps import evaluate
 from app.engine.units import (
     REFERENCE_SIZE,
@@ -31,7 +31,6 @@ from app.engine.units import (
     Recipe,
     SwapRule,
 )
-
 
 # ---------------------------------------------------------------------------
 # Input dataclasses
@@ -124,6 +123,9 @@ class AppliedChange:
         rule_id:        Swap only: SwapRule.id.
         slot_index:     Replace only: 0-based slot index.
         replacement_recipe_id: Replace only: recipe placed in the slot.
+        affected_meals: Number of meal slots the change touches (int, count).
+        first_day:      0-based plan day of the first affected slot (None if none).
+        last_day:       0-based plan day of the last affected slot (None if none).
     """
 
     action_id: str
@@ -138,6 +140,9 @@ class AppliedChange:
     rule_id: str | None = None
     slot_index: int | None = None
     replacement_recipe_id: str | None = None
+    affected_meals: int = 0
+    first_day: int | None = None
+    last_day: int | None = None
 
 
 @dataclass(frozen=True)
@@ -256,9 +261,7 @@ def _build_baseline(
             # All favorites exceed the cap — use the one with the fewest occurrences
             # (tie-break: sort by id).
             min_count = min(counts.get(r.id, 0) for r in sorted_favorites)
-            candidates_at_min = [
-                r for r in sorted_favorites if counts.get(r.id, 0) == min_count
-            ]
+            candidates_at_min = [r for r in sorted_favorites if counts.get(r.id, 0) == min_count]
             assigned_recipe = candidates_at_min[0]  # already sorted by id
             # Don't advance rotation_index in fallback (use it as-is for next slot)
 
@@ -400,7 +403,6 @@ def _build_replace_candidates(
         current_recipe = recipe_map[slot.recipe_id]
         current_cost = slot.cost
 
-        week = slot.slot_index // (7 * request.slots_per_day)
         _, week_count = week_counts_per_slot[slot.slot_index]
 
         for candidate_recipe in request.favorites:
@@ -560,7 +562,7 @@ def plan(request: PlanRequest) -> MonthPlan:
     # --- Greedy application ---
     running_total = baseline_total
     applied_changes: list[AppliedChange] = []
-    applied_swap_recipes: set[str] = set()   # recipe_ids with an applied swap
+    applied_swap_recipes: set[str] = set()  # recipe_ids with an applied swap
     applied_replace_slots: set[int] = set()  # slot_indices with an applied replace
 
     # Mutable slot list (we update costs during application)
@@ -585,9 +587,11 @@ def plan(request: PlanRequest) -> MonthPlan:
             # Apply: update all slots that have this recipe_id,
             # but skip slots that have already been replaced.
             actual_savings = 0
+            touched_days: list[int] = []
             for i, slot in enumerate(mutable_slots):
                 if slot.recipe_id == recipe_id and slot.slot_index not in applied_replace_slots:
                     actual_savings += slot.cost - cost_after_per_slot
+                    touched_days.append(slot.day)
                     mutable_slots[i] = SlotAssignment(
                         slot_index=slot.slot_index,
                         day=slot.day,
@@ -613,6 +617,9 @@ def plan(request: PlanRequest) -> MonthPlan:
                     from_commodity=extra["from_commodity"],
                     to_commodity=extra["to_commodity"],
                     rule_id=extra["rule_id"],
+                    affected_meals=len(touched_days),
+                    first_day=min(touched_days),
+                    last_day=max(touched_days),
                 )
             )
 
@@ -649,6 +656,9 @@ def plan(request: PlanRequest) -> MonthPlan:
                     recipe_id=current_slot.recipe_id,
                     slot_index=slot_index,
                     replacement_recipe_id=replacement_recipe_id,
+                    affected_meals=1,
+                    first_day=current_slot.day,
+                    last_day=current_slot.day,
                 )
             )
 

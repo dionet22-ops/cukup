@@ -1,6 +1,9 @@
 /**
  * "Bulan ini": the household's dishes ranked by month-over-month cost change (dapur-app task 18,
- * Requirement 4). Order and every number come from POST /dishes/ranking.
+ * Requirement 4). Order and every number come from the engine responses (ranking, movers, plan).
+ *
+ * polish-v2 task 6.7 hierarchy: period, one dominant impact card with the top two drivers, one
+ * suggestion, per-dish list, money cards, source line.
  */
 
 import { useQuery } from "@tanstack/react-query";
@@ -9,20 +12,24 @@ import { Link } from "react-router";
 
 import { DishIcon } from "../../components/DishIcon";
 import { IconArrowDown, IconArrowUp, IconChevron, IconFlat } from "../../components/icons";
-import { AuditFooter, Card, EmptyState, ErrorState, SavedNote, Skeleton } from "../../components/layout";
+import { AuditFooter, Card, EmptyState, ErrorState, Skeleton } from "../../components/layout";
+import { CookingBudgetCard, HouseholdCard } from "../../components/MetricCards";
 import { MissingPriceSheet } from "../../components/MissingPriceSheet";
 import { BentoGrid } from "../../components/bento/BentoGrid";
-import { Island } from "../../components/bento/Island";
 import { Tile } from "../../components/bento/Tile";
 import { DeltaText, EngineLabel, MoneyText, PercentText } from "../../components/money";
+import { SourceScope } from "../../components/SourceScope";
 import { nameOf, periodLabel, useT } from "../../i18n";
-import { getCommodities, getRecipes, postBreathingRoom, postMarketMovers, postPlan, postRanking } from "../../lib/api";
+import { getCommodities, getRecipes, postMarketMovers, postPlan, postRanking } from "../../lib/api";
+import { driversNet, offsetDrivers, sortedDrivers, topDrivers } from "../../lib/driverSelection";
 import { formatRupiah } from "../../lib/format";
-import { direction } from "../../lib/money";
+import { direction, type Rupiah } from "../../lib/money";
 import { groupSlotsByDay } from "../../lib/plan";
 import type { Ranking } from "../../lib/schemas";
 import { useLanguage } from "../../state/language";
-import { type Profile, profileStore, useProfile } from "../../state/profile";
+import { deriveActivePlan } from "../../state/activePlan";
+import { updateActiveOverrides, useActiveProfile, useActiveSwaps } from "../../state/activeSlot";
+import type { Profile } from "../../state/profile";
 
 type RankedDish = Ranking["ranked"][number];
 
@@ -33,8 +40,6 @@ export function useDishRanking(profile: Profile) {
     placeholderData: (previous) => previous,
   });
 }
-
-const ARROW = { up: "\u25B2", down: "\u25BC", flat: "\u2013" } as const;
 
 const ICON = { up: IconArrowUp, down: IconArrowDown, flat: IconFlat } as const;
 
@@ -76,8 +81,22 @@ function DishRow({ dish, tags }: { dish: RankedDish; tags: string[] }) {
   );
 }
 
+function DriverRow({ name, impact }: { name: string; impact: Rupiah }) {
+  const dir = direction(impact);
+  const Icon = ICON[dir];
+  return (
+    <li className="flex min-h-11 items-center justify-between gap-2 py-2">
+      <span className="font-semibold">{name}</span>
+      <span className={`flex items-center gap-1 font-semibold ${dir === "up" ? "text-up" : dir === "down" ? "text-down" : "text-ink-soft"}`}>
+        <Icon width={16} height={16} aria-hidden="true" />
+        <DeltaText value={impact} kind="rupiah" />
+      </span>
+    </li>
+  );
+}
+
 export function BulanIni() {
-  const profile = useProfile();
+  const profile = useActiveProfile();
   if (!profile) return null;
   return <BulanIniFor profile={profile} />;
 }
@@ -89,16 +108,18 @@ function BulanIniFor({ profile }: { profile: Profile }) {
   const recipes = useQuery({ queryKey: ["recipes"], queryFn: getRecipes });
   const commodities = useQuery({ queryKey: ["commodities"], queryFn: getCommodities });
   const [sheetFor, setSheetFor] = useState<string[] | null>(null);
+  const [showAll, setShowAll] = useState(false);
 
   const tagsOf = (recipeId: string) =>
     recipes.data?.data.recipes.find((r) => r.id === recipeId)?.tags ?? [];
   const commodityList = commodities.data?.data.commodities ?? [];
   const commodityName = (id: string) => {
     const c = commodityList.find((x) => x.id === id);
-    return c ? nameOf(lang, c) : id;
+    return nameOf(lang, c ?? { id });
   };
 
-  const data = ranking.data?.data;
+  // Requirement 13.2: after a failed request, a previously loaded ranking is not shown as current.
+  const data = ranking.isError ? undefined : ranking.data?.data;
 
   const movers = useQuery({
     queryKey: ["movers", profile.province, profile.periodPrev, profile.periodNow, profile.favoriteRecipeIds, profile.overrides, profile.adults, profile.children, profile.childFactorPermille],
@@ -108,27 +129,30 @@ function BulanIniFor({ profile }: { profile: Profile }) {
     queryKey: ["plan", profile.province, profile.periodNow, profile.favoriteRecipeIds, profile.overrides, profile.adults, profile.children, profile.childFactorPermille],
     queryFn: () => postPlan(profile),
   });
+  const swaps = useActiveSwaps();
   const planData = plan.data?.data.plan;
-  const hasIncome = Boolean(profile.income && profile.installments);
-  const room = useQuery({
-    queryKey: ["breathing-room", profile.income, profile.installments, profile.foodBudget, profile.laukSayurEnvelope, planData?.total],
-    queryFn: () => postBreathingRoom(profile, planData!.total),
-    enabled: hasIncome && Boolean(planData),
-  });
+  // Same derivation as Rencana: the total follows the accepted subset, not the planner's greedy total.
+  const active = plan.data ? deriveActivePlan(plan.data.data, [], swaps) : null;
 
   const market = movers.data?.data.market;
-  const topMovers = market ? market.movers.slice(0, 2) : [];
-  const firstChange = planData?.changes[0];
+  const drivers = market ? market.movers.map((m) => ({ commodity_id: m.commodity_id, impact: m.impact })) : [];
+  const topTwo = topDrivers(drivers, 2);
+  const allDrivers = sortedDrivers(drivers);
+  const offset = market ? offsetDrivers(drivers, market.total_impact) : null;
+  const impactDir = market ? direction(market.total_impact) : "flat";
+  const ImpactIcon = ICON[impactDir];
+
+  const firstChange = active?.suggestions[0];
+  const suggestionDish = firstChange?.recipe_id
+    ? recipes.data?.data.recipes.find((r) => r.id === firstChange.recipe_id)
+    : undefined;
   const cooksThisWeek = planData
     ? groupSlotsByDay(planData.slots, profile.plan.slotsPerDay, 0).reduce((n, g) => n + g.slots.length, 0)
     : null;
-  const topDish = data?.ranked[0];
-  const topDishUp = topDish?.delta_bps && direction(topDish.delta_bps) === "up" ? topDish : null;
-  const roomData = room.data?.data.breathing_room;
   const refName = (id: string | null) => {
     if (!id) return "";
     const c = commodityList.find((x) => x.id === id);
-    return c ? nameOf(lang, c) : id;
+    return nameOf(lang, c ?? { id });
   };
 
   return (
@@ -136,94 +160,115 @@ function BulanIniFor({ profile }: { profile: Profile }) {
       <div>
         <h1 className="text-2xl font-bold">{t("home.title")}</h1>
         <p className="text-sm text-ink-soft">
-          {t("period.range", {
-            prev: periodLabel(lang, profile.periodPrev),
+          {t("bulanini.period", {
             now: periodLabel(lang, profile.periodNow),
+            prev: periodLabel(lang, profile.periodPrev),
           })}
         </p>
       </div>
 
-      <BentoGrid>
-        {market ? (
-          <div className="col-span-2 min-[760px]:col-span-4">
-            <Island dot tone={direction(market.total_impact) === "down" ? "save" : "up"}>
-              {t("bulan.vs", {
-                dir: ARROW[direction(market.total_impact)],
-                amount: formatRupiah(market.total_impact, "magnitude"),
-                month: periodLabel(lang, profile.periodPrev),
-              })}
-            </Island>
-          </div>
-        ) : null}
+      {market ? (
+        <section
+          className="space-y-3 rounded-3xl border border-line bg-card p-4"
+          aria-labelledby="bulanini-impact-title"
+          data-testid="bulanini-impact"
+        >
+          <h2 id="bulanini-impact-title" className="text-lg font-bold">
+            {t(
+              impactDir === "up"
+                ? "bulanini.impactTitleUp"
+                : impactDir === "down"
+                  ? "bulanini.impactTitleDown"
+                  : "bulanini.impactTitleFlat",
+            )}
+          </h2>
+          <p
+            className={`flex items-center gap-2 text-5xl font-extrabold leading-none ${impactDir === "up" ? "text-up" : impactDir === "down" ? "text-down" : "text-ink-soft"}`}
+            data-testid="bulan-rise"
+          >
+            <ImpactIcon width={32} height={32} aria-hidden="true" />
+            <MoneyText value={market.total_impact} mode="magnitude" />
+          </p>
+          <p className="text-sm text-ink-soft">{t("bulanini.impactNote")}</p>
 
-        {market ? (
-          <Tile variant="brand" span={2} className="space-y-2">
-            <h2 className="text-xl font-bold" data-testid="bulan-rise">
-              {t("bulan.rise", { amount: formatRupiah(market.total_impact, "magnitude") })}
-            </h2>
-            <p className="text-sm">{t("bulan.topMovers")}</p>
-            <ul className="space-y-1">
-              {topMovers.map((m) => (
-                <li key={m.commodity_id} className="flex justify-between gap-2 text-sm font-semibold">
-                  <span>{refName(m.commodity_id)}</span>
-                  <DeltaText value={m.impact} kind="rupiah" />
-                </li>
-              ))}
-            </ul>
-          </Tile>
-        ) : null}
+          <ul className="divide-y divide-line border-y border-line" data-testid="bulanini-top-drivers">
+            {topTwo.map((m) => (
+              <DriverRow key={m.commodity_id} name={refName(m.commodity_id)} impact={m.impact} />
+            ))}
+          </ul>
 
-        {firstChange ? (
-          <Tile variant="colored" color="purple" span={2} to="/app/rencana" className="space-y-2">
-            <Island dot tone="save">
-              {firstChange.from_commodity && firstChange.to_commodity
-                ? t("bulan.swapTile", { to: refName(firstChange.to_commodity), from: refName(firstChange.from_commodity) })
-                : lang === "en"
-                  ? firstChange.description_en
-                  : firstChange.description_id}
-            </Island>
-            <p className="text-sm font-semibold">
-              {t("bulan.swapSaves", { amount: formatRupiah(firstChange.savings, "magnitude") })}
+          {offset ? (
+            <p className="text-sm text-ink-soft" data-testid="bulanini-offset">
+              {t("bulanini.offset", { amount: formatRupiah(offset.amount, "magnitude") })}
             </p>
-            <p className="text-sm">{t("bulan.openPlan")}</p>
-          </Tile>
-        ) : null}
+          ) : null}
 
-        {cooksThisWeek !== null ? (
-          <Tile variant="white" to="/app/minggu" className="space-y-1">
-            <p className="text-3xl font-extrabold" data-testid="bulan-cooks">
-              {cooksThisWeek}
-              {"\u00D7"}
-            </p>
-            <p className="text-sm text-ink-soft">{t("bulan.cooks")}</p>
-          </Tile>
-        ) : null}
+          {allDrivers.length > 2 ? (
+            <div>
+              <button
+                type="button"
+                aria-expanded={showAll}
+                aria-controls="bulanini-all-drivers"
+                onClick={() => setShowAll((v) => !v)}
+                className="min-h-11 rounded-xl px-1 text-sm font-semibold text-brand underline"
+              >
+                {showAll ? t("bulanini.hideDrivers") : t("bulanini.allDrivers")}
+              </button>
+              {showAll ? (
+                <div id="bulanini-all-drivers" data-testid="bulanini-all-drivers">
+                  <ul className="divide-y divide-line">
+                    {allDrivers.map((m) => (
+                      <DriverRow key={m.commodity_id} name={refName(m.commodity_id)} impact={m.impact} />
+                    ))}
+                  </ul>
+                  <p className="flex items-center justify-between gap-2 border-t border-line pt-2 text-sm font-semibold">
+                    <span>{t("bulanini.driversTotal")}</span>
+                    <span data-testid="bulanini-drivers-total">
+                      <DeltaText value={driversNet(allDrivers)} kind="rupiah" />
+                    </span>
+                  </p>
+                </div>
+              ) : null}
+            </div>
+          ) : null}
+        </section>
+      ) : null}
 
-        {topDishUp?.delta_bps ? (
-          <Tile variant="white" to={`/app/hidangan/${topDishUp.recipe_id}`} className="space-y-1">
-            <p className="text-2xl font-extrabold text-up" data-testid="bulan-top-dish">
-              <DeltaText value={topDishUp.delta_bps} kind="percent" />
-            </p>
-            <p className="text-sm text-ink-soft">{t("bulan.topDish", { name: nameOf(lang, topDishUp) })}</p>
-          </Tile>
-        ) : null}
+      {firstChange ? (
+        <section
+          className="space-y-2 rounded-3xl bg-brand-soft p-4"
+          aria-labelledby="bulanini-suggest-title"
+          data-testid="bulanini-suggestion"
+        >
+          <h2 id="bulanini-suggest-title" className="text-base font-semibold">
+            {t("bulanini.suggestTitle")}
+          </h2>
+          <p className="text-3xl font-extrabold text-brand">
+            {firstChange.from_commodity && firstChange.to_commodity
+              ? `${refName(firstChange.from_commodity)} \u2192 ${refName(firstChange.to_commodity)}`
+              : lang === "en"
+                ? firstChange.description_en
+                : firstChange.description_id}
+          </p>
+          {suggestionDish ? (
+            <p className="text-sm text-ink-soft">{t("bulanini.suggestFrom", { name: nameOf(lang, suggestionDish) })}</p>
+          ) : null}
+          <p className="pt-1 text-sm font-semibold">{t("bulanini.potential")}</p>
+          <p className="text-4xl font-extrabold text-brand" data-testid="bulanini-potential">
+            <MoneyText value={firstChange.savings} mode="magnitude" />
+          </p>
+          <Link
+            to="/app/rencana"
+            className="flex min-h-12 items-center justify-center rounded-2xl bg-brand px-4 font-semibold text-brand-ink"
+          >
+            {t("bulanini.view")}
+          </Link>
+        </section>
+      ) : null}
 
-        {roomData ? (
-          <Tile variant="colored" color="teal" span={2} className="space-y-1">
-            <p className="text-sm">{t("bulan.envelope")}</p>
-            <p className="text-2xl font-extrabold" data-testid="bulan-envelope">
-              {direction(roomData.over_by) === "up"
-                ? t("bulan.envelopeOver", { amount: formatRupiah(roomData.over_by, "magnitude") })
-                : t("bulan.envelopeLeft", { amount: formatRupiah(roomData.remaining, "magnitude") })}
-            </p>
-          </Tile>
-        ) : null}
-      </BentoGrid>
-
-      <Card title={t("home.subtitle")} headingLevel={2} action={<EngineLabel />}>
+      <Card title={t("bulanini.perDish")} headingLevel={2} action={<EngineLabel />}>
         {ranking.isPending ? <Skeleton lines={5} /> : null}
-        {ranking.isError && !data ? <ErrorState error={ranking.error} onRetry={() => ranking.refetch()} /> : null}
-        {ranking.isError && data ? <SavedNote /> : null}
+        {ranking.isError ? <ErrorState error={ranking.error} onRetry={() => ranking.refetch()} /> : null}
         {data && data.ranked.length === 0 && data.unpriced.length === 0 ? <EmptyState>{t("home.empty")}</EmptyState> : null}
         {data ? (
           <ol className="space-y-2" aria-label={t("home.title")}>
@@ -248,7 +293,7 @@ function BulanIniFor({ profile }: { profile: Profile }) {
                 <button
                   type="button"
                   onClick={() => setSheetFor(dish.commodity_ids)}
-                  className="min-h-11 shrink-0 rounded-xl border border-line px-3 font-medium"
+                  className="min-h-11 shrink-0 rounded-xl border border-edge px-3 font-medium"
                 >
                   {t("home.enterPrice")}
                 </button>
@@ -257,6 +302,33 @@ function BulanIniFor({ profile }: { profile: Profile }) {
           </ul>
         </Card>
       ) : null}
+
+      {active || cooksThisWeek !== null ? (
+        <BentoGrid>
+          {active ? (
+            <>
+              <CookingBudgetCard profile={profile} planTotal={active.totalForDisplay} testId="bulan-cooking" />
+              <HouseholdCard profile={profile} planTotal={active.totalForDisplay} testId="bulan-household" />
+            </>
+          ) : null}
+          {cooksThisWeek !== null ? (
+            <Tile variant="white" to="/app/minggu" className="space-y-1">
+              <p className="text-xl font-bold" data-testid="bulan-cooks">
+                {cooksThisWeek}
+                {"\u00D7"}
+              </p>
+              <p className="text-sm text-ink-soft">{t("bulan.cooks")}</p>
+            </Tile>
+          ) : null}
+        </BentoGrid>
+      ) : null}
+
+      {data ? <SourceScope scope={data.province} period={data.period} /> : null}
+      <p className="text-xs text-ink-soft" data-testid="bulanini-source">
+        {t("bulanini.source", { period: periodLabel(lang, profile.periodNow) })}
+        <br />
+        {t("bulanini.sourceLocal")}
+      </p>
 
       {data ? (
         <AuditFooter
@@ -273,7 +345,7 @@ function BulanIniFor({ profile }: { profile: Profile }) {
           commodities={commodityList}
           onClose={() => setSheetFor(null)}
           onSave={(overrides) => {
-            profileStore.update((p) => (p ? { ...p, overrides: { ...p.overrides, ...overrides } } : p));
+            updateActiveOverrides((current) => ({ ...current, ...overrides }));
             setSheetFor(null);
           }}
         />

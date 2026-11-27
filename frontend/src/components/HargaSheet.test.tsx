@@ -22,7 +22,7 @@ function RankingProbe() {
   return null;
 }
 
-function setup(overrides: Record<string, number> = {}) {
+function setup(overrides: Record<string, number> = {}, recompute?: () => Promise<unknown>) {
   const inner = liveFetch();
   const bodies: Record<string, unknown>[] = [];
   const spy = async (url: string, init?: RequestInit) => {
@@ -37,7 +37,7 @@ function setup(overrides: Record<string, number> = {}) {
   render(
     <QueryClientProvider client={client}>
       <RankingProbe />
-      <HargaSheet commodityId={COMMODITY} name="Kecap manis" officialPrice={rupiahFromApi(25000)} onClose={() => {}} />
+      <HargaSheet commodityId={COMMODITY} name="Kecap manis" officialPrice={rupiahFromApi(25000)} unit="ml" recompute={recompute} onClose={() => {}} />
     </QueryClientProvider>,
   );
   return { bodies };
@@ -66,14 +66,16 @@ describe("HargaSheet", () => {
     }
     await userEvent.clear(field());
     await userEvent.type(field(), "12a");
-    const error = screen.getByText("Isi angka saja, tanpa titik, koma, atau huruf.");
+    const error = screen.getByText("Isi harga rupiah bulat lebih dari 0, tanpa titik, koma, atau huruf.");
     expect(error).toHaveAttribute("aria-live", "polite");
     expect(field()).toHaveAttribute("aria-invalid", "true");
     expect(field()).toHaveAttribute("aria-describedby", error.id);
   });
 
   it("save re-queries with user_overrides and shows the Yours badge", async () => {
-    const { bodies } = setup();
+    // The offline bundle has no Engine answer for this override, so the recompute wait is stubbed;
+    // the request body below still proves the Engine is asked with the new override.
+    const { bodies } = setup({}, () => Promise.resolve());
     await waitFor(() => expect(bodies).toHaveLength(1));
     expect(bodies[0]?.user_overrides).toEqual({});
     expect(screen.getByText("resmi")).toBeInTheDocument();

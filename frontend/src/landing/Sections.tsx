@@ -12,7 +12,7 @@ const POINTS = [
   { title: "No bank login, no ads", body: "Two minutes of setup. Nothing to connect, nothing to sell." },
   { title: "Answers in 10 seconds", body: "Open the app and see what changed and what to do about it." },
   { title: "Money you can see as time", body: "A wishlist price shown as hours of your work." },
-  { title: "Numbers you can audit", body: "Every figure is computed by code and shows its price snapshot." },
+  { title: "Numbers you can audit", body: "Every figure is computed by code and can be traced to its price source." },
 ] as const;
 
 export function WhyFamilies() {
@@ -121,14 +121,13 @@ export function TryDemo() {
   );
 }
 
-export function Footer({ snapshotId }: { snapshotId: string | null }) {
+export function Footer() {
   return (
     <footer className="space-y-2 py-8 text-sm text-ink-soft">
       <p>
         Data sources: Indonesian government monthly consumer food prices by province (data.go.id) and Bank Indonesia PIHPS.
         Ingredients without official data use a reference estimate, always labelled.
       </p>
-      {snapshotId ? <p>Price snapshot: {snapshotId}</p> : null}
       <p className="font-semibold text-ink">Demo household is fictional.</p>
       <p>Cukup shows computed prices and plans. It does not give medical, nutrition or investment advice.</p>
     </footer>

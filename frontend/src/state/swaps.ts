@@ -2,10 +2,10 @@
 
 import { z } from "zod";
 
-import { createStore } from "./store";
+import { createStore, type Store } from "./store";
 
 const choice = z.object({ recipeId: z.string(), ruleId: z.string() });
-const swapsSchema = z.object({
+export const swapsSchema = z.object({
   accepted: z.array(choice),
   skipped: z.array(choice.extend({ period: z.string() })),
 });
@@ -28,13 +28,14 @@ export const swapActionId = (recipeId: string, ruleId: string): string => `swap:
 
 /** Pure transition Suggested -> Accepted (idempotent). Leaves `skipped` untouched. */
 export function acceptSwap(state: SwapChoices, recipeId: string, ruleId: string): SwapChoices;
-/** Store-bound form: accepts the swap and clears a matching skip. */
-export function acceptSwap(recipeId: string, ruleId: string): void;
-export function acceptSwap(a: SwapChoices | string, b: string, c?: string): SwapChoices | void {
+/** Store-bound form: accepts the swap and clears a matching skip (default store: personal). */
+export function acceptSwap(recipeId: string, ruleId: string, store?: Store<SwapChoices>): void;
+export function acceptSwap(a: SwapChoices | string, b: string, c?: string | Store<SwapChoices>): SwapChoices | void {
   if (typeof a === "string") {
     const recipeId = a;
     const ruleId = b;
-    swapsStore.update((s) => ({
+    const target = typeof c === "object" ? c : swapsStore;
+    target.update((s) => ({
       accepted: [...s.accepted.filter((x) => !same(x, recipeId, ruleId)), { recipeId, ruleId }],
       skipped: s.skipped.filter((x) => !same(x, recipeId, ruleId)),
     }));
@@ -50,15 +51,15 @@ export function undoAccept(state: SwapChoices, recipeId: string, ruleId: string)
   return { ...state, accepted: state.accepted.filter((x) => !same(x, recipeId, ruleId)) };
 }
 
-export function skipSwap(recipeId: string, ruleId: string, period: string): void {
-  swapsStore.update((s) => ({
+export function skipSwap(recipeId: string, ruleId: string, period: string, store: Store<SwapChoices> = swapsStore): void {
+  store.update((s) => ({
     accepted: s.accepted.filter((a) => !same(a, recipeId, ruleId)),
     skipped: [...s.skipped.filter((a) => !same(a, recipeId, ruleId)), { recipeId, ruleId, period }],
   }));
 }
 
-export function restoreSwap(recipeId: string, ruleId: string): void {
-  swapsStore.update((s) => ({
+export function restoreSwap(recipeId: string, ruleId: string, store: Store<SwapChoices> = swapsStore): void {
+  store.update((s) => ({
     accepted: s.accepted,
     skipped: s.skipped.filter((a) => !same(a, recipeId, ruleId)),
   }));

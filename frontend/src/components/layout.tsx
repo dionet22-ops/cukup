@@ -1,9 +1,10 @@
 /** Small layout and state components shared by the micro-apps. */
 
-import type { ReactNode } from "react";
+import { type ReactNode, useEffect } from "react";
 
 import { periodLabel, translate, useT } from "../i18n";
-import { MissingPriceApiError, OfflineMiss, ParseError, ValidationApiError } from "../lib/api";
+import { MissingPriceApiError, OfflineMiss, ParseError, TimeoutApiError, ValidationApiError } from "../lib/api";
+import { auditStore, recordAudit } from "../state/audit";
 import { useLanguage } from "../state/language";
 import { IconCloudOff } from "./icons";
 
@@ -53,8 +54,9 @@ export function EmptyState({ children }: { children: ReactNode }) {
 /** Error message for a failed request, with retry (Requirement 13). */
 export function ErrorState({ error, onRetry }: { error: unknown; onRetry?: () => void }) {
   const t = useT();
-  let message = t("error.generic");
+  let message = t("error.loadFailed");
   if (error instanceof OfflineMiss) message = t("error.offline");
+  else if (error instanceof TimeoutApiError) message = t("error.timeout");
   else if (error instanceof ParseError) message = t("error.parse");
   else if (error instanceof ValidationApiError) message = t("error.validation", { msg: error.message });
   else if (error instanceof MissingPriceApiError) message = t("home.unpricedBody", { names: error.commodityIds.join(", ") });
@@ -90,25 +92,42 @@ export interface AuditItem {
   province: string;
 }
 
-/** Audit footer with price_snapshot_id, period and province (Requirement 2.5). */
+/**
+ * Reports the snapshots behind a screen to the Audit_View and renders nothing
+ * (polish-v2 Requirement 8.4: the snapshot hash is shown only in the Audit_View).
+ */
 export function AuditFooter({ items }: { items: AuditItem[] }) {
+  const key = items.map((i) => `${i.label}|${i.snapshotId}`).join(",");
+  useEffect(() => {
+    recordAudit(items);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key]);
+  return null;
+}
+
+/** Audit_View: the one place where snapshot hashes are shown. */
+export function AuditView() {
   const lang = useLanguage();
   const t = useT();
+  const items = auditStore.use();
   return (
-    <footer className="mt-6 border-t border-line pt-3 text-xs text-ink-soft" data-testid="audit-footer">
-      <p className="font-medium">{t("audit.title")}</p>
-      <ul>
-        {items.map((item) => (
-          <li key={item.label + item.snapshotId} className="break-all">
-            {translate(lang, "audit.line", {
-              label: t(item.label === "now" ? "audit.now" : "audit.prev"),
-              id: item.snapshotId,
-              period: periodLabel(lang, item.period),
-              province: item.province,
-            })}
-          </li>
-        ))}
-      </ul>
-    </footer>
+    <div data-testid="audit-view">
+      {items.length === 0 ? (
+        <p className="text-sm text-ink-soft">{t("audit.empty")}</p>
+      ) : (
+        <ul className="text-xs text-ink-soft">
+          {items.map((item) => (
+            <li key={item.label + item.snapshotId} className="break-all">
+              {translate(lang, "audit.line", {
+                label: t(item.label === "now" ? "audit.now" : "audit.prev"),
+                id: item.snapshotId,
+                period: periodLabel(lang, item.period),
+                province: item.province,
+              })}
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
   );
 }

@@ -14,7 +14,7 @@ from hypothesis import strategies as st
 from app.engine.planner import PlanRequest, StapleSetting, plan
 from app.engine.prices import PriceResolver
 from app.engine.shopping import shopping_list
-from app.engine.units import Commodity, Household, Recipe, RecipeLine, SwapRule
+from app.engine.units import REFERENCE_SIZE, Commodity, Household, Recipe, RecipeLine, SwapRule
 
 _CIDS = ["c0", "c1", "c2", "c3", "c4", "c5"]
 _RIDS = ["r0", "r1", "r2", "r3"]
@@ -33,7 +33,9 @@ def _scenario(draw: st.DrawFn) -> dict:
     recipes: dict[str, Recipe] = {}
     for rid in _RIDS[:n_recipes]:
         lines = tuple(
-            RecipeLine(commodity_id=draw(st.sampled_from(_CIDS[:5])), qty_base=draw(st.integers(1, 2_000)))
+            RecipeLine(
+                commodity_id=draw(st.sampled_from(_CIDS[:5])), qty_base=draw(st.integers(1, 2_000))
+            )
             for _ in range(draw(st.integers(1, 4)))
         )
         recipes[rid] = Recipe(
@@ -81,7 +83,8 @@ def _scenario(draw: st.DrawFn) -> dict:
     }
 
 
-# Feature: bento-ui, Property 5: Week shopping total reconciles with plan slot costs within tolerance
+# Feature: bento-ui, Property 5: Week shopping total reconciles with plan slot costs
+# within tolerance
 @given(sc=_scenario())
 @settings(max_examples=200, deadline=None)
 def test_bento_p5_week_shopping_reconciles_with_plan(sc: dict) -> None:
@@ -143,11 +146,21 @@ def test_bento_p5_week_shopping_reconciles_with_plan(sc: dict) -> None:
     for slot in week_slots:
         rule = rules[slot.swap_rule_id] if slot.swap_rule_id is not None else None
         for line in sc["recipes"][slot.recipe_id].lines:
-            cid = rule.to_commodity if rule and line.commodity_id == rule.from_commodity else line.commodity_id
+            cid = (
+                rule.to_commodity
+                if rule and line.commodity_id == rule.from_commodity
+                else line.commodity_id
+            )
             n_c[cid] = n_c.get(cid, 0) + 1
     s_c = {s.commodity_id: 1 for s in sc["staples"]}
+    # Per commodity: half a rupiah per summed term (plan rounds per recipe line)
+    # plus the cost of rounding the family quantity to a whole base unit
+    # (polish-v2 2.1): at most half a base unit * price per base unit.
     tolerance = sum(
-        (n_c.get(c, 0) + s_c.get(c, 0) * days_in_week + 1) // 2 for c in set(n_c) | set(s_c)
+        (n_c.get(c, 0) + s_c.get(c, 0) * days_in_week + 1) // 2
+        + sc["prices"][c] // (2 * REFERENCE_SIZE[sc["commodities"][c].base_unit])
+        + 1
+        for c in set(n_c) | set(s_c)
     )
 
     expected = sum(s.cost for s in week_slots) + staple_per_day * days_in_week

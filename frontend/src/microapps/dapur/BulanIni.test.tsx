@@ -38,22 +38,23 @@ describe("Bulan ini", () => {
     expect(within(screen.getByTestId("dish-ayam_goreng_bumbu_kuning")).getByText("turun")).toBeInTheDocument();
 
     expect(screen.getByText("dihitung mesin")).toBeInTheDocument();
-    expect(screen.getByTestId("audit-footer")).toHaveTextContent(ranking.price_snapshot_id);
-    expect(screen.getByTestId("audit-footer")).toHaveTextContent(ranking.price_snapshot_id_prev);
-    expect(screen.getByText("Oktober 2026 ke November 2026")).toBeInTheDocument();
+    expect(screen.queryByTestId("audit-footer")).toBeNull();
+    expect(document.body).not.toHaveTextContent(ranking.price_snapshot_id);
+    expect(document.body).not.toHaveTextContent(ranking.price_snapshot_id_prev);
+    expect(screen.getByText("November 2026 • dibanding Oktober 2026")).toBeInTheDocument();
   });
 
   it("renders the bento tiles from engine responses and links them", async () => {
     configureApi({ fetch: liveFetch(), offlineOnly: false });
     profileStore.set(demoProfile());
     renderApp("/app");
-    expect(await screen.findByTestId("bulan-rise")).toHaveTextContent(/^Naik Rp /);
+    expect(await screen.findByTestId("bulan-rise")).toHaveTextContent(/Rp /);
     expect(await screen.findByText(/dibanding Oktober 2026/)).toBeInTheDocument();
     expect(await screen.findByTestId("bulan-cooks")).toHaveTextContent("×");
-    expect(await screen.findByText(/gantikan/)).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /Lihat rencana bulan ini/ })).toHaveAttribute("href", "/app/rencana");
+    expect(await screen.findByTestId("bulanini-suggestion")).toHaveTextContent("→");
+    expect(screen.getByRole("link", { name: "Lihat perubahan" })).toHaveAttribute("href", "/app/rencana");
     expect(screen.getByRole("link", { name: /kali masak minggu ini/ })).toHaveAttribute("href", "/app/minggu");
-    expect(await screen.findByTestId("bulan-top-dish")).toHaveTextContent("▲");
+    expect(screen.getByTestId("bulanini-top-drivers").children).toHaveLength(2);
   });
 
   it("links each dish to its detail view", async () => {

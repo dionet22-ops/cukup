@@ -43,6 +43,9 @@ describe("app shell", () => {
     expect(links[0]).toHaveClass("bg-white");
     expect(links[1]).not.toHaveClass("bg-white");
     expect(screen.queryByTestId("offline-banner")).toBeNull();
+    expect(nav.className).toContain("env(safe-area-inset-bottom)");
+    expect(screen.getByTestId("app-container").className).toContain("max-w-[1200px]");
+    expect(screen.getByRole("link", { name: "Pengaturan" })).toHaveAttribute("href", "/app/pengaturan");
   });
 
   it("shows the offline indicator with the pinned snapshot", async () => {
@@ -51,7 +54,18 @@ describe("app shell", () => {
     renderApp("/app");
     const banner = await screen.findByTestId("offline-banner");
     expect(banner).toHaveTextContent("Mode demo offline");
-    expect(await screen.findByText(new RegExp(bundleIndex.price_snapshot_now))).toBeInTheDocument();
+    expect(banner).not.toHaveTextContent(bundleIndex.price_snapshot_now);
+  });
+
+  it("shows the snapshot hash only in the Audit_View in Settings", async () => {
+    configureApi({ fetch: liveFetch(), offlineOnly: false });
+    profileStore.set(demoProfile());
+    const { container } = renderApp("/app");
+    await screen.findByTestId("dish-telur_balado");
+    expect(container).not.toHaveTextContent(bundleIndex.price_snapshot_now);
+    await userEvent.click(screen.getByRole("link", { name: "Pengaturan" }));
+    const view = await screen.findByTestId("audit-view");
+    expect(view).toHaveTextContent(bundleIndex.price_snapshot_now);
   });
 
   it("switches language", async () => {

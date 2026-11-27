@@ -8,6 +8,7 @@ Algorithm:
     change_bps = div_round_half_up(|Δ| * 10000, cost_prev) with sign applied
                = None when cost_prev == 0
 """
+
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -95,8 +96,7 @@ def compare(cost_prev: RecipeCost, cost_now: RecipeCost) -> CostDelta:
     """
     if cost_prev.recipe_id != cost_now.recipe_id:
         raise EngineValidationError(
-            f"compare: recipe_ids must match, got "
-            f"'{cost_prev.recipe_id}' vs '{cost_now.recipe_id}'"
+            f"compare: recipe_ids must match, got '{cost_prev.recipe_id}' vs '{cost_now.recipe_id}'"
         )
 
     # Build {commodity_id: cost} dicts for each snapshot.

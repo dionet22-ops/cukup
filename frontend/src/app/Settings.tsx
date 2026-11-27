@@ -4,10 +4,13 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";
 
-import { Card } from "../components/layout";
+import { AuditView, Card } from "../components/layout";
 import { useT } from "../i18n";
 import { clearAll } from "../lib/storage";
+import { useActiveSlot } from "../state/activeSlot";
+import { exitDemo } from "../state/demoSlot";
 import { languageStore, useLanguage } from "../state/language";
+import { profileStore } from "../state/profile";
 import { reloadAllStores } from "../state/store";
 
 export function Settings() {
@@ -15,10 +18,18 @@ export function Settings() {
   const lang = useLanguage();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const slot = useActiveSlot();
   const [confirming, setConfirming] = useState(false);
 
+  // Deletes only the active storage: the Demo_Slot while a demo is shown, otherwise the personal data.
   const reset = () => {
-    clearAll();
+    if (slot === "demo") {
+      exitDemo();
+      queryClient.clear();
+      navigate(profileStore.get() ? "/app" : "/app/mulai", { replace: true });
+      return;
+    }
+    clearAll("cukup.demo.");
     reloadAllStores();
     queryClient.clear();
     navigate("/app/mulai", { replace: true });
@@ -52,10 +63,13 @@ export function Settings() {
       <Card title={t("settings.about")}>
         <p className="text-sm text-ink-soft">{t("settings.aboutBody")}</p>
       </Card>
+      <Card title={t("audit.title")}>
+        <AuditView />
+      </Card>
       <Card>
         {confirming ? (
           <div className="space-y-3">
-            <p>{t("settings.resetConfirm")}</p>
+            <p>{t(slot === "demo" ? "settings.resetConfirmDemo" : "settings.resetConfirm")}</p>
             <div className="flex gap-3">
               <button
                 type="button"
@@ -79,7 +93,7 @@ export function Settings() {
             onClick={() => setConfirming(true)}
             className="min-h-11 w-full rounded-xl border border-line font-medium"
           >
-            {t("settings.reset")}
+            {t(slot === "demo" ? "settings.resetDemo" : "settings.reset")}
           </button>
         )}
       </Card>

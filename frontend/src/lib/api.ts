@@ -12,7 +12,8 @@ import type { z } from "zod";
 
 import type { Profile } from "../state/profile";
 import { offlineStore } from "../state/offline";
-import { type SwapChoices, swapsStore } from "../state/swaps";
+import { activeSwapsStore } from "../state/activeSlot";
+import type { SwapChoices } from "../state/swaps";
 import { keyFor, withQuery } from "./canonical";
 import type { Lang } from "./format";
 import { type Rupiah, rawInt } from "./money";
@@ -64,6 +65,11 @@ export class ParseError extends ApiError {}
 /** No connection and the offline demo bundle has no answer for this request. */
 export class OfflineMiss extends ApiError {}
 
+/** The request did not complete within the timeout (polish-v2 Requirement 13.2). */
+export class TimeoutApiError extends ApiError {}
+
+export const REQUEST_TIMEOUT_MS = 10_000;
+
 // --------------------------------------------------------------------------- transport
 
 type FetchLike = (input: string, init?: RequestInit) => Promise<Response>;
@@ -72,9 +78,11 @@ interface ApiConfig {
   fetch: FetchLike;
   bundleBase: string;
   offlineOnly: boolean;
+  timeoutMs: number;
 }
 
 const defaultConfig = (): ApiConfig => ({
+  timeoutMs: REQUEST_TIMEOUT_MS,
   fetch: (input, init) => fetch(input, init),
   bundleBase: `${import.meta.env.BASE_URL}demo-bundle/`,
   offlineOnly: import.meta.env.MODE === "demo" || import.meta.env.VITE_OFFLINE_DEMO === "1",
@@ -179,14 +187,29 @@ async function call<T extends z.ZodTypeAny>(
     raw = await fromBundle(key);
   } else {
     let res: Response | null;
+    const controller = new AbortController();
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const timeout = new Promise<never>((_, reject) => {
+      timer = setTimeout(() => {
+        controller.abort();
+        reject(new TimeoutApiError(`timeout after ${config.timeoutMs} ms`));
+      }, config.timeoutMs);
+    });
     try {
-      res = await config.fetch(path, {
-        method,
-        headers: body === undefined ? undefined : { "Content-Type": "application/json" },
-        body: body === undefined ? undefined : JSON.stringify(body),
-      });
-    } catch {
+      res = await Promise.race([
+        config.fetch(path, {
+          method,
+          headers: body === undefined ? undefined : { "Content-Type": "application/json" },
+          body: body === undefined ? undefined : JSON.stringify(body),
+          signal: controller.signal,
+        }),
+        timeout,
+      ]);
+    } catch (error) {
+      if (error instanceof TimeoutApiError) throw error;
       res = null;
+    } finally {
+      clearTimeout(timer);
     }
     if (res === null) {
       raw = await fromBundle(key);
@@ -296,7 +319,7 @@ export const postMonthlyImpact = (p: Profile, recipeId: string, ruleId: string) 
   });
 export const postPlan = (p: Profile) => call(S.planResponse, "POST", `${API}/plan`, planBody(p));
 /** Sorted swap action ids ("swap:<recipe>:<rule>") from the swaps store; the shopping-list key part. */
-export function acceptedSwapIds(choices: SwapChoices = swapsStore.get()): string[] {
+export function acceptedSwapIds(choices: SwapChoices = activeSwapsStore().get()): string[] {
   return choices.accepted.map((a) => `swap:${a.recipeId}:${a.ruleId}`).sort();
 }
 
@@ -321,6 +344,12 @@ export const postMarketMovers = (p: Profile) =>
   });
 export const postBreathingRoom = (p: Profile, spend: Rupiah) =>
   call(S.breathingRoomResponse, "POST", `${API}/dompet/breathing-room`, breathingRoomBody(p, spend));
+/** Cooking_Budget_Balance: plan total (from the engine) against the lauk & sayur envelope. */
+export const postBudgetImpact = (p: Profile, planTotal: Rupiah) =>
+  call(S.budgetImpactResponse, "POST", `${API}/budget/impact`, {
+    plan_total: rawInt(planTotal),
+    food_envelope: p.laukSayurEnvelope,
+  });
 export const postHoursOfWork = (
   monthlyIncome: number,
   workHoursPerMonth: number,

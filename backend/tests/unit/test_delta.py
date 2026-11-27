@@ -29,7 +29,7 @@ from __future__ import annotations
 import pytest
 
 from app.engine.costing import RecipeCost, recipe_cost
-from app.engine.delta import CostDelta, IngredientContribution, compare
+from app.engine.delta import CostDelta, compare
 from app.engine.money import EngineValidationError
 from app.engine.prices import PriceResolver
 from app.engine.units import Commodity, Household, Recipe, RecipeLine
@@ -97,8 +97,12 @@ def make_resolver(snapshot: dict[str, int]) -> PriceResolver:
 
 
 # Build the two cost snapshots once using the engine (not hardcoded totals).
-COST_PREV = recipe_cost(TELUR_BALADO, HOUSEHOLD_1_ADULT, COMMODITIES, make_resolver(SNAPSHOT_2026_10))
-COST_NOW = recipe_cost(TELUR_BALADO, HOUSEHOLD_1_ADULT, COMMODITIES, make_resolver(SNAPSHOT_2026_11))
+COST_PREV = recipe_cost(
+    TELUR_BALADO, HOUSEHOLD_1_ADULT, COMMODITIES, make_resolver(SNAPSHOT_2026_10)
+)
+COST_NOW = recipe_cost(
+    TELUR_BALADO, HOUSEHOLD_1_ADULT, COMMODITIES, make_resolver(SNAPSHOT_2026_11)
+)
 
 RESULT: CostDelta = compare(COST_PREV, COST_NOW)
 
@@ -173,7 +177,5 @@ def test_delta_recipe_id_mismatch_raises() -> None:
 
 def test_delta_direction() -> None:
     """cabai_merah_keriting contribution is positive: price rose from 88350 to 99200."""
-    cabai_driver = next(
-        d for d in RESULT.drivers if d.commodity_id == "cabai_merah_keriting"
-    )
+    cabai_driver = next(d for d in RESULT.drivers if d.commodity_id == "cabai_merah_keriting")
     assert cabai_driver.contribution > 0

@@ -134,7 +134,7 @@ def _load_catalog(directory: str) -> Catalog:
             servings_ref=r.get("servings_ref", 1),
             tags=tuple(r.get("tags", ())),
             protein_tag=r.get("protein_tag", "none"),
-            lines=tuple(RecipeLine(l["commodity_id"], l["qty_base"]) for l in r["lines"]),
+            lines=tuple(RecipeLine(ln["commodity_id"], ln["qty_base"]) for ln in r["lines"]),
         )
         validate_recipe(recipe, commodities)
         recipes[recipe.id] = recipe

@@ -27,7 +27,6 @@ from app.engine.planner import SlotAssignment, StapleSetting
 from app.engine.prices import PriceResolver
 from app.engine.units import REFERENCE_SIZE, Commodity, Household, Recipe, SwapRule
 
-
 # ---------------------------------------------------------------------------
 # Output dataclasses
 # ---------------------------------------------------------------------------
@@ -39,15 +38,19 @@ class ShoppingLine:
 
     Attributes:
         commodity_id:       Ingredient identifier.
-        total_qty_base:     Total base-unit quantity needed for the week.
+        total_qty_base:     Total base-unit quantity for the week, one adult portion.
+        qty_family_base:    Portion-scaled family quantity in base units
+                            (total_qty_base * portion_factor_permille / 1000, rounded).
         price_per_ref_unit: Resolved price (Rupiah per reference unit).
-        cost:               Rupiah cost for this line (portion-scaled, one rounding).
+        cost:               Rupiah cost for this line, computed from qty_family_base
+                            with one rounding.
         source_tag:         Price provenance.
         is_stale:           True if price is from a stale reference estimate.
     """
 
     commodity_id: str
     total_qty_base: int
+    qty_family_base: int
     price_per_ref_unit: int
     cost: Rupiah
     source_tag: str
@@ -165,20 +168,29 @@ def shopping_list(
     # Staple quantities scaled by days_in_week
     for staple in staples:
         qty_map[staple.commodity_id] = (
-            qty_map.get(staple.commodity_id, 0)
-            + staple.qty_base_per_portion_per_day * days_in_week
+            qty_map.get(staple.commodity_id, 0) + staple.qty_base_per_portion_per_day * days_in_week
         )
 
     # Step 3: compute portion factor once
     portion_factor_permille = (
-        household.adults * 1000
-        + household.children * household.child_factor_permille
+        household.adults * 1000 + household.children * household.child_factor_permille
     )
+    if portion_factor_permille < 0:
+        raise EngineValidationError(
+            f"shopping_list: portion_factor_permille must be non-negative, "
+            f"got {portion_factor_permille}"
+        )
 
     # Step 4: cost each commodity line
     lines: list[ShoppingLine] = []
     for commodity_id in sorted(qty_map.keys()):
         total_qty = qty_map[commodity_id]
+
+        if total_qty < 0:
+            raise EngineValidationError(
+                f"shopping_list: total_qty_base must be non-negative for "
+                f"'{commodity_id}', got {total_qty}"
+            )
 
         if commodity_id not in commodities:
             raise EngineValidationError(
@@ -189,15 +201,17 @@ def shopping_list(
         resolved = resolver.resolve(commodity_id)  # may raise MissingPriceError
 
         ref_size = REFERENCE_SIZE[commodity.base_unit]
+        qty_family_base = div_round_half_up(total_qty * portion_factor_permille, 1000)
         cost = div_round_half_up(
-            resolved.price_per_ref_unit * total_qty * portion_factor_permille,
-            ref_size * 1000,
+            resolved.price_per_ref_unit * qty_family_base,
+            ref_size,
         )
 
         lines.append(
             ShoppingLine(
                 commodity_id=commodity_id,
                 total_qty_base=total_qty,
+                qty_family_base=qty_family_base,
                 price_per_ref_unit=resolved.price_per_ref_unit,
                 cost=cost,
                 source_tag=resolved.source_tag,

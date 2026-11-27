@@ -9,7 +9,10 @@ from app.engine.serialize import canonical_bytes, canonical_json, to_plain
 
 def test_dataclass_to_sorted_compact_json() -> None:
     text = canonical_json(budget_impact(3_250_000, 3_000_000))
-    assert text == '{"food_envelope":3000000,"over_by":250000,"plan_total":3250000,"remaining":-250000}'
+    assert (
+        text
+        == '{"food_envelope":3000000,"over_by":250000,"plan_total":3250000,"remaining":-250000}'
+    )
 
 
 def test_key_order_independent() -> None:

@@ -193,6 +193,10 @@ export const planResponse = z.object({
         rule_id: z.string().nullable(),
         slot_index: int.nullable(),
         replacement_recipe_id: z.string().nullable(),
+        /** polish-v2 6.4: meal slots the change touches and their 0-based plan-day range (engine). */
+        affected_meals: int.optional(),
+        first_day: int.nullable().optional(),
+        last_day: int.nullable().optional(),
       }),
     ),
     total: zRupiah,
@@ -212,7 +216,10 @@ export const shoppingResponse = z.object({
     lines: z.array(
       z.object({
         commodity_id: z.string(),
+        /** One-adult-portion quantity (unchanged by the portion factor). */
         total_qty_base: int,
+        /** Household-scaled quantity, same basis as `cost`. */
+        qty_family_base: int,
         price_per_ref_unit: zRupiah,
         cost: zRupiah,
         source_tag: z.string(),
@@ -252,8 +259,22 @@ export const moversResponse = z.object({
 
 // --------------------------------------------------------------------------- dompet, tunda, explain
 
+/** Cooking_Budget_Balance (POST /budget/impact). */
+export const budgetImpactResponse = z.object({
+  currency: z.literal("IDR"),
+  metric: z.literal("cooking_budget_balance"),
+  impact: z.object({
+    plan_total: zRupiah,
+    food_envelope: zRupiah,
+    remaining: zRupiah,
+    over_by: zRupiah,
+  }),
+});
+
+/** Household_Balance (POST /dompet/breathing-room). */
 export const breathingRoomResponse = z.object({
   currency: z.literal("IDR"),
+  metric: z.literal("household_balance"),
   breathing_room: z.object({
     income: zRupiah,
     fixed_installments: zRupiah,

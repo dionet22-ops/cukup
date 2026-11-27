@@ -167,3 +167,29 @@ export function toProfile(d: Draft, periods: { prev: string; now: string }, skip
     overrides: { ...d.overrides },
   };
 }
+
+export type RecalcArea = "prices" | "portions" | "budget" | "dishes" | "balance";
+
+const sameList = (a: readonly string[], b: readonly string[]) =>
+  a.length === b.length && [...a].sort().join("|") === [...b].sort().join("|");
+
+/**
+ * Which groups of computed values change if `d` replaces `existing` (polish-v2 Requirement 11.9).
+ * Only comparisons; no money arithmetic. Decisions, overrides and wishlist are never in this list:
+ * saving keeps them.
+ */
+export function changedAreas(existing: Profile, d: Draft): RecalcArea[] {
+  const next = toProfile(d, { prev: existing.periodPrev, now: existing.periodNow }, false);
+  const areas: RecalcArea[] = [];
+  if (next.province !== existing.province) areas.push("prices");
+  if (next.adults !== existing.adults || next.children !== existing.children) areas.push("portions");
+  if (next.foodBudget !== existing.foodBudget || next.laukSayurEnvelope !== existing.laukSayurEnvelope) areas.push("budget");
+  if (!sameList(next.favoriteRecipeIds, existing.favoriteRecipeIds)) areas.push("dishes");
+  if (
+    JSON.stringify(next.income) !== JSON.stringify(existing.income) ||
+    JSON.stringify(next.installments) !== JSON.stringify(existing.installments) ||
+    next.workHoursPerMonth !== existing.workHoursPerMonth
+  )
+    areas.push("balance");
+  return areas;
+}

@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it } from "vitest";
 
 import { bpsFromApi, rupiahFromApi } from "../lib/money";
 import { languageStore } from "../state/language";
-import { DeltaText } from "./money";
+import { DeltaText, MoneyText } from "./money";
 
 const KINDS = ["rupiah", "percent", "percent-exact"] as const;
 const ARROWS = /[\u25B2\u25BC]/g;
@@ -46,5 +46,17 @@ describe("DeltaText", () => {
       ),
       { numRuns: 100 },
     );
+  });
+});
+
+describe("MoneyText fit (polish-v2 5.4, 5.5)", () => {
+  it.each(["id", "en"] as const)("shows the full Rp amount without truncation in %s", (lang) => {
+    languageStore.set(lang);
+    const { container } = render(<MoneyText value={rupiahFromApi(999_999_999_999)} />);
+    const el = container.querySelector("[data-money='rupiah']") as HTMLElement;
+    expect(el.textContent).toMatch(/^Rp\s?999[.,]999[.,]999[.,]999$/);
+    expect(el.className).toContain("whitespace-nowrap");
+    expect(el.className).toContain("text-clip");
+    expect(el.className).not.toMatch(/truncate|text-ellipsis|overflow-hidden/);
   });
 });

@@ -38,21 +38,23 @@ function token(name: string): string | undefined {
 describe("design tokens (index.css)", () => {
   it("defines the required tokens", () => {
     expect(token("font-sans")).toContain("Plus Jakarta Sans");
-    expect(token("color-page")).toBe("#ececef");
+    expect(token("color-page")).toBe("#f4f3f1");
     expect(token("color-tile")).toBe("#ffffff");
     expect(token("color-island")).toBe("#0a0a0c");
     expect(token("radius-tile")).toBe("24px");
     expect(token("radius-pill")).toBe("999px");
     expect(token("spacing-tile-gap")).toBe("9px");
-    for (const name of ["blue", "coral", "purple", "teal", "graphite"]) {
+    for (const name of ["green", "coral", "graphite"]) {
       expect(token(`color-tile-${name}`)).toMatch(/^#[0-9a-f]{6}$/i);
     }
+    // polish-v2 R12.4: the old accent tokens are gone, only green + coral + graphite remain.
+    for (const name of ["blue", "purple", "teal"]) expect(token(`color-tile-${name}`)).toBeUndefined();
     expect(css).toMatch(/h1,[\s\S]*letter-spacing:\s*-0\.04em/);
     expect(css).toContain("--gradient-brand");
     expect(css).toContain("--gradient-gloss");
   });
 
-  it.each(["blue", "coral", "purple", "teal", "graphite"])(
+  it.each(["green", "coral", "graphite"])(
     "white text on tile-%s has at least 4.5:1 contrast",
     (name) => {
       const color = token(`color-tile-${name}`);
@@ -73,7 +75,7 @@ describe("Tile", () => {
     expect(el).toHaveClass("bg-tile", "text-ink", "rounded-tile");
   });
 
-  it.each(["blue", "coral", "purple", "teal", "graphite"] as const)("renders the colored variant %s", (color) => {
+  it.each(["green", "coral", "graphite"] as const)("renders the colored variant %s", (color) => {
     render(
       <Tile variant="colored" color={color}>
         content

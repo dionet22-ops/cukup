@@ -48,7 +48,7 @@ test("buttons, links and tabs are at least 44x44 on every screen", async ({ page
   await expectTargets(page, "Bulan ini");
 
   await page.locator('a[href="/app/rencana"]').first().click();
-  await expect(page.getByRole("button", { name: "Terima" }).first()).toBeVisible();
+  await expect(page.getByRole("button", { name: "Terima perubahan" }).first()).toBeVisible();
   await expectTargets(page, "Rencana");
 
   // Rencana has no direct link to Minggu; go back to Bulan ini first, as smoke.spec.ts does.

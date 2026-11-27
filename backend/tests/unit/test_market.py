@@ -93,7 +93,9 @@ def test_snapshot_ids_echoed() -> None:
 
 
 def test_equal_impact_ties_broken_by_commodity_id() -> None:
-    recipe = Recipe(id="r", name_id="R", name_en="R", lines=(RecipeLine("telur", 100), RecipeLine("cabai", 100)))
+    recipe = Recipe(
+        id="r", name_id="R", name_en="R", lines=(RecipeLine("telur", 100), RecipeLine("cabai", 100))
+    )
     result = market_movers(
         "p",
         "n",

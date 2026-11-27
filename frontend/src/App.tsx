@@ -13,12 +13,19 @@ import { Rencana } from "./microapps/dapur/Rencana";
 import { Dompet } from "./microapps/dompet/Dompet";
 import { Pasar } from "./microapps/radar/Pasar";
 import { Tunda } from "./microapps/tunda/Tunda";
+import { OfflineMiss, TimeoutApiError } from "./lib/api";
+import { type SlotId, useActiveSlot } from "./state/activeSlot";
 import { useLanguage } from "./state/language";
 
 export function makeQueryClient(): QueryClient {
   return new QueryClient({
     defaultOptions: {
-      queries: { retry: 1, staleTime: 5 * 60 * 1000, refetchOnWindowFocus: false },
+      queries: {
+        // Offline misses and timeouts are shown at once (Requirement 13.2, 13.5): no silent retry delay.
+        retry: (count, error) => !(error instanceof OfflineMiss || error instanceof TimeoutApiError) && count < 1,
+        staleTime: 5 * 60 * 1000,
+        refetchOnWindowFocus: false,
+      },
     },
   });
 }
@@ -66,7 +73,13 @@ export function AppRoutes() {
 }
 
 export default function App() {
-  const [queryClient] = useState(makeQueryClient);
+  // One query cache per slot, so demo results never appear under the personal profile and vice versa.
+  const slot = useActiveSlot();
+  const [clients] = useState<Record<SlotId, QueryClient>>(() => ({
+    personal: makeQueryClient(),
+    demo: makeQueryClient(),
+  }));
+  const queryClient = clients[slot];
   return (
     <QueryClientProvider client={queryClient}>
       <BrowserRouter>

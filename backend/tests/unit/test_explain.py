@@ -145,8 +145,18 @@ def test_template_dish_delta_flat_and_down() -> None:
 
 
 def test_template_budget_impact() -> None:
-    under = {"plan_total": 2_400_000, "food_envelope": 3_000_000, "remaining": 600_000, "over_by": 0}
-    over = {"plan_total": 3_250_000, "food_envelope": 3_000_000, "remaining": -250_000, "over_by": 250_000}
+    under = {
+        "plan_total": 2_400_000,
+        "food_envelope": 3_000_000,
+        "remaining": 600_000,
+        "over_by": 0,
+    }
+    over = {
+        "plan_total": 3_250_000,
+        "food_envelope": 3_000_000,
+        "remaining": -250_000,
+        "over_by": 250_000,
+    }
     t_under = TemplateExplainer().explain("budget_impact", under, "id")
     assert "Ruang napas tersisa Rp 600.000" in t_under
     t_over = TemplateExplainer().explain("budget_impact", over, "en")
@@ -155,7 +165,13 @@ def test_template_budget_impact() -> None:
 
 
 def test_template_plan_variants() -> None:
-    base = {"total": 2_900_000, "budget": 3_000_000, "feasible": True, "shortfall": 0, "changes": []}
+    base = {
+        "total": 2_900_000,
+        "budget": 3_000_000,
+        "feasible": True,
+        "shortfall": 0,
+        "changes": [],
+    }
     assert "muat dalam anggaran" in TemplateExplainer().explain("plan", base, "id")
     swapped = {**base, "changes": [{"savings": 5000}]}
     assert "tukar pintar" in TemplateExplainer().explain("plan", swapped, "id")
