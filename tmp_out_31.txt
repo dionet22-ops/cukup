@@ -1,6 +1,0 @@
-RC=0
---- stdout ---
-engine-guard: ...                                                                      [100%]
-
---- stderr ---
-

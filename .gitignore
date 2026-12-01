@@ -34,3 +34,14 @@ tsc_tmp.txt
 .tmp_*
 .coverage
 guard_exit_tmp.txt
+
+# agent scratch output (Kiro / Claude)
+tmp_*
+**/tmp_*
+vitest_*.txt
+vitest_out.json
+lint_*.txt
+ruff_out.txt
+size.txt
+build_demo_*.txt
+*_tail.txt
