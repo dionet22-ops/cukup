@@ -3,6 +3,7 @@
  */
 
 import { screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 
 import { dictionaries } from "../../i18n";
@@ -41,23 +42,71 @@ describe("Tunda screen", () => {
     expect(wishlistStore.get()).toEqual([]);
   });
 
-  it("13.7: income 0 shows 'tidak tersedia' and no hours figure", async () => {
+  it("13.7: income 0 shows 'belum tersedia' and no hours figure", async () => {
     setup({ ...demoProfile(), income: { low: 0, high: 0 } } as Profile);
     wishlistStore.set([{ id: "a", name: "Kereta bayi", price: 3500000, createdAt: new Date().toISOString() }]);
     renderApp("/app/tunda");
     const item = (await screen.findByRole("heading", { name: "Kereta bayi" })).closest("div")?.parentElement as HTMLElement;
-    expect(within(item).getByTestId("tunda-unavailable")).toHaveTextContent("tidak tersedia");
+    expect(within(item).getByTestId("tunda-unavailable")).toHaveTextContent("belum tersedia");
     expect(within(item).queryByText(/jam kerja/)).not.toBeInTheDocument();
     expect(within(item).queryByText(/^0$/)).not.toBeInTheDocument();
   });
 
-  it("13.7: missing income shows 'tidak tersedia'", async () => {
+  it("13.7: missing income shows 'belum tersedia'", async () => {
     const noIncome: Partial<Profile> = { ...demoProfile() };
     delete noIncome.income;
     setup(noIncome as Profile);
     wishlistStore.set([{ id: "a", name: "Kereta bayi", price: 3500000, createdAt: new Date().toISOString() }]);
     renderApp("/app/tunda");
     expect(await screen.findByTestId("tunda-unavailable")).toBeInTheDocument();
+  });
+
+  it("14.2: saves an item with an empty link, status cooling, no productLink", async () => {
+    setup(demoProfile());
+    wishlistStore.set([]);
+    renderApp("/app/tunda");
+    await userEvent.type(await screen.findByLabelText("Nama barang"), "Panci");
+    await userEvent.type(screen.getByLabelText("Harga (Rp)"), "250000");
+    await userEvent.click(screen.getByRole("button", { name: "Tambah" }));
+    const stored = wishlistStore.get();
+    expect(stored).toHaveLength(1);
+    expect(stored[0]).toMatchObject({ name: "Panci", price: 250000, status: "cooling" });
+    expect(stored[0]).not.toHaveProperty("productLink");
+  });
+
+  it("14.3: saves a valid https link", async () => {
+    setup(demoProfile());
+    wishlistStore.set([]);
+    renderApp("/app/tunda");
+    await userEvent.type(await screen.findByLabelText("Nama barang"), "Panci");
+    await userEvent.type(screen.getByLabelText("Harga (Rp)"), "250000");
+    await userEvent.type(screen.getByLabelText(dictionaries.id["tunda.link"]!), " https://shop.example/panci ");
+    await userEvent.click(screen.getByRole("button", { name: "Tambah" }));
+    expect(wishlistStore.get()[0]?.productLink).toBe("https://shop.example/panci");
+  });
+
+  it.each([
+    ["javascript:alert(1)", "tunda.linkError.scheme"],
+    ["toko.example/panci", "tunda.linkError.invalid"],
+  ])("14.3, 14.4: link %s shows an inline error and keeps every input", async (link, key) => {
+    setup(demoProfile());
+    wishlistStore.set([]);
+    renderApp("/app/tunda");
+    const nameInput = await screen.findByLabelText("Nama barang");
+    const priceInput = screen.getByLabelText("Harga (Rp)");
+    const linkInput = screen.getByLabelText(dictionaries.id["tunda.link"]!);
+    await userEvent.type(nameInput, "Panci");
+    await userEvent.type(priceInput, "250000");
+    await userEvent.type(linkInput, link);
+    await userEvent.click(screen.getByRole("button", { name: "Tambah" }));
+    const error = screen.getByTestId("tunda-link-error");
+    expect(error).toHaveTextContent(dictionaries.id[key]!);
+    expect(linkInput).toHaveAttribute("aria-invalid", "true");
+    expect(linkInput).toHaveAttribute("aria-describedby", error.id);
+    expect(nameInput).toHaveValue("Panci");
+    expect(priceInput).toHaveValue("250000");
+    expect(linkInput).toHaveValue(link);
+    expect(wishlistStore.get()).toEqual([]);
   });
 
   it("13.8: each item shows its wait end date", async () => {

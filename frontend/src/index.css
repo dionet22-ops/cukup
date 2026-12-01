@@ -46,7 +46,19 @@
   --color-badge-yours-bg: #d6f7e5;
   --color-badge-yours-fg: #0e5a34;
 
+  /* superapp-v1 warm palette (R5.1). Body text on cream/sage/peach uses --color-ink (at least 4.5:1). */
+  --color-cream: #fbf6ec;
+  --color-green-deep: #14532d;
+  --color-sage: #dfe9dc;
+  --color-sage-soft: #eef4ec;
+  --color-sage-strong: #9bb89f;
+  --color-peach: #fde3cf;
+  --color-yellow-soft: #fdf0c4;
+
   /* Shape */
+  --radius-card: 22px;
+  --radius-card-lg: 24px;
+  --radius-card-sm: 20px;
   --radius-tile: 24px;
   --radius-pill: 999px;
   --spacing-tile-gap: 9px;

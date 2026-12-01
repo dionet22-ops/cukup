@@ -5,7 +5,8 @@ Usage (from the repository root):
 
 Runs the FastAPI app in-process (no server), sends a fixed list of demo requests and writes
 `frontend/public/demo-bundle/`:
-    index.json   key -> {file, status, request}
+    index.json   key -> {file, status[, request]}  (`request` is left out of the single-slot
+                 schedule variants to keep the index small; the key already holds the request)
     <hash>.json  the response bytes, unchanged (canonical JSON from the API)
 
 Keys follow `frontend/src/lib/canonical.ts`:
@@ -52,6 +53,9 @@ class BundleError(RuntimeError):
         self.step = step
 
 
+# Highest portions value of the dish detail requests held in the bundle.
+DETAIL_PORTIONS_MAX = 20  # equals MAX_PORTIONS in frontend/src/state/schedule.ts: every UI value is bundled
+
 # Fictional wishlist item used by the Tunda Dulu demo screen (price typed by the demo user).
 DEMO_WISH_ITEMS = [{"id": "demo-stroller", "price": 3_500_000}]
 
@@ -61,6 +65,39 @@ def request_key(method: str, path: str, body: Any = None) -> str:
     if body is None:
         return f"{method} {path}"
     return f"{method} {path} {canonical_json(body)}"
+
+
+MIN_PORTIONS = 1  # equals MIN_PORTIONS in frontend/src/state/schedule.ts
+MEAL_ORDER = ("pagi", "siang", "malam")  # equals MEALS in frontend/src/state/schedule.ts
+
+
+def _sorted_slots(slots: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Same order as `sortSlots` in the frontend: by date, then meal order."""
+    return sorted(slots, key=lambda s: (s["date"], MEAL_ORDER.index(s["meal"])))
+
+
+def single_slot_variants(
+    schedule: list[dict[str, Any]], recipe_ids: list[str]
+) -> list[list[dict[str, Any]]]:
+    """Every schedule that differs from `schedule` in exactly one slot.
+
+    Per slot: the dish changed to each other dish in `recipe_ids` (what the dish picker offers),
+    at the slot's current portions, and the portions changed by +1 and -1 where the value stays
+    within MIN_PORTIONS..DETAIL_PORTIONS_MAX. Slots keep the frontend's draft order.
+    """
+    variants: list[list[dict[str, Any]]] = []
+    for index, slot in enumerate(schedule):
+        changes: list[dict[str, Any]] = [
+            {**slot, "recipe_id": other} for other in recipe_ids if other != slot["recipe_id"]
+        ]
+        for portions in (slot["portions"] + 1, slot["portions"] - 1):
+            if MIN_PORTIONS <= portions <= DETAIL_PORTIONS_MAX:
+                changes.append({**slot, "portions": portions})
+        for changed in changes:
+            slots = [dict(s) for s in schedule]
+            slots[index] = changed
+            variants.append(_sorted_slots(slots))
+    return variants
 
 
 def with_query(path: str, params: dict[str, str]) -> str:
@@ -103,7 +140,7 @@ def build_bundle(out_dir: Path = OUT_DIR) -> dict[str, Any]:
     entries: dict[str, dict[str, Any]] = {}
     files: dict[str, bytes] = {}
 
-    def send(method: str, path: str, body: Any = None) -> Any:
+    def send(method: str, path: str, body: Any = None, keep_request: bool = True) -> Any:
         key = request_key(method, path, body)
         if key in entries:
             return json.loads(files[entries[key]["file"]])
@@ -115,11 +152,9 @@ def build_bundle(out_dir: Path = OUT_DIR) -> dict[str, Any]:
             raise BundleError(key[:200], f"HTTP {response.status_code} {response.text}")
         name = hashlib.sha256(key.encode("utf-8")).hexdigest()[:16] + ".json"
         files[name] = response.content
-        entries[key] = {
-            "file": name,
-            "status": 200,
-            "request": {"method": method, "path": path, "body": body},
-        }
+        entries[key] = {"file": name, "status": 200}
+        if keep_request:
+            entries[key]["request"] = {"method": method, "path": path, "body": body}
         return response.json()
 
     send("GET", f"{API}/recipes")
@@ -255,6 +290,56 @@ def build_bundle(out_dir: Path = OUT_DIR) -> dict[str, Any]:
             "items": DEMO_WISH_ITEMS,
         },
     )
+
+    # superapp-v1 task 2.9: the demo Saved_Schedule (fictional, 7 days) and the demo Kitchen_Budget.
+    # Request bodies match frontend/src/lib/api.ts (`scheduleCostBody`, `scheduleNeedsBody`,
+    # `postBudgetRemaining`) so the static demo build finds them by canonical key.
+    demo_schedule = demo["demo_schedule"]
+    schedule_common = {
+        "household": household,
+        "province": province,
+        "period": period_now,
+        "user_overrides": overrides,
+    }
+    send("POST", f"{API}/schedule/cost", {**schedule_common, "slots": demo_schedule})
+    send("POST", f"{API}/schedule/needs", {**schedule_common, "slots": demo_schedule})
+    # The demo budget has no purchases recorded: no spend.
+    send(
+        "POST",
+        f"{API}/budget/remaining",
+        {"budget": demo["demo_kitchen_budget"]["amount_rp"], "purchases": []},
+    )
+    # Each demo dish as one slot (first demo schedule date, "siang"). This is exactly what the dish
+    # detail screen sends (`DETAIL_SLOT_DATE`/`DETAIL_SLOT_MEAL` in DishIngredients.tsx), now with
+    # per-ingredient lines. Portions 1..DETAIL_PORTIONS_MAX (multiples of the family meal; the demo schedule uses 1): the
+    # portions control in demo mode can only answer these, other values show the OfflineMiss message.
+    for recipe_id in favorites:
+        for portions in range(1, DETAIL_PORTIONS_MAX + 1):
+            one_slot = [
+                {
+                    "date": demo_schedule[0]["date"],
+                    "meal": "siang",
+                    "recipe_id": recipe_id,
+                    "portions": portions,
+                }
+            ]
+            send("POST", f"{API}/schedule/cost", {**schedule_common, "slots": one_slot})
+
+    # Single-slot edits of the demo Saved_Schedule (offline "Ganti menu" + "Simpan jadwal" flow).
+    # For each edit the frontend sends three requests: the draft impact (`/schedule/cost` of the
+    # draft with the saved schedule as `compare_to`, DraftBar), then after "Simpan jadwal" the cost
+    # of the new saved schedule (Dapur/Beranda numbers) and its needs list (`/schedule/needs`).
+    # Two or more unsaved edits are not bundled; the demo shows the honest offline message.
+    recipe_ids = [r["id"] for r in send("GET", f"{API}/recipes")["recipes"]]
+    for variant in single_slot_variants(demo_schedule, recipe_ids):
+        send(
+            "POST",
+            f"{API}/schedule/cost",
+            {**schedule_common, "slots": variant, "compare_to": demo_schedule},
+            keep_request=False,
+        )
+        send("POST", f"{API}/schedule/cost", {**schedule_common, "slots": variant}, False)
+        send("POST", f"{API}/schedule/needs", {**schedule_common, "slots": variant}, False)
 
     index = {
         "version": 1,

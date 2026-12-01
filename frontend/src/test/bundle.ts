@@ -25,7 +25,34 @@ export interface BundleIndex {
   entries: Record<string, BundleEntry>;
 }
 
-export const bundleIndex = JSON.parse(readFileSync(resolve(DIR, "index.json"), "utf8")) as BundleIndex;
+/** Request parsed back from a bundle key ("<METHOD> <path>[ <canonical body>]"). */
+export function requestFromKey(key: string): BundleEntry["request"] {
+  const first = key.indexOf(" ");
+  const second = key.indexOf(" ", first + 1);
+  const method = key.slice(0, first);
+  if (second < 0) return { method, path: key.slice(first + 1), body: null };
+  return { method, path: key.slice(first + 1, second), body: JSON.parse(key.slice(second + 1)) as unknown };
+}
+
+type RawIndex = Omit<BundleIndex, "entries"> & {
+  entries: Record<string, Omit<BundleEntry, "request"> & { request?: BundleEntry["request"] }>;
+};
+
+const rawIndex = JSON.parse(readFileSync(resolve(DIR, "index.json"), "utf8")) as RawIndex;
+
+/**
+ * The bundle index with a `request` on every entry. The generator leaves `request` out of the
+ * single-slot schedule variants to keep index.json small; for those it is rebuilt from the key.
+ */
+export const bundleIndex: BundleIndex = {
+  ...rawIndex,
+  entries: Object.fromEntries(
+    Object.entries(rawIndex.entries).map(([key, e]) => [key, { ...e, request: e.request ?? requestFromKey(key) }]),
+  ),
+};
+
+/** Keys whose entry in index.json carries no stored `request` (the single-slot schedule variants). */
+export const keyOnlyBundleKeys = Object.keys(rawIndex.entries).filter((k) => rawIndex.entries[k]?.request === undefined);
 
 export function bundleText(file: string): string {
   return readFileSync(resolve(DIR, file), "utf8");

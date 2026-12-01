@@ -58,7 +58,7 @@ export const IconHourglass = (p: IconProps) => (
 export const IconGear = (p: IconProps) => (
   <Svg {...p}>
     <circle cx="12" cy="12" r="3" />
-    <path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1" />
+    <path d="M18.5 10.1L20.9 10.6L20.9 13.4L18.5 13.9L17.9 15.3L19.3 17.3L17.3 19.3L15.3 17.9L13.9 18.5L13.4 20.9L10.6 20.9L10.1 18.5L8.7 17.9L6.7 19.3L4.7 17.3L6.1 15.3L5.5 13.9L3.1 13.4L3.1 10.6L5.5 10.1L6.1 8.7L4.7 6.7L6.7 4.7L8.7 6.1L10.1 5.5L10.6 3.1L13.4 3.1L13.9 5.5L15.3 6.1L17.3 4.7L19.3 6.7L17.9 8.7z" />
   </Svg>
 );
 export const IconArrowUp = (p: IconProps) => (
@@ -124,6 +124,76 @@ export const IconMinus = (p: IconProps) => (
     <path d="M5 12h14" />
   </Svg>
 );
+
+// superapp-v1 module and nav icons (same 24x24 stroke style).
+export const IconDapur = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M4 11h16v5a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4zM2 11h20M9 7c0-2 2-2 2-4M14 7c0-2 2-2 2-4" />
+  </Svg>
+);
+export const IconBelanja = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2" />
+  </Svg>
+);
+export const IconStokRumah = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M4 20V9l8-5 8 5v11zM4 14h16M9 14v6M15 14v6" />
+  </Svg>
+);
+export const IconBarangku = (p: IconProps) => (
+  <Svg {...p}>
+    <rect x="4" y="9" width="16" height="11" rx="2" />
+    <path d="M8 9V6a4 4 0 0 1 8 0v3M10 14h4" />
+  </Svg>
+);
+export const IconJualBerbagi = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M7 8h11l-3-3M17 16H6l3 3" />
+  </Svg>
+);
+export const IconTagihan = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6" />
+  </Svg>
+);
+export const IconDaftar = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2" />
+  </Svg>
+);
+
+export type AppIconName =
+  | "dapur"
+  | "belanja"
+  | "stok-rumah"
+  | "barangku"
+  | "jual-berbagi"
+  | "uang"
+  | "tagihan"
+  | "tunda"
+  | "beranda"
+  | "daftar"
+  | "profil";
+
+const APP_ICONS: Record<AppIconName, (p: IconProps) => ReactNode> = {
+  dapur: IconDapur,
+  belanja: IconBelanja,
+  "stok-rumah": IconStokRumah,
+  barangku: IconBarangku,
+  "jual-berbagi": IconJualBerbagi,
+  uang: IconWallet,
+  tagihan: IconTagihan,
+  tunda: IconHourglass,
+  beranda: IconHome,
+  daftar: IconDaftar,
+  profil: IconPerson,
+};
+
+/** One entry point for every module and nav icon. Decorative unless `title` is given. */
+export function AppIcon({ name, ...rest }: IconProps & { name: AppIconName }) {
+  return <>{APP_ICONS[name](rest)}</>;
+}
 
 // Dish illustrations (simple original pictograms chosen from recipe tags).
 export const DishEgg = (p: IconProps) => (

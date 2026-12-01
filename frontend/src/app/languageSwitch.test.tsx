@@ -47,16 +47,15 @@ describe("language switching (Requirement 7.5)", () => {
     const elapsed = await switchLanguage(dictionaries.id["lang.switch"]!);
     expect(elapsed).toBeLessThan(BUDGET_MS);
 
-    // Same screen: Tunda heading, Tunda tab still the active one.
+    // Same screen: Tunda heading. Tunda is not a Bottom_Nav item, so no item is current.
     expect(screen.getByRole("heading", { name: dictionaries.en["tunda.title"] })).toBeInTheDocument();
     const nav = screen.getByRole("navigation", { name: dictionaries.en["nav.main"] });
-    const active = nav.querySelector('a[aria-current="page"]');
-    expect(active).toHaveTextContent(dictionaries.en["tabs.tunda"]!);
+    expect(nav.querySelector('a[aria-current="page"]')).toBeNull();
     expect(within(nav).getAllByRole("link").map((a) => a.textContent)).toEqual([
-      dictionaries.en["tabs.dapur"],
-      dictionaries.en["tabs.pasar"],
-      dictionaries.en["tabs.uang"],
-      dictionaries.en["tabs.tunda"],
+      dictionaries.en["bottomNav.beranda"],
+      dictionaries.en["bottomNav.daftar"],
+      dictionaries.en["bottomNav.uang"],
+      dictionaries.en["bottomNav.profil"],
     ]);
 
     // Helper text, labels and visible errors are now English.

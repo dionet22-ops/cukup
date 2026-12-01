@@ -1,11 +1,17 @@
-/** polish-v2 task 6.10: layout and navigation regression tests (R6.11, R7.10, R5.8, R12.6, R12.11). */
+/**
+ * polish-v2 task 6.10: layout and navigation regression tests (R7.10, R12.6, R12.11).
+ * superapp-v1 task 1.7: Bottom_Nav order, safe-area padding and manifest start_url (R4.1, R4.2, R4.8).
+ */
+
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 
 import { render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { ISLAND_MAX_CHARS, Island } from "../components/bento/Island";
-import { TabBar } from "../components/bento/TabBar";
+import { BottomNav } from "../components/BottomNav";
 import * as icons from "../components/icons";
 import { configureApi } from "../lib/api";
 import { profileStore } from "../state/profile";
@@ -32,22 +38,30 @@ describe("layout and navigation (polish-v2 6.10)", () => {
     expect(sunLike).toEqual([]);
   });
 
-  it("R6.11: bottom tabs are Dapur, Pasar, Uang, Tunda in that order", async () => {
+  it("superapp-v1 4.1: bottom tabs are Beranda, Daftar, Uang, Profil in that order", async () => {
     configureApi({ fetch: liveFetch(), offlineOnly: false });
     profileStore.set(demoProfile());
     renderApp("/app");
     const nav = await screen.findByRole("navigation", { name: "Navigasi utama" });
     const labels = Array.from(nav.querySelectorAll("a")).map((a) => a.textContent);
-    expect(labels).toEqual(["Dapur", "Pasar", "Uang", "Tunda"]);
+    expect(labels).toEqual(["Beranda", "Daftar", "Uang", "Profil"]);
   });
 
-  it("R5.8: bottom navigation pads by the bottom safe-area inset", () => {
+  it("superapp-v1 4.2: bottom navigation pads by the bottom safe-area inset", () => {
     render(
       <MemoryRouter>
-        <TabBar tabs={[{ id: "a", to: "/a", label: "A" }]} />
+        <BottomNav />
       </MemoryRouter>,
     );
     expect(screen.getByRole("navigation").className).toContain("env(safe-area-inset-bottom)");
+  });
+
+  it("superapp-v1 4.8: the manifest start_url opens /app", () => {
+    // Public assets cannot be imported through Vite, so read the file from disk.
+    // Vitest runs from the frontend folder.
+    const manifest = JSON.parse(readFileSync(resolve(process.cwd(), "public/manifest.webmanifest"), "utf-8"));
+    expect(manifest.start_url).toBe("/app");
+    expect(manifest.display).toBe("standalone");
   });
 
   it("R12.6: the black pill allows at most 24 characters", () => {

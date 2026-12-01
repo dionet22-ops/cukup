@@ -13,6 +13,7 @@ import type { z } from "zod";
 import type { Profile } from "../state/profile";
 import { offlineStore } from "../state/offline";
 import { activeSwapsStore } from "../state/activeSlot";
+import type { ScheduleSlot } from "../state/schedule";
 import type { SwapChoices } from "../state/swaps";
 import { keyFor, withQuery } from "./canonical";
 import type { Lang } from "./format";
@@ -359,6 +360,48 @@ export const postHoursOfWork = (
     monthly_income: monthlyIncome,
     work_hours_per_month: workHoursPerMonth,
     items,
+  });
+const slotsBody = (slots: readonly ScheduleSlot[]) =>
+  slots.map((s) => ({ date: s.date, meal: s.meal, recipe_id: s.recipeId, portions: s.portions }));
+
+/** Request body of `/schedule/cost`; `compare_to` is omitted unless given. */
+export function scheduleCostBody(p: Profile, slots: readonly ScheduleSlot[], compareTo?: readonly ScheduleSlot[]) {
+  return {
+    household: householdBody(p),
+    province: p.province,
+    period: p.periodNow,
+    slots: slotsBody(slots),
+    ...(compareTo === undefined ? {} : { compare_to: slotsBody(compareTo) }),
+    user_overrides: p.overrides,
+  };
+}
+
+/** Request body of `/schedule/needs`; `owned` is omitted unless the user confirmed the subtraction. */
+export function scheduleNeedsBody(p: Profile, slots: readonly ScheduleSlot[], owned?: readonly string[]) {
+  return {
+    household: householdBody(p),
+    province: p.province,
+    period: p.periodNow,
+    slots: slotsBody(slots),
+    ...(owned === undefined ? {} : { owned: [...owned].sort() }),
+    user_overrides: p.overrides,
+  };
+}
+
+/** Engine cost of a schedule; with `compareTo` the response carries the Engine `delta`. */
+export const postScheduleCost = (p: Profile, slots: readonly ScheduleSlot[], compareTo?: readonly ScheduleSlot[]) =>
+  call(S.scheduleCostResponse, "POST", `${API}/schedule/cost`, scheduleCostBody(p, slots, compareTo));
+/** Needs list of a schedule. Pass `owned` only after the user confirmed the stock subtraction. */
+export const postScheduleNeeds = (p: Profile, slots: readonly ScheduleSlot[], owned?: readonly string[]) =>
+  call(S.scheduleNeedsResponse, "POST", `${API}/schedule/needs`, scheduleNeedsBody(p, slots, owned));
+/**
+ * Kitchen budget minus actual spend. `purchases` are the recorded amounts (whole rupiah as entered);
+ * the Engine adds them up and returns `actual_spend`, so the frontend never sums money.
+ */
+export const postBudgetRemaining = (budget: number, purchases: readonly number[] = []) =>
+  call(S.budgetRemainingResponse, "POST", `${API}/budget/remaining`, {
+    budget,
+    purchases: [...purchases],
   });
 export const postExplain = (kind: "dish_delta" | "plan" | "market_movers" | "budget_impact", facts: unknown, lang: Lang) =>
   call(S.explainResponse, "POST", `${API}/explain`, { kind, facts, lang });

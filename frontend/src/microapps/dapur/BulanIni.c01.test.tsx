@@ -56,7 +56,7 @@ describe("C01: Bulan ini money cards", () => {
   });
 
   it("shows different values under different labels for the cooking budget and the household", async () => {
-    renderApp("/app");
+    renderApp("/app/bulan-ini");
 
     const cookingLabel = await screen.findByText("Amplop lauk & sayur");
     const householdLabel = await screen.findByText("Sisa setelah pos yang dicatat");

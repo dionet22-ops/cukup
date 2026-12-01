@@ -7,6 +7,8 @@ import { Link, useNavigate } from "react-router";
 import { AuditView, Card } from "../components/layout";
 import { useT } from "../i18n";
 import { clearAll } from "../lib/storage";
+import { listingsStore } from "../microapps/barangku/model";
+import { deletePhotos } from "../microapps/barangku/photos";
 import { useActiveSlot } from "../state/activeSlot";
 import { exitDemo } from "../state/demoSlot";
 import { languageStore, useLanguage } from "../state/language";
@@ -29,6 +31,9 @@ export function Settings() {
       navigate(profileStore.get() ? "/app" : "/app/mulai", { replace: true });
       return;
     }
+    // Photos of personal listings sit in IndexedDB, not in localStorage: remove them too (best effort).
+    const photoIds = listingsStore.get().flatMap((l) => (l.photoId ? [l.photoId] : []));
+    if (photoIds.length > 0) void deletePhotos(photoIds);
     clearAll("cukup.demo.");
     reloadAllStores();
     queryClient.clear();

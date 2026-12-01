@@ -11,14 +11,14 @@ import { draftFromDemo, emptyDraft, toProfile, validateStep } from "./draft";
 const next = () => userEvent.click(screen.getByRole("button", { name: "Lanjut" }));
 
 describe("onboarding flow", () => {
-  it("demo household prefill finishes with the demo profile and opens Bulan ini", async () => {
+  it("demo household prefill finishes with the demo profile and opens Beranda", async () => {
     configureApi({ fetch: liveFetch(), offlineOnly: false });
     renderApp("/app/mulai");
     await userEvent.click(await screen.findByRole("button", { name: "Pakai keluarga demo" }));
     expect(screen.getByText("Langkah 5 dari 5")).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Selesai" }));
     expect(profileStore.get()).toEqual(demoProfile());
-    expect(await screen.findByTestId("dish-telur_balado")).toBeInTheDocument();
+    expect(await screen.findByTestId("beranda")).toBeInTheDocument();
   });
 
   it("requires steps 1 to 4 and allows skipping step 5", async () => {

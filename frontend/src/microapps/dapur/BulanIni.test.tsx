@@ -17,7 +17,7 @@ describe("Bulan ini", () => {
   it("shows dishes in engine order with engine numbers", async () => {
     configureApi({ fetch: liveFetch(), offlineOnly: false });
     profileStore.set(demoProfile());
-    renderApp("/app");
+    renderApp("/app/bulan-ini");
     await screen.findByTestId("dish-telur_balado");
 
     const rows = screen.getAllByTestId(/^dish-/);
@@ -47,7 +47,7 @@ describe("Bulan ini", () => {
   it("renders the bento tiles from engine responses and links them", async () => {
     configureApi({ fetch: liveFetch(), offlineOnly: false });
     profileStore.set(demoProfile());
-    renderApp("/app");
+    renderApp("/app/bulan-ini");
     expect(await screen.findByTestId("bulan-rise")).toHaveTextContent(/Rp /);
     expect(await screen.findByText(/dibanding Oktober 2026/)).toBeInTheDocument();
     expect(await screen.findByTestId("bulan-cooks")).toHaveTextContent("×");
@@ -60,7 +60,7 @@ describe("Bulan ini", () => {
   it("links each dish to its detail view", async () => {
     configureApi({ fetch: liveFetch(), offlineOnly: false });
     profileStore.set(demoProfile());
-    renderApp("/app");
+    renderApp("/app/bulan-ini");
     expect(await screen.findByRole("link", { name: "Lihat rincian Telur Balado" })).toHaveAttribute(
       "href",
       "/app/hidangan/telur_balado",
@@ -70,7 +70,7 @@ describe("Bulan ini", () => {
   it("works offline from the demo bundle", async () => {
     configureApi({ fetch: offlineFetch(), offlineOnly: false });
     profileStore.set(demoProfile());
-    renderApp("/app");
+    renderApp("/app/bulan-ini");
     expect(await screen.findByTestId("dish-telur_balado")).toBeInTheDocument();
     expect(await screen.findByTestId("offline-banner")).toBeInTheDocument();
   });
@@ -85,7 +85,7 @@ describe("Bulan ini", () => {
       offlineOnly: false,
     });
     profileStore.set(demoProfile());
-    renderApp("/app");
+    renderApp("/app/bulan-ini");
     const section = within(await screen.findByTestId("unpriced"));
     expect(section.getByText("Tumis Kangkung")).toBeInTheDocument();
     expect(await section.findByText("Belum ada harga untuk: Kecap Manis")).toBeInTheDocument();
@@ -103,7 +103,7 @@ describe("Bulan ini", () => {
       offlineOnly: false,
     });
     profileStore.set(demoProfile());
-    renderApp("/app");
+    renderApp("/app/bulan-ini");
     expect(await screen.findByText("Data dari server tidak sesuai format, jadi tidak ditampilkan.")).toBeInTheDocument();
     expect(screen.queryByText("Rp 14.821")).toBeNull();
   });
@@ -111,7 +111,7 @@ describe("Bulan ini", () => {
   it("asks for a connection when offline data does not cover the input", async () => {
     configureApi({ fetch: offlineFetch(), offlineOnly: false });
     profileStore.set({ ...demoProfile(), overrides: { kecap_manis: 28000 } });
-    renderApp("/app");
+    renderApp("/app/bulan-ini");
     expect(await screen.findByText("Perlu koneksi untuk data ini.")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Coba lagi" })).toBeInTheDocument();
   });

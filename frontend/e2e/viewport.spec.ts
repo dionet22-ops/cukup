@@ -13,7 +13,21 @@ const VIEWPORTS = [
 ] as const;
 
 // Router routes from src/App.tsx. "/app/hidangan/:recipeId" is resolved at runtime from a real link.
-const APP_ROUTES = ["/app", "/app/rencana", "/app/minggu", "/app/pasar", "/app/dompet", "/app/tunda", "/app/pengaturan"];
+// superapp-v1 task 8.3 (Requirements 17.4, 17.5, 4.7): the seven super-app screens come first.
+const APP_ROUTES = [
+  "/app",
+  "/app/dapur",
+  "/app/daftar",
+  "/app/tunda",
+  "/app/belanja",
+  "/app/barangku",
+  "/app/jual",
+  "/app/rencana",
+  "/app/minggu",
+  "/app/pasar",
+  "/app/dompet",
+  "/app/pengaturan",
+];
 
 const SETTLE_TIMEOUT = 10_000;
 const LARGE_AMOUNT = 1_000_000;

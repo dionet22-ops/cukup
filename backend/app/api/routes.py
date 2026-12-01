@@ -14,6 +14,7 @@ from fastapi import APIRouter, Query, Response
 from app.api.errors import MissingPrices
 from app.api.schemas import (
     BreathingRoomRequest,
+    BudgetRemainingRequest,
     BudgetRequest,
     DeltaRequest,
     DishCostRequest,
@@ -24,6 +25,9 @@ from app.api.schemas import (
     MoversRequest,
     PlanIn,
     RankingRequest,
+    ScheduleCostRequest,
+    ScheduleNeedsRequest,
+    ScheduleSlotRequest,
     ShoppingRequest,
     SwapRequest,
 )
@@ -36,6 +40,15 @@ from app.engine.market import market_movers
 from app.engine.money import EngineValidationError
 from app.engine.planner import PlanRequest, StapleSetting, plan
 from app.engine.prices import MissingPriceError, PriceResolver
+from app.engine.schedule import (
+    NeedsList,
+    ScheduleSlotIn,
+    cost_schedule,
+    remaining_budget,
+    schedule_delta,
+    schedule_needs,
+    sum_purchases,
+)
 from app.engine.serialize import canonical_json, to_plain
 from app.engine.shopping import shopping_list
 from app.engine.swaps import evaluate, evaluate_all, monthly_impact
@@ -181,7 +194,13 @@ def list_commodities() -> Response:
     """List commodities with names and base units (for display)."""
     catalog = load_catalog()
     rows = [
-        {"id": c.id, "name_id": c.name_id, "name_en": c.name_en, "base_unit": c.base_unit}
+        {
+            "id": c.id,
+            "name_id": c.name_id,
+            "name_en": c.name_en,
+            "base_unit": c.base_unit,
+            "category": c.category,
+        }
         for c in sorted(catalog.commodities.values(), key=lambda c: c.id)
     ]
     return _json({"commodities": rows})
@@ -518,6 +537,101 @@ def tunda_hours_of_work(req: HoursRequest) -> Response:
         for item in req.items
     ]
     return _json({"currency": "IDR", "results": results})
+
+
+def _slots_in(rows: list[ScheduleSlotRequest]) -> list[ScheduleSlotIn]:
+    return [ScheduleSlotIn(r.date, r.meal, r.recipe_id, r.portions) for r in rows]
+
+
+def _schedule_recipes(catalog: Catalog, *slot_sets: list[ScheduleSlotRequest]) -> dict[str, Recipe]:
+    ids = sorted({s.recipe_id for rows in slot_sets for s in rows})
+    return {r.id: r for r in _recipes(catalog, ids)}
+
+
+@router.post("/schedule/cost")
+def schedule_cost_route(req: ScheduleCostRequest) -> Response:
+    """Cost of a meal schedule; with ``compare_to`` also the signed ``delta`` (engine)."""
+    catalog = load_catalog()
+    ctx = load_price_context(req.province, req.period)
+    resolver = _resolver(ctx, catalog, req.user_overrides)
+    household = _household(req.household)
+    sets = [req.slots] if req.compare_to is None else [req.slots, req.compare_to]
+    recipes = _schedule_recipes(catalog, *sets)
+    result = cost_schedule(_slots_in(req.slots), recipes, household, catalog.commodities, resolver)
+    body: dict[str, Any] = {
+        **_meta(ctx),
+        "slots": result.slots,
+        "total": result.total,
+        "complete": result.complete,
+        "missing_commodity_ids": result.missing_commodity_ids,
+    }
+    if req.compare_to is not None:
+        other = cost_schedule(
+            _slots_in(req.compare_to), recipes, household, catalog.commodities, resolver
+        )
+        body["compare_to_total"] = other.total
+        body["compare_to_complete"] = other.complete
+        body["delta"] = schedule_delta(result, other)
+    return _json(_badges(to_plain(body)))
+
+
+def _needs_body(needs: NeedsList) -> dict[str, Any]:
+    return {
+        "lines": list(needs.lines),
+        "total": needs.total,
+        "complete": needs.complete,
+        "missing_commodity_ids": needs.missing_commodity_ids,
+    }
+
+
+@router.post("/schedule/needs")
+def schedule_needs_route(req: ScheduleNeedsRequest) -> Response:
+    """Needs list per calendar week and merged across weeks; ``owned`` removes commodities."""
+    catalog = load_catalog()
+    ctx = load_price_context(req.province, req.period)
+    resolver = _resolver(ctx, catalog, req.user_overrides)
+    recipes = _schedule_recipes(catalog, req.slots)
+    result = schedule_needs(
+        _slots_in(req.slots),
+        recipes,
+        _household(req.household),
+        catalog.commodities,
+        resolver,
+        owned=None if req.owned is None else frozenset(req.owned),
+    )
+    return _json(
+        _badges(
+            {
+                **_meta(ctx),
+                "weeks": [
+                    {"week_start": w.week_start, **_needs_body(w.needs)} for w in result.weeks
+                ],
+                "shopping_list": _needs_body(result.merged),
+                "total": result.merged.total,
+                "complete": result.merged.complete,
+                "missing_commodity_ids": result.merged.missing_commodity_ids,
+                "subtracted": list(result.subtracted),
+            }
+        )
+    )
+
+
+@router.post("/budget/remaining")
+def budget_remaining_route(req: BudgetRemainingRequest) -> Response:
+    """Kitchen budget minus actual spend only (never the plan estimate). May be negative."""
+    if req.purchases is not None:
+        spend = sum_purchases(req.purchases)
+    else:
+        spend = req.actual_spend if req.actual_spend is not None else sum_purchases([])
+    return _json(
+        {
+            "currency": "IDR",
+            "price_snapshot_id": None,
+            "budget": req.budget,
+            "actual_spend": spend,
+            "remaining": remaining_budget(req.budget, spend),
+        }
+    )
 
 
 @router.post("/explain")

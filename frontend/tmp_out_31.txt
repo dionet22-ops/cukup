@@ -1,0 +1,28 @@
+RC=0
+--- stdout ---
+
+[1m[46m RUN [49m[22m [36mv3.2.7 [39m[90mD:/Dion Folder/20_Ventures/Kiro/cukup/frontend[39m
+
+ [32m✓[39m src/lib/scheduleApi.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 40[2mms[22m[39m
+ [32m✓[39m src/i18n/copy.test.ts [2m([22m[2m17 tests[22m[2m)[22m[32m 176[2mms[22m[39m
+ [32m✓[39m src/microapps/dapur/DishIngredients.test.tsx [2m([22m[2m5 tests[22m[2m)[22m[33m 562[2mms[22m[39m
+ [32m✓[39m src/app/TodayMenu.test.tsx [2m([22m[2m5 tests[22m[2m)[22m[33m 564[2mms[22m[39m
+ [32m✓[39m src/state/demoSchedule.test.tsx [2m([22m[2m9 tests[22m[2m)[22m[33m 777[2mms[22m[39m
+ [32m✓[39m src/microapps/screens.test.tsx [2m([22m[2m12 tests[22m[2m)[22m[33m 2075[2mms[22m[39m
+   [33m[2m✓[22m[39m Minggu Belanja follows accepted swaps[2m > [22mshows the bundle's [] list before Terima and the accepted-swap list after, for weeks 1 to 4 [33m 588[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m6 passed[39m[22m[90m (6)[39m
+[2m      Tests [22m [1m[32m58 passed[39m[22m[90m (58)[39m
+[2m   Start at [22m 15:51:57
+[2m   Duration [22m 6.67s[2m (transform 1.70s, setup 4.88s, collect 4.64s, tests 4.20s, environment 9.04s, prepare 1.62s)[22m
+
+
+--- stderr ---
+[90mstderr[2m | src/microapps/screens.test.tsx[2m > [22m[2mscreens render with bundle fixtures[2m > [22m[2mDetail hidangan shows engine before and after costs
+[22m[39m[displayName] missing id display name for "telur_ayam_ras"; using fallback
+[displayName] missing id display name for "cabai_merah_keriting"; using fallback
+[displayName] missing id display name for "bawang_merah"; using fallback
+[displayName] missing id display name for "bawang_putih"; using fallback
+[displayName] missing id display name for "minyak_goreng_kemasan_1"; using fallback
+
+

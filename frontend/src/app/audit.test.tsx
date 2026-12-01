@@ -6,8 +6,10 @@ import { describe, expect, it } from "vitest";
 
 import { Badge } from "../components/SourceBadge";
 import { configureApi } from "../lib/api";
+import { demoHouseholdResponse } from "../lib/schemas";
+import { demoExtrasFromHousehold, enterDemo, exitDemo } from "../state/demoSlot";
 import { profileStore } from "../state/profile";
-import { bundleIndex, demoProfile, liveFetch } from "../test/bundle";
+import { bundleIndex, bundleJson, demoProfile, liveFetch } from "../test/bundle";
 import { renderApp } from "../test/render";
 import { auditStore } from "../state/audit";
 
@@ -47,14 +49,17 @@ describe("Audit_View and badges", () => {
   });
 
   it("every shopping line on Minggu has exactly one price badge", async () => {
+    // Minggu Belanja is the Needs_List of the Saved_Schedule (batch 1 item 3): use the demo schedule.
     configureApi({ fetch: liveFetch(), offlineOnly: false });
-    profileStore.set(demoProfile());
+    const demo = demoHouseholdResponse.parse(bundleJson("GET /api/v1/demo/household")).household;
+    enterDemo(demoProfile(), demoExtrasFromHousehold(demo));
     renderApp("/app/minggu");
     await userEvent.click(await screen.findByTestId("minggu-view-shop"));
-    const shop = await screen.findByTestId("minggu-shop");
-    await screen.findAllByTestId(/^shop-/);
-    const lines = shop.querySelectorAll("[data-testid^='shop-']");
+    const shop = await screen.findByTestId("minggu-needs");
+    await screen.findAllByTestId(/^daftar-line-/, {}, { timeout: 5000 });
+    const lines = shop.querySelectorAll("[data-testid^='daftar-line-']");
     expect(lines.length).toBeGreaterThan(0);
     for (const line of lines) expect(line.querySelectorAll(PRICE_BADGES)).toHaveLength(1);
+    exitDemo();
   });
 });

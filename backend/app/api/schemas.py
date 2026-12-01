@@ -131,6 +131,52 @@ class HoursRequest(_Strict):
     items: list[WishItem] = Field(min_length=1, max_length=50)
 
 
+IsoDate = Annotated[str, Field(pattern=r"^\d{4}-\d{2}-\d{2}$")]
+RecipeId = Annotated[str, Field(min_length=1, max_length=80)]
+
+
+class ScheduleSlotRequest(_Strict):
+    date: IsoDate
+    meal: Literal["pagi", "siang", "malam"]
+    recipe_id: RecipeId
+    portions: Annotated[int, Field(strict=True, ge=1, le=20)]
+
+
+Slots = Annotated[list[ScheduleSlotRequest], Field(max_length=100)]
+
+
+class ScheduleCostRequest(_Strict):
+    household: HouseholdIn
+    province: Slug
+    period: Period
+    slots: Slots
+    compare_to: Slots | None = None
+    user_overrides: Overrides = Field(default_factory=dict)
+
+
+class ScheduleNeedsRequest(_Strict):
+    household: HouseholdIn
+    province: Slug
+    period: Period
+    slots: Slots
+    owned: list[CommodityId] | None = Field(default=None, max_length=200)
+    user_overrides: Overrides = Field(default_factory=dict)
+
+
+class BudgetRemainingRequest(_Strict):
+    """Give ``actual_spend`` or ``purchases`` (not both); neither means no spend (0)."""
+
+    budget: Money
+    actual_spend: Money | None = None
+    purchases: list[Money] | None = Field(default=None, max_length=1000)
+
+    @model_validator(mode="after")
+    def _one_spend_source(self) -> BudgetRemainingRequest:
+        if self.actual_spend is not None and self.purchases is not None:
+            raise ValueError("give either actual_spend or purchases, not both")
+        return self
+
+
 class ExplainRequest(_Strict):
     kind: Literal["dish_delta", "plan", "market_movers", "budget_impact"]
     facts: dict

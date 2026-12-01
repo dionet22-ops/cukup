@@ -1,0 +1,6 @@
+RC=0
+--- stdout ---
+engine-guard: Required test coverage of 95% reached. Total coverage: 98.17%
+
+--- stderr ---
+

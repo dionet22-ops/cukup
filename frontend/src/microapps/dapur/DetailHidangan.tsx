@@ -18,13 +18,14 @@ import { DeltaText, MoneyText, PercentText } from "../../components/money";
 import { Badge } from "../../components/SourceBadge";
 import { SourceScope } from "../../components/SourceScope";
 import { nameOf, useT } from "../../i18n";
-import { getCommodities, getPrices, postDelta, postExplain, postSwaps } from "../../lib/api";
+import { getCommodities, getPrices, getRecipes, postDelta, postExplain, postSwaps } from "../../lib/api";
 import { barWidths } from "../../lib/driverBars";
 import { direction } from "../../lib/money";
 import type { Badge as BadgeSource } from "../../lib/schemas";
 import { useLanguage } from "../../state/language";
 import { useActiveProfile } from "../../state/activeSlot";
 import type { Profile } from "../../state/profile";
+import { DishIngredients } from "./DishIngredients";
 
 interface RawDriver {
   commodity_id: string;
@@ -57,6 +58,9 @@ function DetailFor({ profile, recipeId }: { profile: Profile; recipeId: string }
     queryKey: ["prices", profile.province, profile.periodNow],
     queryFn: () => getPrices(profile.province, profile.periodNow),
   });
+
+  const recipes = useQuery({ queryKey: ["recipes"], queryFn: getRecipes });
+  const recipeInfo = recipes.data?.data.recipes.find((r) => r.id === recipeId);
 
   const result = delta.data;
   const d = result?.data.delta;
@@ -99,12 +103,20 @@ function DetailFor({ profile, recipeId }: { profile: Profile; recipeId: string }
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-3">
-        <Link to="/app" className="inline-flex min-h-11 items-center rounded-xl border border-line px-3 font-medium">
+        <Link to="/app/dapur" className="inline-flex min-h-11 items-center rounded-xl border border-line px-3 font-medium">
           {t("detail.back")}
         </Link>
         <h1 className="text-2xl font-bold">{recipeName || t("detail.title")}</h1>
         {scopeMeta ? <SourceScope scope={scopeMeta.province} period={scopeMeta.period} className="basis-full" /> : null}
       </div>
+
+      <DishIngredients
+        profile={profile}
+        recipeId={recipeId}
+        dishName={recipeName || (recipeInfo ? nameOf(lang, recipeInfo) : recipeId)}
+        tags={recipeInfo?.tags}
+        commodityName={commodityName}
+      />
 
       {delta.isPending ? <Skeleton lines={4} /> : null}
       {delta.isError && !result ? <ErrorState error={delta.error} onRetry={() => delta.refetch()} /> : null}

@@ -28,6 +28,7 @@ import { activeSwapsStore, useActiveProfile, useActiveSwaps } from "../../state/
 import type { Profile } from "../../state/profile";
 import { acceptSwap, restoreSwap, skipSwap, undoAccept } from "../../state/swaps";
 import { decisionCardEnabled, decisionCardFacts } from "./decisionCard";
+import { SavedScheduleCard } from "./SavedScheduleCard";
 
 export type SuggestionState = "suggested" | "accepted" | "declined";
 
@@ -136,6 +137,8 @@ function RencanaFor({ profile }: { profile: Profile }) {
     <div className="space-y-4">
       <h1 className="text-2xl font-bold">{t("rencana.title")}</h1>
       {data ? <SourceScope scope={data.province} period={data.period} /> : null}
+
+      <SavedScheduleCard profile={profile} />
 
       {plan.isPending ? <Skeleton lines={4} /> : null}
       {plan.isError ? <ErrorState error={plan.error} onRetry={() => plan.refetch()} /> : null}

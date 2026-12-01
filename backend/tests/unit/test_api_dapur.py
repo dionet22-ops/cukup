@@ -57,7 +57,8 @@ def test_commodities_sorted_with_units() -> None:
     by_id = {r["id"]: r for r in rows}
     assert by_id["kecap_manis"]["base_unit"] == "ml"
     assert by_id["telur_ayam_ras"]["name_id"] == "Telur Ayam Ras"
-    assert set(rows[0]) == {"id", "name_id", "name_en", "base_unit"}
+    assert set(rows[0]) == {"id", "name_id", "name_en", "base_unit", "category"}
+    assert by_id["tempe"]["category"] == "protein_plant"
 
 
 def test_recipes_list_their_commodities() -> None:

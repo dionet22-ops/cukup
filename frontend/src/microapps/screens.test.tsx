@@ -14,7 +14,7 @@ import { rupiahFromApi } from "../lib/money";
 import { profileStore } from "../state/profile";
 import { acceptSwap } from "../state/swaps";
 import { wishlistStore } from "../state/wishlist";
-import { bundleIndex, bundleJson, demoProfile, findEntry, liveFetch } from "../test/bundle";
+import { bundleJson, demoProfile, findEntry, liveFetch } from "../test/bundle";
 import { renderApp } from "../test/render";
 
 const rp = (n: number) => formatRupiah(rupiahFromApi(n));
@@ -34,25 +34,9 @@ interface PlanJson {
     slots: { day: number; swap_rule_id?: string | null }[];
   };
 }
-interface ShopLine {
-  commodity_id: string;
-  total_qty_base: number;
-  cost: number;
-}
-
 const [planKey] = findEntry("POST /api/v1/plan {");
 const planJson = bundleJson(planKey) as PlanJson;
 const swapActionIds = planJson.plan.changes.filter((c) => c.kind === "swap").map((c) => c.action_id);
-
-function shoppingLines(week: number, accepted: string[]): ShopLine[] {
-  const hit = Object.entries(bundleIndex.entries).find(([key, entry]) => {
-    if (!key.startsWith("POST /api/v1/plan/shopping-list")) return false;
-    const body = entry.request.body as { accepted_swaps?: string[]; week_index: number };
-    return body.week_index === week && JSON.stringify(body.accepted_swaps ?? null) === JSON.stringify(accepted);
-  });
-  if (!hit) throw new Error(`no shopping bundle entry for week ${week}`);
-  return (bundleJson(hit[0]) as { shopping_list: { lines: ShopLine[] } }).shopping_list.lines;
-}
 
 function setup() {
   configureApi({ fetch: liveFetch(), offlineOnly: false });
@@ -62,7 +46,7 @@ function setup() {
 describe("screens render with bundle fixtures", () => {
   it("Bulan ini", async () => {
     setup();
-    renderApp("/app");
+    renderApp("/app/bulan-ini");
     expect(await screen.findByTestId("dish-telur_balado")).toBeInTheDocument();
     expect(await screen.findByTestId("bulan-rise")).toHaveTextContent(/Rp /);
   });
@@ -177,7 +161,7 @@ describe("Rencana accept, decline and undo flow", () => {
   });
 });
 
-describe("Minggu Belanja follows accepted swaps", () => {
+describe("Minggu Belanja and accepted swaps", () => {
   const swappedWeeks = [...new Set(planJson.plan.slots.filter((s) => s.swap_rule_id).map((s) => (s.day - (s.day % 7)) / 7))]
     .filter((w) => w <= 3)
     .sort();
@@ -187,54 +171,19 @@ describe("Minggu Belanja follows accepted swaps", () => {
     expect(swappedWeeks.length).toBeGreaterThan(0);
   });
 
-  it("shows the bundle's [] list before Terima and the accepted-swap list after, for weeks 1 to 4", async () => {
+  it("after Terima in Rencana, Minggu Belanja shows the Needs_List (no Saved_Schedule: same empty state as Daftar)", async () => {
+    // Batch 1 item 3 (Requirement 13.6): the shopping view never falls back to the plan-based list.
     setup();
     const first = renderApp("/app/rencana");
     await screen.findByTestId("rencana-total");
     await userEvent.click(screen.getByRole("button", { name: "Terima perubahan" }));
+    expect(screen.getByTestId("rencana-total")).toHaveTextContent(rp(planJson.plan.total));
     first.unmount();
 
     renderApp("/app/minggu");
     await userEvent.click(await screen.findByTestId("minggu-view-shop"));
-
-    for (const week of [0, 1, 2, 3]) {
-      await userEvent.click(screen.getByTestId(`minggu-week-${week + 1}`));
-      const accepted = shoppingLines(week, swapActionIds);
-      const baseline = shoppingLines(week, []);
-      const shop = await screen.findByTestId("minggu-shop");
-
-      // Wait for this week's accepted list to render (lines are keyed by commodity).
-      const ids = accepted.map((l) => l.commodity_id);
-      await within(shop).findByTestId(`shop-${ids[0]}`);
-      const shown = [...shop.querySelectorAll("[data-testid^='shop-']")].map((el) =>
-        el.getAttribute("data-testid")?.slice("shop-".length),
-      );
-      expect(shown.sort()).toEqual([...ids].sort());
-
-      if (swappedWeeks.includes(week)) {
-        expect(within(shop).getByTestId("shop-tempe")).toBeInTheDocument();
-        const ayamAfter = accepted.find((l) => l.commodity_id === "daging_ayam_ras")?.total_qty_base ?? 0;
-        const ayamBefore = baseline.find((l) => l.commodity_id === "daging_ayam_ras")?.total_qty_base ?? 0;
-        expect(ayamAfter).toBeLessThan(ayamBefore);
-        const tempeAfter = accepted.find((l) => l.commodity_id === "tempe")?.total_qty_base ?? 0;
-        const tempeBefore = baseline.find((l) => l.commodity_id === "tempe")?.total_qty_base ?? 0;
-        expect(tempeAfter).toBeGreaterThan(tempeBefore);
-      }
-    }
-  });
-
-  it("shows the unswapped list when nothing is accepted", async () => {
-    setup();
-    renderApp("/app/minggu");
-    await userEvent.click(await screen.findByTestId("minggu-view-shop"));
-    const week = swappedWeeks[0] ?? 0;
-    await userEvent.click(screen.getByTestId(`minggu-week-${week + 1}`));
-    const baseline = shoppingLines(week, []);
-    const shop = await screen.findByTestId("minggu-shop");
-    await within(shop).findByTestId(`shop-${baseline[0]?.commodity_id}`);
-    const shown = [...shop.querySelectorAll("[data-testid^='shop-']")].map((el) =>
-      el.getAttribute("data-testid")?.slice("shop-".length),
-    );
-    expect(shown.sort()).toEqual(baseline.map((l) => l.commodity_id).sort());
+    expect(await screen.findByTestId("daftar-empty")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Atur jadwal di Dapur" })).toHaveAttribute("href", "/app/dapur");
+    expect(screen.queryByTestId("minggu-shop")).toBeNull();
   });
 });

@@ -3,10 +3,16 @@ import { useEffect, useState } from "react";
 import { BrowserRouter, Navigate, Outlet, Route, Routes } from "react-router";
 
 import { Onboarding } from "./app/onboarding/Onboarding";
+import { Belanja } from "./app/Belanja";
+import { Beranda } from "./app/Beranda";
 import { Settings } from "./app/Settings";
 import { RequireProfile } from "./app/Shell";
 import { Landing } from "./landing/Landing";
+import { Barangku } from "./microapps/barangku/Barangku";
+import { Jual } from "./microapps/barangku/Jual";
 import { BulanIni } from "./microapps/dapur/BulanIni";
+import { Daftar } from "./microapps/dapur/Daftar";
+import { Dapur } from "./microapps/dapur/Dapur";
 import { DetailHidangan } from "./microapps/dapur/DetailHidangan";
 import { Minggu } from "./microapps/dapur/Minggu";
 import { Rencana } from "./microapps/dapur/Rencana";
@@ -48,6 +54,9 @@ function AppLayout() {
   );
 }
 
+/** Closed shop paths under /app (superapp-v1 R15.4): all render the static Belanja page. */
+const CLOSED_BELANJA_PATHS = ["belanja", "keranjang", "cart", "checkout", "bayar"] as const;
+
 /** Landing at `/`, PWA under `/app/*` (bento-ui Requirement 3). */
 export function AppRoutes() {
   return (
@@ -56,7 +65,16 @@ export function AppRoutes() {
       <Route path="/app" element={<AppLayout />}>
         <Route path="mulai" element={<Onboarding />} />
         <Route element={<RequireProfile />}>
-          <Route index element={<BulanIni />} />
+          <Route index element={<Beranda />} />
+          <Route path="dapur" element={<Dapur />} />
+          <Route path="bulan-ini" element={<BulanIni />} />
+          <Route path="daftar" element={<Daftar />} />
+          {CLOSED_BELANJA_PATHS.flatMap((p) => [
+            <Route key={p} path={p} element={<Belanja />} />,
+            <Route key={`${p}/*`} path={`${p}/*`} element={<Belanja />} />,
+          ])}
+          <Route path="barangku" element={<Barangku />} />
+          <Route path="jual" element={<Jual />} />
           <Route path="rencana" element={<Rencana />} />
           <Route path="minggu" element={<Minggu />} />
           <Route path="hidangan/:recipeId" element={<DetailHidangan />} />
@@ -64,7 +82,7 @@ export function AppRoutes() {
           <Route path="dompet" element={<Dompet />} />
           <Route path="tunda" element={<Tunda />} />
           <Route path="pengaturan" element={<Settings />} />
-          <Route path="*" element={<BulanIni />} />
+          <Route path="*" element={<Beranda />} />
         </Route>
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />

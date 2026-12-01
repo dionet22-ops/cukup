@@ -1,4 +1,4 @@
-import { screen } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 
@@ -25,27 +25,58 @@ describe("app shell", () => {
     expect(await screen.findByRole("link", { name: "Open the app" })).toHaveAttribute("href", "/app");
   });
 
-  it("falls back to Bulan ini for unknown routes under /app", async () => {
+  it("falls back to Beranda for unknown routes under /app", async () => {
     configureApi({ fetch: liveFetch(), offlineOnly: false });
     profileStore.set(demoProfile());
     renderApp("/app/tidak-ada");
-    expect(await screen.findByTestId("dish-telur_balado")).toBeInTheDocument();
+    expect(await screen.findByTestId("beranda")).toBeInTheDocument();
   });
 
-  it("shows the four floating tabs with the active one in white", async () => {
+  it("shows the Bottom_Nav with Beranda active only on /app", async () => {
     configureApi({ fetch: liveFetch(), offlineOnly: false });
     profileStore.set(demoProfile());
     renderApp("/app");
     const nav = await screen.findByRole("navigation", { name: "Navigasi utama" });
     const links = Array.from(nav.querySelectorAll("a"));
-    expect(links.map((a) => a.textContent)).toEqual(["Dapur", "Pasar", "Uang", "Tunda"]);
-    expect(links.map((a) => a.getAttribute("href"))).toEqual(["/app", "/app/pasar", "/app/dompet", "/app/tunda"]);
-    expect(links[0]).toHaveClass("bg-white");
-    expect(links[1]).not.toHaveClass("bg-white");
+    expect(links.map((a) => a.textContent)).toEqual(["Beranda", "Daftar", "Uang", "Profil"]);
+    expect(links.map((a) => a.getAttribute("href"))).toEqual(["/app", "/app/daftar", "/app/dompet", "/app/pengaturan"]);
+    expect(links[0]).toHaveAttribute("aria-current", "page");
+    expect(links[1]).not.toHaveAttribute("aria-current");
     expect(screen.queryByTestId("offline-banner")).toBeNull();
     expect(nav.className).toContain("env(safe-area-inset-bottom)");
-    expect(screen.getByTestId("app-container").className).toContain("max-w-[1200px]");
+    expect(nav.className).toContain("bg-white");
+    expect(screen.getByTestId("app-container").className).toContain("max-w-[480px]");
     expect(screen.getByRole("link", { name: "Pengaturan" })).toHaveAttribute("href", "/app/pengaturan");
+  });
+
+  it("keeps Beranda inactive on /app/dapur and routes it to the Dapur screen", async () => {
+    configureApi({ fetch: liveFetch(), offlineOnly: false });
+    profileStore.set(demoProfile());
+    renderApp("/app/dapur");
+    expect(await screen.findByTestId("dapur-numbers")).toBeInTheDocument();
+    const nav = screen.getByRole("navigation", { name: "Navigasi utama" });
+    expect(within(nav).getByRole("link", { name: "Beranda" })).not.toHaveAttribute("aria-current");
+  });
+
+  it("shows no Bottom_Nav on the landing page", async () => {
+    renderApp("/");
+    await screen.findByRole("heading", { name: "Downgrade the bill, not your life." });
+    expect(screen.queryByRole("link", { name: "Daftar" })).toBeNull();
+  });
+
+  it("opens the closed Belanja page and the real Barangku and Jual screens", async () => {
+    configureApi({ fetch: liveFetch(), offlineOnly: false });
+    profileStore.set(demoProfile());
+    const belanja = renderApp("/app/belanja");
+    expect(await screen.findByTestId("belanja-page")).toHaveTextContent("Belanja");
+    belanja.unmount();
+    const barangku = renderApp("/app/barangku");
+    expect(await screen.findByTestId("barangku-page")).toHaveTextContent("Barangku");
+    expect(screen.queryByTestId("soon-page")).toBeNull();
+    barangku.unmount();
+    renderApp("/app/jual");
+    expect(await screen.findByTestId("jual-page")).toHaveTextContent("Jual & Berbagi");
+    expect(screen.queryByTestId("soon-page")).toBeNull();
   });
 
   it("shows the offline indicator with the pinned snapshot", async () => {
@@ -60,7 +91,7 @@ describe("app shell", () => {
   it("shows the snapshot hash only in the Audit_View in Settings", async () => {
     configureApi({ fetch: liveFetch(), offlineOnly: false });
     profileStore.set(demoProfile());
-    const { container } = renderApp("/app");
+    const { container } = renderApp("/app/bulan-ini");
     await screen.findByTestId("dish-telur_balado");
     expect(container).not.toHaveTextContent(bundleIndex.price_snapshot_now);
     await userEvent.click(screen.getByRole("link", { name: "Pengaturan" }));

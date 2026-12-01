@@ -1,56 +1,45 @@
 /**
- * "Minggu ini": the week's menu (by day) and shopping list (bento-ui task 7.6, Requirement 10).
- * Slots come from POST /plan, lines and total from POST /plan/shopping-list. Accepted swaps are
- * part of the shopping-list query key so Terima/Batalkan refetches (Requirement 10.4).
+ * "Minggu ini": the week's menu (by day, POST /plan) and the shopping view. The shopping view is
+ * always the Needs_List of the Saved_Schedule (superapp-v1 Requirement 13.6): the same query and
+ * the same empty state as `/app/daftar`. Without a Saved_Schedule both show "Atur jadwal di Dapur".
  */
 
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
+import { Link } from "react-router";
 
 import { Card, EmptyState, ErrorState, Skeleton } from "../../components/layout";
-import { EngineLabel, MoneyText } from "../../components/money";
-import { Badge } from "../../components/SourceBadge";
 import { SourceScope } from "../../components/SourceScope";
 import { nameOf, useT } from "../../i18n";
-import { getCommodities, getRecipes, planBody, postPlan, postShoppingList } from "../../lib/api";
-import { groupDigits } from "../../lib/format";
+import { getRecipes, planBody, postPlan } from "../../lib/api";
 import { buildMonthDays, formatDayTitle, formatMealLabel, isChanged } from "../../lib/minggu";
-import { acceptedActionIds, groupSlotsByDay } from "../../lib/plan";
-import { shoppingNote } from "../../lib/shoppingNote";
-import { deriveActivePlan } from "../../state/activePlan";
+import { acceptedActionIds } from "../../lib/plan";
 import { useLanguage } from "../../state/language";
-import { useActiveProfile, useActiveSwaps } from "../../state/activeSlot";
+import { useActiveProfile, useActiveSchedule, useActiveSwaps } from "../../state/activeSlot";
 import type { Profile } from "../../state/profile";
+import { NeedsListBody } from "./Daftar";
 
 type View = "menu" | "shop";
 
-const WEEKS = [0, 1, 2, 3] as const;
-
-export function Minggu() {
+export function Minggu({ initialView = "menu" }: { initialView?: View } = {}) {
   const profile = useActiveProfile();
   if (!profile) return null;
-  return <MingguFor profile={profile} />;
+  return <MingguFor profile={profile} initialView={initialView} />;
 }
 
-function MingguFor({ profile }: { profile: Profile }) {
+function MingguFor({ profile, initialView }: { profile: Profile; initialView: View }) {
   const t = useT();
   const lang = useLanguage();
   const swaps = useActiveSwaps();
   const accepted = acceptedActionIds(swaps);
-  const [view, setView] = useState<View>("menu");
-  const [week, setWeek] = useState(0);
+  // Requirement 13.6: with a Saved_Schedule the shopping view is the Needs_List itself (same query as /app/daftar).
+  const hasSaved = useActiveSchedule().saved.length > 0;
+  const [view, setView] = useState<View>(initialView);
 
   const recipes = useQuery({ queryKey: ["recipes"], queryFn: getRecipes });
-  const commodities = useQuery({ queryKey: ["commodities"], queryFn: getCommodities });
   const plan = useQuery({
     queryKey: ["plan", planBody(profile)],
     queryFn: () => postPlan(profile),
-    placeholderData: (previous) => previous,
-  });
-  const shopping = useQuery({
-    queryKey: ["shopping", planBody(profile), week, accepted],
-    queryFn: () => postShoppingList(profile, week, accepted),
-    enabled: view === "shop",
     placeholderData: (previous) => previous,
   });
 
@@ -58,7 +47,6 @@ function MingguFor({ profile }: { profile: Profile }) {
     const r = recipes.data?.data.recipes.find((x) => x.id === id);
     return nameOf(lang, r ?? { id });
   };
-  const commodityOf = (id: string) => commodities.data?.data.commodities.find((x) => x.id === id);
 
   const monthDays = plan.data
     ? buildMonthDays(
@@ -69,16 +57,6 @@ function MingguFor({ profile }: { profile: Profile }) {
         new Set(accepted),
       )
     : [];
-  const days = plan.data ? groupSlotsByDay(plan.data.data.plan.slots, profile.plan.slotsPerDay, week) : [];
-  const active = plan.data ? deriveActivePlan(plan.data.data, shopping.data ? [shopping.data.data] : [], swaps) : null;
-  const list = (active?.shoppingByWeek.get(week) ?? shopping.data?.data)?.shopping_list;
-  const note = list
-    ? shoppingNote(
-        list.total,
-        days.flatMap((d) => d.slots.map((s) => s.cost)),
-        list.lines.length,
-      )
-    : null;
 
   const segment = (active: boolean) =>
     `min-h-11 flex-1 rounded-xl px-3 font-medium ${active ? "bg-brand text-brand-ink" : "border border-line bg-card"}`;
@@ -102,23 +80,6 @@ function MingguFor({ profile }: { profile: Profile }) {
           </button>
         ))}
       </div>
-
-      {view === "shop" ? (
-        <div role="group" aria-label={t("minggu.weekPicker")} className="flex gap-2">
-          {WEEKS.map((w) => (
-            <button
-              key={w}
-              type="button"
-              aria-pressed={week === w}
-              onClick={() => setWeek(w)}
-              className={segment(week === w)}
-              data-testid={`minggu-week-${w + 1}`}
-            >
-              {t("minggu.week", { n: String(w + 1) })}
-            </button>
-          ))}
-        </div>
-      ) : null}
 
       {view === "menu" ? (
         <div className="space-y-3" data-testid="minggu-menu">
@@ -150,50 +111,18 @@ function MingguFor({ profile }: { profile: Profile }) {
           ))}
         </div>
       ) : (
-        <Card title={t("minggu.shop")} headingLevel={2} action={<EngineLabel />}>
-          <div data-testid="minggu-shop">
-            {shopping.isPending ? <Skeleton lines={5} /> : null}
-            {shopping.isError && !shopping.data ? (
-              <ErrorState error={shopping.error} onRetry={() => shopping.refetch()} />
-            ) : null}
-            {list && list.lines.length === 0 ? <EmptyState>{t("minggu.empty")}</EmptyState> : null}
-            {list && list.lines.length > 0 ? (
-              <>
-                <ul className="space-y-2">
-                  {list.lines.map((line) => {
-                    const c = commodityOf(line.commodity_id);
-                    return (
-                      <li
-                        key={line.commodity_id}
-                        className="flex min-h-11 items-center justify-between gap-3"
-                        data-testid={`shop-${line.commodity_id}`}
-                      >
-                        <span className="flex min-w-0 flex-col">
-                          <span className="font-medium">{nameOf(lang, c ?? { id: line.commodity_id })}</span>
-                          <span className="text-sm text-ink-soft">
-                            {groupDigits(line.qty_family_base)} {c?.base_unit ?? ""} · {t("minggu.familyQty")}
-                          </span>
-                          <Badge source={line.badge} stale={line.is_stale} />
-                        </span>
-                        <MoneyText value={line.cost} />
-                      </li>
-                    );
-                  })}
-                </ul>
-                <p className="mt-3 flex items-center justify-between border-t border-line pt-3 font-semibold">
-                  <span>{t("minggu.total")}</span>
-                  <MoneyText value={list.total} />
-                </p>
-                {note ? (
-                  <p className="mt-2 text-sm text-ink-soft" data-testid="minggu-note">
-                    {t(note.reason === "rounding" ? "minggu.noteRounding" : "minggu.noteScope")}{" "}
-                    {t("minggu.noteDiff")}: <MoneyText value={note.difference} />
-                  </p>
-                ) : null}
-              </>
-            ) : null}
-          </div>
-        </Card>
+        <div className="space-y-3" data-testid="minggu-needs">
+          {hasSaved ? (
+            <Link
+              to="/app/daftar"
+              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl border border-line bg-card px-4 font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+              data-testid="minggu-open-daftar"
+            >
+              {t("minggu.openDaftar")}
+            </Link>
+          ) : null}
+          <NeedsListBody profile={profile} />
+        </div>
       )}
     </div>
   );

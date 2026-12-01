@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router";
 
 import { getDemoHousehold } from "../lib/api";
-import { enterDemo } from "../state/demoSlot";
+import { demoExtrasFromHousehold, enterDemo } from "../state/demoSlot";
 import { profileFromDemo } from "../state/profile";
 
 export const HERO_HEADLINE = "Downgrade the bill, not your life.";
@@ -29,7 +29,7 @@ export function Hero() {
     setFailed(false);
     try {
       const demo = await getDemoHousehold();
-      const result = enterDemo(profileFromDemo(demo.data.household));
+      const result = enterDemo(profileFromDemo(demo.data.household), demoExtrasFromHousehold(demo.data.household));
       if (!result.ok) throw new Error(result.errorKey);
       navigate("/app");
     } catch {

@@ -1,0 +1,33 @@
+=== npx.cmd vitest run src/app/onboarding/onboarding.test.tsx
+
+[1m[46m RUN [49m[22m [36mv3.2.7 [39m[90mD:/Dion Folder/20_Ventures/Kiro/cukup/frontend[39m
+
+ [32m✓[39m src/app/onboarding/onboarding.test.tsx [2m([22m[2m6 tests[22m[2m)[22m[33m 4354[2mms[22m[39m
+   [33m[2m✓[22m[39m onboarding flow[2m > [22mdemo household prefill finishes with the demo profile and opens Beranda [33m 1024[2mms[22m[39m
+   [33m[2m✓[22m[39m onboarding flow[2m > [22mrequires steps 1 to 4 and allows skipping step 5 [33m 2422[2mms[22m[39m
+   [33m[2m✓[22m[39m onboarding flow[2m > [22mmarks dishes that need a price and stores the user's price [33m 759[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m6 passed[39m[22m[90m (6)[39m
+[2m   Start at [22m 10:10:04
+[2m   Duration [22m 14.06s[2m (transform 2.81s, setup 1.85s, collect 3.61s, tests 4.35s, environment 2.22s, prepare 299ms)[22m
+
+
+[90mstderr[2m | src/app/onboarding/onboarding.test.tsx[2m > [22m[2monboarding flow[2m > [22m[2mrequires steps 1 to 4 and allows skipping step 5
+[22m[39mHttpError: HTTP 404
+    at errorFrom [90m(D:\Dion Folder\20_Ventures\Kiro\cukup\frontend\[39msrc\lib\api.ts:159:10[90m)[39m
+    at call [90m(D:\Dion Folder\20_Ventures\Kiro\cukup\frontend\[39msrc\lib\api.ts:218:26[90m)[39m {
+  [stack]: [36m[Getter/Setter][39m,
+  [message]: [32m'HTTP 404'[39m,
+  name: [32m'HttpError'[39m,
+  status: [33m404[39m
+}
+
+The above error occurred in the <PlanMeals> component.
+
+React will try to recreate this component tree from scratch using the error boundary you provided, Boundary.
+
+
+
+RETURNCODE 0
+ALLDONE

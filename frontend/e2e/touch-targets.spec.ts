@@ -1,9 +1,31 @@
 import { expect, test, type Page } from "@playwright/test";
 
-// Touch-target check at 390x844. Spec: bento-ui, Requirement 4.11 (every interactive element is at
-// least 44px by 44px). Uses the same demo-profile setup as smoke.spec.ts on the static demo build.
+// Touch-target and overflow check. Specs: bento-ui Requirement 4.11 and superapp-v1 task 8.3
+// (Requirements 17.4, 17.5, 4.7): every interactive element is at least 44px by 44px, and there is no
+// horizontal overflow, on the super-app screens at four viewports. Runs in the Demo_Slot on the static demo build.
 
 const MIN = 44;
+
+const VIEWPORTS = [
+  { width: 360, height: 800 },
+  { width: 390, height: 844 },
+  { width: 768, height: 1024 },
+  { width: 1440, height: 900 },
+] as const;
+
+const SUPERAPP_ROUTES = [
+  "/app",
+  "/app/dapur",
+  "/app/daftar",
+  "/app/tunda",
+  "/app/belanja",
+  "/app/barangku",
+  "/app/jual",
+] as const;
+
+const SETTLE_TIMEOUT = 10_000;
+
+test.use({ actionTimeout: SETTLE_TIMEOUT, navigationTimeout: SETTLE_TIMEOUT });
 
 // Only links written inline inside running text (a paragraph) are excluded, because WCAG allows
 // inline text links to be smaller than the target size. Standalone buttons, tabs and links
@@ -31,41 +53,55 @@ async function undersized(page: Page): Promise<string[]> {
   );
 }
 
+async function expectNoHorizontalScroll(page: Page, label: string) {
+  const m = await page.evaluate(() => ({
+    scroll: document.documentElement.scrollWidth,
+    body: document.body.scrollWidth,
+    viewport: window.innerWidth,
+  }));
+  expect(m.scroll, `${label}: documentElement.scrollWidth ${m.scroll} > viewport ${m.viewport}`).toBeLessThanOrEqual(m.viewport);
+  expect(m.body, `${label}: body.scrollWidth ${m.body} > viewport ${m.viewport}`).toBeLessThanOrEqual(m.viewport);
+}
+
 async function expectTargets(page: Page, screen: string) {
   await page.waitForLoadState("networkidle");
   expect(await undersized(page), `undersized touch targets on ${screen}`).toEqual([]);
 }
 
-test("buttons, links and tabs are at least 44x44 on every screen", async ({ page }) => {
+async function enterDemo(page: Page) {
   await page.goto("/");
-  await expectTargets(page, "Landing");
+  await expect(page.getByTestId("hero")).toBeVisible();
+  await page.getByRole("button", { name: "Try the demo family" }).click();
+  await expect(page).toHaveURL(/\/app\/?$/);
+  await expect(page.getByTestId("demo-badge")).toBeVisible();
+}
 
-  await page.getByRole("link", { name: "Open the app" }).first().click();
-  await page.getByRole("button", { name: "Pakai keluarga demo" }).click();
-  await page.getByRole("button", { name: "Selesai" }).click();
+for (const vp of VIEWPORTS) {
+  test.describe(`touch targets ${vp.width}x${vp.height}`, () => {
+    test.use({ viewport: vp });
 
-  await expect(page.getByRole("heading", { name: "Bulan ini" }).first()).toBeVisible();
-  await expectTargets(page, "Bulan ini");
+    test("landing buttons and links are at least 44x44", async ({ page }) => {
+      await page.goto("/");
+      await expect(page.getByTestId("hero")).toBeVisible();
+      await expectTargets(page, `Landing @${vp.width}`);
+    });
 
-  await page.locator('a[href="/app/rencana"]').first().click();
-  await expect(page.getByRole("button", { name: "Terima perubahan" }).first()).toBeVisible();
-  await expectTargets(page, "Rencana");
+    test("super-app screens: targets at least 44x44 and no horizontal overflow (Demo_Slot)", async ({ page }) => {
+      test.setTimeout(120_000);
+      await enterDemo(page);
 
-  // Rencana has no direct link to Minggu; go back to Bulan ini first, as smoke.spec.ts does.
-  await page.goBack();
-  await page.locator('a[href="/app/minggu"]').first().click();
-  await expect(page.getByRole("button", { name: "Belanja" }).or(page.getByRole("tab", { name: "Belanja" })).first()).toBeVisible();
-  await expectTargets(page, "Minggu (Menu)");
-  await page.getByRole("button", { name: "Belanja" }).or(page.getByRole("tab", { name: "Belanja" })).first().click();
-  await expectTargets(page, "Minggu (Belanja)");
+      for (const route of SUPERAPP_ROUTES) {
+        // Client-side navigation keeps the Demo_Slot active (a full reload could drop it).
+        await page.evaluate((to) => {
+          window.history.pushState({}, "", to);
+          window.dispatchEvent(new PopStateEvent("popstate"));
+        }, route);
+        await expect(page.getByTestId("demo-badge")).toBeVisible();
 
-  for (const [path, name] of [
-    ["/app/pasar", "Pasar"],
-    ["/app/dompet", "Dompet"],
-    ["/app/tunda", "Tunda"],
-  ] as const) {
-    await page.locator(`a[href="${path}"]`).first().click();
-    await expect(page).toHaveURL(new RegExp(`${path}$`));
-    await expectTargets(page, name);
-  }
-});
+        const label = `${route} @${vp.width}`;
+        await expectTargets(page, label);
+        await expectNoHorizontalScroll(page, label);
+      }
+    });
+  });
+}
