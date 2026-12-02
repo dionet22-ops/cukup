@@ -119,6 +119,9 @@ describe("Daftar", () => {
     expect(screen.getByTestId("daftar-total")).toHaveTextContent("13.000");
     expect(screen.queryByTestId("daftar-incomplete")).toBeNull();
     expect(screen.getByTestId("daftar-manual")).toHaveTextContent("bukan keranjang toko");
+    expect(screen.getByTestId("daftar-rounding-note")).toHaveTextContent(
+      "Bisa beda beberapa rupiah dari estimasi di Dapur karena pembulatan per bahan.",
+    );
   });
 
   it("shows the empty state with an action to Dapur when nothing is saved", async () => {
@@ -126,6 +129,7 @@ describe("Daftar", () => {
     renderDaftar();
     const empty = await screen.findByTestId("daftar-empty");
     expect(within(empty).getByRole("link", { name: "Atur jadwal di Dapur" })).toHaveAttribute("href", "/app/dapur");
+    expect(screen.queryByTestId("daftar-rounding-note")).toBeNull();
     expect(needsCalls(calls)).toHaveLength(0);
   });
 

@@ -57,7 +57,7 @@ test("demo family: Beranda, Dapur, Daftar and the Rencana swap with undo", async
   await page.getByRole("link", { name: "Buka Dapur" }).click();
   await expect(page).toHaveURL(/\/app\/dapur$/);
   await expect(page.getByRole("heading", { name: "Tiga angka dapur" })).toBeVisible();
-  await expect(page.getByTestId("num-plan")).toContainText("Estimasi rencana");
+  await expect(page.getByTestId("num-plan")).toContainText("Estimasi jadwal tersimpan");
   await expect(page.getByTestId("num-plan")).toContainText(/Rp/);
   await expect(page.getByTestId("dapur-demo-day")).toContainText("2 November 2026");
 

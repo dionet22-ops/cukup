@@ -28,7 +28,7 @@ describe("money display", () => {
 
   it("labels engine numbers", () => {
     render(<EngineLabel />);
-    expect(screen.getByText("dihitung mesin")).toHaveAttribute("title", expect.stringContaining("mesin Cukup"));
+    expect(screen.getByText("dihitung Cukup")).toHaveAttribute("title", expect.stringContaining("mesin Cukup"));
   });
 });
 

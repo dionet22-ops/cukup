@@ -221,6 +221,8 @@ describe("aggregation after Simpan jadwal", () => {
     const { client } = renderDapur();
     await saveEdit();
     await screen.findByText("Daftar kebutuhan diperbarui dari jadwal tersimpan.");
+    // UX fix 5: the success status links on to the needs list.
+    expect(screen.getByRole("link", { name: "Lihat daftar kebutuhan" })).toHaveAttribute("href", "/app/daftar");
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(calls).toHaveLength(1);
     expect("owned" in calls[0]!.raw).toBe(false);

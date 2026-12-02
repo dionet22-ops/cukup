@@ -34,7 +34,7 @@ graph TD
         Dapur --> Budget[Budget + three numbers]
         Dapur --> Cal[Week calendar + slot cards]
         Dapur --> Draft[Draft editor]
-        Dapur --> Harga[Harga bulan ini]
+        Dapur --> Harga[Harga & tukar]
         Cal --> Detail[Dish detail]
         Draft --> Sched[(schedule store)]
         Sched --> Daftar[Needs_List screen]
@@ -86,7 +86,7 @@ export const MODULES: readonly ModuleDef[];   // fixed order of 8
 
 - Order: dapur, belanja, stok, barangku, jual, uang, tagihan, tunda.
 - `belanja.route` is `/app/belanja` (a closed page, not a sheet). `stok` and `tagihan` open the Soon_Sheet. `barangku` and `jual` are `soon` until task 7 flips them.
-- The grid component takes the registry and renders tiles. A tile with `status: "soon"` shows the badge "Segera" and a sheet trigger. Its accessible name is "<label>, segera".
+- The grid component takes the registry and renders tiles in two groups via `groupModules(modules)`: `available` modules first, then a "Segera hadir" label and the `soon` modules in a muted style (UX batch 2026-12-01, item 4). Registry order is kept inside each group. A tile with `status: "soon"` shows the badge "Segera" and a sheet trigger. Its accessible name is "<label>, segera".
 
 ### Beranda (`frontend/src/app/Beranda.tsx`)
 
@@ -107,11 +107,11 @@ Layout wrapper: a column with `max-width: 480px; margin-inline: auto` for viewpo
 ```
 Dapur
  ├─ BudgetCard            (Anggaran input or "Atur anggaran dapur")
- ├─ ThreeNumbers          (Anggaran | Estimasi rencana | Pengeluaran aktual; Sisa anggaran)
+ ├─ ThreeNumbers          (Anggaran | Estimasi jadwal tersimpan | Pengeluaran aktual; Sisa anggaran)
  ├─ WeekCalendar          (7 chips, prev/next)
  ├─ SlotCard × slots      (name, portions, estimate, Lihat bahan, Ganti menu)
  ├─ DraftBar              (impact + Simpan jadwal / Buang draft)
- └─ HargaBulanIni         (tab: old BulanIni content, swap accept flow)
+ └─ HargaBulanIni         (tab "Harga & tukar" (was "Harga bulan ini"), heading "Biaya menu bulan ini"; old BulanIni content, swap accept flow)
 ```
 
 `WeekCalendar` is a `role="tablist"` with `role="tab"` chips (`aria-selected`), roving tabindex and arrow-key handling. Today has `aria-current="date"`. Week boundaries are Monday to Sunday and are computed by a pure helper `weekOf(date)` that works on ISO date strings (`YYYY-MM-DD`) without a time zone.
@@ -303,7 +303,7 @@ For every hour 0..23, `greeting(hour)` returns exactly one band, and the bands m
 **Validates: Requirement 1.5**
 
 ### Property 14: Module registry integrity
-The registry has eight unique ids in the specified order, every `soon` module has a Soon_Sheet key or the Belanja route, and every `available` module has a route that the router resolves.
+The registry has eight unique ids in the specified order, `groupModules` puts every `available` module before every `soon` module and keeps registry order inside each group, every `soon` module has a Soon_Sheet key or the Belanja route, and every `available` module has a route that the router resolves.
 **Validates: Requirements 2.1, 2.3, 2.5, 2.6, 2.9**
 
 ### Property 15: Closed Belanja

@@ -10,16 +10,16 @@ import { useEffect, useRef, useState } from "react";
 import { BentoGrid } from "../../components/bento/BentoGrid";
 import { Island } from "../../components/bento/Island";
 import { Tile } from "../../components/bento/Tile";
-import { EmptyState, ErrorState, Skeleton } from "../../components/layout";
+import { DemoNote, EmptyState, ErrorState, Skeleton } from "../../components/layout";
 import { HoursText, MoneyText } from "../../components/money";
 import { useT } from "../../i18n";
-import { postHoursOfWork } from "../../lib/api";
+import { OfflineMiss, postHoursOfWork } from "../../lib/api";
 import { daysLeft, waitEndDate } from "../../lib/coolingOff";
 import { parseDigits } from "../../lib/input";
 import { formatDayTitle } from "../../lib/minggu";
 import { parseProductLink } from "../../lib/productLink";
 import { rupiahFromApi } from "../../lib/money";
-import { activeWishlistStore, useActiveProfile, useActiveWishlist } from "../../state/activeSlot";
+import { activeWishlistStore, useActiveProfile, useActiveSlot, useActiveWishlist } from "../../state/activeSlot";
 import { useLanguage } from "../../state/language";
 import type { Profile } from "../../state/profile";
 import {
@@ -48,6 +48,7 @@ function TundaFor({ profile }: { profile: Profile }) {
   const [touched, setTouched] = useState(false);
 
   const lang = useLanguage();
+  const inDemo = useActiveSlot() === "demo";
   const rawIncome = profile.income?.low ?? null;
   // Requirement 13.7: a missing or 0 income basis means no hours figure.
   const income = rawIncome !== null && rawIncome > 0 ? rawIncome : null;
@@ -83,6 +84,8 @@ function TundaFor({ profile }: { profile: Profile }) {
     }
   }, [selectedId]);
 
+  // Demo only: a wish with a typed price is not in the bundle (the price is free-form).
+  const demoMiss = inDemo && hours.error instanceof OfflineMiss;
   const hoursById = new Map(hours.data?.data.results.map((r) => [r.id, r.hours]) ?? []);
 
   const add = () => {
@@ -143,7 +146,11 @@ function TundaFor({ profile }: { profile: Profile }) {
           onDrop={() => act((list) => drop(list, selected.id))}
         />
         {hours.isError && !hours.data && income !== null && selected.status !== "dropped" ? (
-          <ErrorState error={hours.error} onRetry={() => hours.refetch()} />
+          demoMiss ? (
+            <DemoNote messageKey="tunda.demoNote" testId="tunda-demo-note" />
+          ) : (
+            <ErrorState error={hours.error} onRetry={() => hours.refetch()} />
+          )
         ) : null}
       </div>
     );
@@ -311,7 +318,13 @@ function TundaFor({ profile }: { profile: Profile }) {
 
       {items.length === 0 ? <EmptyState>{t("tunda.empty")}</EmptyState> : null}
       {hours.isPending && income !== null && counted.length > 0 ? <Skeleton lines={2} /> : null}
-      {hours.isError && !hours.data ? <ErrorState error={hours.error} onRetry={() => hours.refetch()} /> : null}
+      {hours.isError && !hours.data ? (
+        demoMiss ? (
+          <DemoNote messageKey="tunda.demoNote" testId="tunda-demo-note" />
+        ) : (
+          <ErrorState error={hours.error} onRetry={() => hours.refetch()} />
+        )
+      ) : null}
     </div>
   );
 }

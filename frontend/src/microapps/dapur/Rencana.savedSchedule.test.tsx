@@ -71,7 +71,7 @@ describe("Rencana: Jadwal tersimpan", () => {
     setup();
     renderApp("/app/rencana");
     const card = await screen.findByTestId("saved-schedule-card");
-    expect(within(card).getByRole("heading", { name: "Jadwal tersimpan" })).toBeInTheDocument();
+    expect(within(card).getByRole("heading", { name: "Jadwal tersimpan di Dapur" })).toBeInTheDocument();
     expect(await within(card).findByTestId("saved-schedule-total")).toHaveTextContent("83.328");
     expect(within(card).getByTestId("saved-schedule-note")).toHaveTextContent("2 kali masak, total 5× porsi keluarga");
     expect(within(card).getByRole("link", { name: "Buka Dapur" })).toHaveAttribute("href", "/app/dapur");
@@ -106,6 +106,31 @@ describe("Rencana: Jadwal tersimpan", () => {
     await userEvent.click(screen.getByRole("button", { name: "Terima perubahan" }));
     expect(screen.getByRole("button", { name: "Batalkan" })).toBeInTheDocument();
     expect(screen.getByTestId("saved-schedule-card")).toBeInTheDocument();
+  });
+
+  it("makes the monthly favourites plan the subject: labelled estimate, explainer, saved card below (UX fix 1)", async () => {
+    scheduleStore.set({ saved: SLOTS, draft: null, savedAt: SAVED_AT });
+    setup();
+    renderApp("/app/rencana");
+    const total = await screen.findByTestId("rencana-total");
+    const tile = total.parentElement as HTMLElement;
+    expect(tile).toHaveTextContent("Perkiraan sebulan (menu favorit)");
+    expect(tile).not.toHaveTextContent("Total rencana");
+    expect(within(tile).getByTestId("rencana-monthly-note")).toHaveTextContent(
+      "Dihitung dari pola menu favoritmu selama sebulan, terpisah dari jadwal yang kamu simpan di Dapur.",
+    );
+    const card = await screen.findByTestId("saved-schedule-card");
+    expect(total.compareDocumentPosition(card) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.queryByText(/Anggaran masak masih terlampaui/)).toBeNull();
+  });
+
+  it("offers Kembali ke Dapur after Terima perubahan (UX fix 5)", async () => {
+    setup();
+    renderApp("/app/rencana");
+    await screen.findByTestId("rencana-total");
+    expect(screen.queryByTestId("back-to-dapur")).toBeNull();
+    await userEvent.click(await screen.findByRole("button", { name: "Terima perubahan" }));
+    expect(await screen.findByRole("link", { name: "Kembali ke Dapur" })).toHaveAttribute("href", "/app/dapur");
   });
 
   it("touch target of the link is at least 44 px (min-h-11 min-w-11)", async () => {

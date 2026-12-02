@@ -619,3 +619,68 @@ Guard: `[100%]` — all tests pass, 0 failures. Spec: cukup-engine / task 9.
 - Backend `uv run pytest` rc 0. `ruff check` rc 0. `ruff format --check` first flagged `tests/unit/test_demo_bundle.py` (one call wrapped over three lines); joined to one line, now 82 files clean.
 - Playwright against the static demo build (`vite preview --mode demo`, no backend): 27 passed, rc 0, including the Dapur edit flow (other day, Lihat bahan, Ganti menu as draft, Simpan jadwal, Daftar follows).
 - Note for the write-up: the app ships a web manifest but no service worker, so "offline" means "no backend needed" (the demo bundle is static files), not "works with no network". Do not claim offline install in the submission unless a service worker is added.
+
+## 2026-12-01 - superapp-v1 final report (group 10, tasks 10.1 and 10.2)
+
+**What superapp-v1 delivered (groups 1-9, committed)**
+- Beranda (`/app`): greeting, module grid (eight modules from one registry, fixed order, "Segera" sheet for modules not built), today's menu, demo-day label in demo mode.
+- Dapur: weekly calendar with a Saved_Schedule and a Draft_Schedule per active slot, dish picker, portions as a multiple of the family meal, "Salin minggu lalu", draft impact from the Engine (`/schedule/cost` with `compare_to`), "Simpan jadwal" and "Buang perubahan". Backend: `engine/schedule.py`, `/schedule/cost`, `/schedule/needs`, `/budget/remaining`.
+- Detail: per-ingredient cost from the Engine for the chosen portions, "Sudah punya" toggles and a stock confirmation.
+- Daftar: shopping list grouped by commodity category, checks kept per week and commodity (not purchases), confirmed stock subtraction kept per saved schedule.
+- Tunda: wishes with an optional product link (http/https only), status field, hours of work from the Engine, dropped wishes excluded from savings counts.
+- Belanja: closed screen. Any `/app` path containing `belanja`, `keranjang`, `cart`, `checkout` or `bayar` renders it. No cart, checkout or payment.
+- Barangku and Jual & Berbagi: device-only simulation. Listings move `terbit -> dipesan -> diserahkan` only, and no listing value flows into Uang or savings.
+- Demo bundle: static Engine responses (158 responses before the single-slot work, 495 files in the current `demo-bundle/`), including 112 single-slot schedule variants so "Ganti menu" plus "Simpan jadwal" works with no backend. Demo state is stored under separate `cukup.demo.*` keys.
+
+**How Kiro was used**
+- Specs: `cukup-engine`, `dapur-app`, `bento-ui`, `polish-v2`, `superapp-v1`, each with requirements, design and tasks. Work was executed task by task, with the spec task stated before each edit.
+- Hooks: Engine Guard (runs the backend suite through `scripts/hooks/engine_guard.py`, output in `test_output.txt`) and Secret Sentry (blocks secrets from being written).
+- Steering: product, tech, structure, rules, money-engine. They fix integer rupiah, Engine-only money math, the banned-words copy rules and the one-command-per-shell-call rule for PowerShell 5.
+- Property tests: Hypothesis for the schedule engine (design Properties 1-7) and fast-check for the frontend (Properties 8-17: week calendar, greeting bands, module registry, product link, dropped wishes, closed Belanja, listing state machine, demo isolation).
+- Orchestrator verification loop: the agent shell often returned garbled output or exit -1, so the orchestrator re-ran the full set in a clean cloud copy and the results were written into this log.
+
+**Verification (orchestrator, clean cloud copy, 2026-12-01; see the entry above)**
+- `npx vitest run`: 93 files, 1095 tests, rc 0.
+- `npm run lint` rc 0. `npm run build` rc 0. `npm run build:demo` rc 0.
+- Backend `uv run pytest` rc 0. `ruff check` rc 0. `ruff format --check` clean (82 files, after one formatting fix in `tests/unit/test_demo_bundle.py`).
+- Playwright against the static demo build with no backend: 27 passed, rc 0. Not re-run in this session.
+- Local cross-check in this session (task 10.1): NOT CONFIRMED. `python scripts/hooks/engine_guard.py` was run twice; the shell returned exit code -1 with garbled echo and `test_output.txt` still read `RUNNING...`. `npm.cmd run lint` redirected to `frontend/lint_out.txt` also returned exit -1 and produced no file. No local pass or fail is claimed; the orchestrator results above are the evidence. Dion can re-run both commands in his own terminal.
+
+**Limitations**
+- There is no service worker. The app ships a web manifest, so "offline" means no backend needed for the static demo bundle, not offline install. Do not claim offline install.
+- In the static demo, one unsaved schedule change works. Two or more unsaved changes are not in the bundle and need the backend (the UI shows the offline message).
+- Barangku items cannot be deleted.
+- Not built, and needing backend or API work: a real marketplace backend for Jual & Berbagi, payments, a Stok Rumah engine, Tagihan, a store catalogue, partner APIs, and actual-spend sync.
+- Earlier logged gaps still apply: in demo, hours of work for free-form wishes and confirmed stock subtraction show the offline message because they are not in the bundle.
+
+- 2026-12-01, superapp-v1 Req 13 copy: Daftar shows `daftar.roundingNote` under the total (only with a Saved_Schedule) explaining that it can differ by a few rupiah from the Dapur estimate because of per-ingredient rounding; no money logic changed. `Daftar.test.tsx` 13/13 passed, `npm.cmd run lint` passed (tsc, ESLint, i18n 17 tests).
+
+## 2026-12-01 - superapp-v1 follow-up: UX batch before the demo video (docs/handoff/2026-12-01_UX_FIXES.md)
+Copy, layout and navigation only. No money logic changed; every rupiah is still Engine output. Frontend paths below are under `frontend/src/`.
+1. **Two plans must not look like one.** Dapur number "Estimasi rencana" is now "Estimasi jadwal tersimpan". The monthly favourites plan is "Perkiraan sebulan (menu favorit)" with the explainer line `rencana.monthlyNote`; over-budget line is "Perkiraan sebulan melebihi anggaran masak sebesar"; "jika diterima" and "setelah tukar" follow. The Rencana screen shows the monthly card first and the saved-schedule card below it, titled "Jadwal tersimpan di Dapur". The Uang card shows "Belum ada tukar yang diterima." instead of Rp 0. Files: `i18n/id.json`, `i18n/en.json`, `microapps/dapur/Rencana.tsx`, `microapps/dompet/Dompet.tsx`, `components/MetricCards.tsx`.
+2. **Dapur tabs.** Tab "Harga bulan ini" is now "Harga & tukar" (EN "Prices & swaps"); inner heading `home.title` is "Biaya menu bulan ini". Engine chip is "dihitung Cukup" (EN "computed by Cukup"). Deviation from the handoff: the handoff proposed "Harga & hemat", but "hemat" is a banned word (product principle 2, `copy.test.ts` allows it only in two "Potensi hemat" keys), so "Harga & tukar" is used. Files: `i18n/id.json`, `i18n/en.json`.
+3. **One compact demo bar.** `DemoBadge` now shows "Contoh fiktif · data demo offline" (or "Contoh fiktif" when online) and a 44 px "Keluar" button in one bar (max 52 px); `OfflineBanner` hides in the demo; personal mode keeps its banner. `data-testid="demo-badge"` kept. Files: `components/DemoBadge.tsx`, `app/Shell.tsx`, i18n.
+4. **Beranda grid.** Available modules first, then a "Segera hadir" label and the soon modules, muted and still tappable (new `groupModules` in `app/modules.ts`). Files: `app/modules.ts`, `app/ModuleGrid.tsx`, i18n.
+5. **Flow continuity.** After "Simpan jadwal" the success status links to "Lihat daftar kebutuhan" (`/app/daftar`); after "Terima perubahan" Rencana offers "Kembali ke Dapur"; the Daftar header has "Ubah jadwal di Dapur". Files: `microapps/dapur/NeedsAggregation.tsx`, `microapps/dapur/Rencana.tsx`, `microapps/dapur/Daftar.tsx`, i18n. (There is no accept action on the Harga & tukar tab; "Lihat perubahan" there opens Rencana.)
+6. **Double arrow.** `DriverRow` in `microapps/dapur/BulanIni.tsx` no longer renders an arrow icon next to `DeltaText`, so each value has one triangle.
+7. **Landing (EN).** New hero sub-line; Market Radar, Dompet, Tunda-hours and PWA tiles replaced by Dapur (cost per cook from the bundle ranking), Daftar, Tunda, Barangku & Jual and a muted "Coming soon" tile; BentoCards 4th card is "Cost per cook" instead of the shopping-list total; unused room/hours queries removed from the landing data hook. Files: `landing/Hero.tsx`, `landing/HeroGrid.tsx`, `landing/BentoCards.tsx`, `landing/useLandingData.ts`. Not changed: the static micro-app list in `landing/Sections.tsx` (still names Pasar and Dompet); it is not in the handoff list.
+
+Spec text updated (`.kiro/specs/superapp-v1/`): requirements.md Requirement 2 criterion 2 (grid grouping) and Requirement 6 criteria 3 and 4 (number renamed); design.md the mermaid node "Harga & tukar", the Module_Registry grid bullet, the Dapur tree (ThreeNumbers and the Harga tab) and Property 14.
+
+Tests updated or added: `app/ModuleGrid.test.tsx`, `app/modules.property.test.ts`, new `app/uxFixes.test.tsx`, `microapps/dapur/{BulanIni,Dapur,Rencana.savedSchedule,stockConfirm}.test.tsx`, `microapps/dompet/Dompet.c03.test.tsx`, `components/components.test.tsx`, `landing/{Hero,BentoCards,landing}.test.tsx`; Playwright `frontend/e2e/smoke.spec.ts` (label "Estimasi jadwal tersimpan"), not run.
+Results: Vitest on `src/app src/components src/i18n src/landing src/microapps src/state` 73 files, 456 tests passed; `npm.cmd run lint` (tsc, eslint, copy test) passed. Playwright and servers not run (orchestrator runs e2e).
+
+## 2026-12-01 - UX batch: independent verification (orchestrator, cloud copy of the working tree)
+- Full `npx vitest run`: 94 files, 1104 tests passed, rc 0. `npm run lint` rc 0. `npm run build` rc 0. `npm run build:demo` rc 0.
+- Playwright against the static demo build (no backend): 27 passed, rc 0.
+- Walkthrough at 390 px: one demo bar ("Contoh fiktif · data demo offline" + Keluar); Beranda lists available modules first and "Segera hadir" below; Dapur shows "Estimasi jadwal tersimpan"; Rencana, Harga & tukar and Uang label the monthly favourites plan "Perkiraan sebulan (menu favorit)" with the explainer; after Terima the status offers Batalkan and Kembali ke Dapur; the landing shows the super app modules with bundle numbers only.
+- Demo footage re-recorded from this build.
+
+## 2026-12-02 - static demo: no more "Perlu koneksi" on common actions (handoff docs/handoff/2026-12-02_DEMO_OFFLINE_GAPS.md)
+- Found by the orchestrator clicking through the static demo: three actions showed the offline message. (1) "Pilih menu" on an empty Dapur slot, (2) adding a Tunda wish (hours of work), (3) "Catat belanja".
+- Kiro: `scripts/make_demo_bundle.py` now also precomputes filling every empty slot of the demo week with each dish (Engine output, same key format). Bundle regenerated by the script: 663 files, largest `index.json` 1.19 MB (under the 2 MB precache limit). `test_demo_bundle.py` counts and the sample-vs-Engine test updated. Demo mode only: Tunda and Catat belanja show a calm note that the Engine computes hours / remaining budget when the app is connected; the item or record is still saved; no rupiah or hours are computed in the UI. Personal-mode offline messages unchanged.
+- Kiro's session was cut off by a laptop disconnect before it wrote this entry; the orchestrator wrote it from the files and verified in a clean cloud copy:
+  - Vitest 94 files, 1278 tests, rc 0. Lint rc 0. Build rc 0. build:demo rc 0 (no bundle file over 2 MB).
+  - Backend pytest 460 passed. Ruff check first flagged one comment line of 101 chars in `test_demo_bundle.py`; shortened, now rc 0; format clean.
+  - Playwright on the static demo build: 27 passed, rc 0.
+  - Click-through: filling an empty slot on Sen 2, Sel 3 and Min 8 Nov shows the draft impact, saves (estimate Rp261.053 -> Rp288.777) and Daftar follows, no offline message; Tunda add and Catat belanja show no offline message. Known remaining case: two or more unsaved changes at once.

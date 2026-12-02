@@ -2,7 +2,7 @@
 
 import { type ReactNode, useEffect } from "react";
 
-import { periodLabel, translate, useT } from "../i18n";
+import { type MessageKey, periodLabel, translate, useT } from "../i18n";
 import { MissingPriceApiError, OfflineMiss, ParseError, TimeoutApiError, ValidationApiError } from "../lib/api";
 import { auditStore, recordAudit } from "../state/audit";
 import { useLanguage } from "../state/language";
@@ -76,6 +76,19 @@ export function ErrorState({ error, onRetry }: { error: unknown; onRetry?: () =>
         </button>
       ) : null}
     </div>
+  );
+}
+
+/**
+ * Calm inline note for a free-form Engine figure the offline demo bundle cannot hold (a typed price
+ * or amount). No error styling and no retry: the data the user entered is still saved.
+ */
+export function DemoNote({ messageKey, testId }: { messageKey: MessageKey; testId: string }) {
+  const t = useT();
+  return (
+    <p role="status" className="text-sm text-ink-soft" data-testid={testId}>
+      {t(messageKey)}
+    </p>
   );
 }
 

@@ -37,7 +37,8 @@ describe("Bulan ini", () => {
     expect(telur.getByText("6,08%")).toBeInTheDocument();
     expect(within(screen.getByTestId("dish-ayam_goreng_bumbu_kuning")).getByText("turun")).toBeInTheDocument();
 
-    expect(screen.getByText("dihitung mesin")).toBeInTheDocument();
+    expect(screen.getByText("dihitung Cukup")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "Biaya menu bulan ini" })).toBeInTheDocument();
     expect(screen.queryByTestId("audit-footer")).toBeNull();
     expect(document.body).not.toHaveTextContent(ranking.price_snapshot_id);
     expect(document.body).not.toHaveTextContent(ranking.price_snapshot_id_prev);

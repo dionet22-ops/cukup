@@ -11,6 +11,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
+import { Link } from "react-router";
 
 import { BentoGrid } from "../../components/bento/BentoGrid";
 import { Tile } from "../../components/bento/Tile";
@@ -138,8 +139,6 @@ function RencanaFor({ profile }: { profile: Profile }) {
       <h1 className="text-2xl font-bold">{t("rencana.title")}</h1>
       {data ? <SourceScope scope={data.province} period={data.period} /> : null}
 
-      <SavedScheduleCard profile={profile} />
-
       {plan.isPending ? <Skeleton lines={4} /> : null}
       {plan.isError ? <ErrorState error={plan.error} onRetry={() => plan.refetch()} /> : null}
 
@@ -152,6 +151,9 @@ function RencanaFor({ profile }: { profile: Profile }) {
             </div>
             <p className="text-3xl font-bold" data-testid="rencana-total">
               <MoneyText value={shownTotal} />
+            </p>
+            <p className="text-xs" data-testid="rencana-monthly-note">
+              {t("rencana.monthlyNote")}
             </p>
             <div
               role="progressbar"
@@ -317,13 +319,22 @@ function RencanaFor({ profile }: { profile: Profile }) {
                       {t("rencana.accepted")}
                     </p>
                   )}
-                  <button
-                    type="button"
-                    onClick={() => run((store) => store.update((s) => undoAccept(s, recipeId, ruleId)))}
-                    className={`${actionClass} border border-ink text-ink`}
-                  >
-                    {t("rencana.undo")}
-                  </button>
+                  <div className="flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      onClick={() => run((store) => store.update((s) => undoAccept(s, recipeId, ruleId)))}
+                      className={`${actionClass} border border-ink text-ink`}
+                    >
+                      {t("rencana.undo")}
+                    </button>
+                    <Link
+                      to="/app/dapur"
+                      className={`${actionClass} inline-flex items-center justify-center bg-brand text-white`}
+                      data-testid="back-to-dapur"
+                    >
+                      {t("rencana.backToDapur")}
+                    </Link>
+                  </div>
                 </div>
               ) : null}
 
@@ -352,6 +363,8 @@ function RencanaFor({ profile }: { profile: Profile }) {
           )}
         </BentoGrid>
       ) : null}
+
+      <SavedScheduleCard profile={profile} />
 
       {data ? (
         <AuditFooter

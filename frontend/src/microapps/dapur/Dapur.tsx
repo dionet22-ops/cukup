@@ -19,10 +19,10 @@ import { type FormEvent, type KeyboardEvent, type ReactNode, useRef, useState } 
 
 import { useClock } from "../../app/clock";
 import { useToday } from "../../app/today";
-import { Card, EmptyState, ErrorState, Skeleton } from "../../components/layout";
+import { Card, DemoNote, EmptyState, ErrorState, Skeleton } from "../../components/layout";
 import { MoneyText } from "../../components/money";
 import { type MessageKey, nameOf, periodLabel, translate, useT } from "../../i18n";
-import { getRecipes, postBudgetRemaining, postScheduleCost } from "../../lib/api";
+import { getRecipes, OfflineMiss, postBudgetRemaining, postScheduleCost } from "../../lib/api";
 import { groupDigits } from "../../lib/format";
 import type { ScheduleCostResult } from "../../lib/schemas";
 import { addDays, isIsoDate, shiftWeek, weekOf, weekStartOf } from "../../lib/week";
@@ -34,6 +34,7 @@ import {
   useActiveProfile,
   useActivePurchases,
   useActiveSchedule,
+  useActiveSlot,
 } from "../../state/activeSlot";
 import { useLanguage } from "../../state/language";
 import { parseBudget } from "../../state/kitchenBudget";
@@ -205,6 +206,9 @@ function ThreeNumbers({
     enabled: budget !== null || purchases.length > 0,
   });
   const remainingData = remaining.isError ? undefined : remaining.data?.data;
+  // Demo only: a typed purchase amount is not in the bundle. One calm note replaces the error boxes.
+  // A changed budget with no purchases is a different case and keeps the offline message.
+  const demoMiss = useActiveSlot() === "demo" && purchases.length > 0 && remaining.error instanceof OfflineMiss;
 
   let events = 0;
   let portions = 0;
@@ -271,7 +275,11 @@ function ThreeNumbers({
           ) : remaining.isPending ? (
             <Skeleton lines={1} />
           ) : remaining.isError ? (
-            <ErrorState error={remaining.error} onRetry={() => void remaining.refetch()} />
+            demoMiss ? (
+              <span className="text-base font-semibold">{"\u2013"}</span>
+            ) : (
+              <ErrorState error={remaining.error} onRetry={() => void remaining.refetch()} />
+            )
           ) : remainingData ? (
             <MoneyText value={remainingData.actual_spend} />
           ) : null}
@@ -282,13 +290,19 @@ function ThreeNumbers({
             {remaining.isPending ? (
               <Skeleton lines={1} />
             ) : remaining.isError ? (
-              <ErrorState error={remaining.error} onRetry={() => void remaining.refetch()} />
+              demoMiss ? (
+                <span className="text-base font-semibold">{"\u2013"}</span>
+              ) : (
+                <ErrorState error={remaining.error} onRetry={() => void remaining.refetch()} />
+              )
             ) : remainingData ? (
               <MoneyText value={remainingData.remaining} />
             ) : null}
           </NumberCell>
         ) : null}
       </div>
+
+      {demoMiss ? <DemoNote messageKey="dapur.purchase.demoNote" testId="dapur-demo-note" /> : null}
 
       <p className="text-xs text-ink-soft">{t("dapur.numbers.scopeNote")}</p>
 

@@ -78,7 +78,7 @@ Out of scope: a marketplace backend, a Stok Rumah engine, Tagihan, store catalog
 #### Acceptance Criteria
 
 1. THE Module_Registry SHALL define eight modules in this order: Dapur, Belanja, Stok Rumah, Barangku, Jual & Berbagi, Uang, Tagihan, Tunda.
-2. THE Beranda_Screen SHALL render the Module_Registry as a grid of 4 columns by 2 rows at 360 px width and wider.
+2. THE Beranda_Screen SHALL render the Module_Registry as a 4-column grid at 360 px width and wider, in two groups: modules with status `available` first, then a small "Segera hadir" label and the modules with status `soon` in a muted style. Registry order SHALL be kept inside each group, and `soon` tiles SHALL stay tappable. (UX batch 2026-12-01, item 4; replaces "4 columns by 2 rows".)
 3. THE Module_Registry SHALL set the status of Dapur, Uang and Tunda to `available` and the status of Belanja, Stok Rumah and Tagihan to `soon`.
 4. WHEN Barangku and Jual & Berbagi are not yet implemented, THE Module_Registry SHALL set their status to `soon`, and the status SHALL change to `available` only when Requirement 16 is implemented.
 5. WHEN the user taps a module with status `soon`, THE Cukup_App SHALL open a Soon_Sheet with a short honest explanation, except Belanja, which opens `/app/belanja`.
@@ -140,8 +140,8 @@ Out of scope: a marketplace backend, a Stok Rumah engine, Tagihan, store catalog
 
 1. WHEN the user opens `/app/dapur`, THE Dapur_Screen SHALL open directly on the Kitchen_Budget for the active period, without an onboarding step.
 2. IF no Kitchen_Budget exists, THEN THE Dapur_Screen SHALL show an "Atur anggaran dapur" card, and the menus and the calendar SHALL stay viewable.
-3. THE Dapur_Screen SHALL show three separate numbers with separate labels: Anggaran, Estimasi rencana and Pengeluaran aktual.
-4. THE Anggaran SHALL be the user's input. THE Estimasi rencana SHALL be the Engine total of the Saved_Schedule. THE Pengeluaran aktual SHALL be the sum of purchases the user recorded.
+3. THE Dapur_Screen SHALL show three separate numbers with separate labels: Anggaran, Estimasi jadwal tersimpan and Pengeluaran aktual. (UX batch 2026-12-01, item 1: renamed from "Estimasi rencana" so it is not read as the monthly favourites plan.)
+4. THE Anggaran SHALL be the user's input. THE Estimasi jadwal tersimpan SHALL be the Engine total of the Saved_Schedule. THE Pengeluaran aktual SHALL be the sum of purchases the user recorded.
 5. IF no purchase was recorded, THEN THE Dapur_Screen SHALL show "Belum ada catatan" for Pengeluaran aktual.
 6. THE Dapur_Screen SHALL compute "Sisa anggaran" as Kitchen_Budget minus Actual_Spend only, by the Engine, and SHALL show it only when a Kitchen_Budget exists.
 7. THE Dapur_Screen SHALL NOT subtract the Plan_Estimate from the budget and call the result a balance.

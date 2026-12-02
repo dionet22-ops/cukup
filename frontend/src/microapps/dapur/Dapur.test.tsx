@@ -136,7 +136,7 @@ describe("Dapur budget and the three numbers", () => {
     const actual = screen.getByTestId("num-actual");
     expect(new Set([budget, plan, actual]).size).toBe(3);
     expect(within(budget).getByText("Anggaran")).toBeInTheDocument();
-    expect(within(plan).getByText("Estimasi rencana")).toBeInTheDocument();
+    expect(within(plan).getByText("Estimasi jadwal tersimpan")).toBeInTheDocument();
     expect(within(actual).getByText("Pengeluaran aktual")).toBeInTheDocument();
 
     expect(budget).toHaveTextContent("Rp 3.000.000");
@@ -145,8 +145,10 @@ describe("Dapur budget and the three numbers", () => {
     expect(await within(actual).findByText("Rp 125.000")).toBeInTheDocument();
     expect(actual).toHaveTextContent("1 catatan belanja");
     expect(await within(screen.getByTestId("num-remaining")).findByText("Rp 2.875.000")).toBeInTheDocument();
-    // The plan estimate is not subtracted and no monthly projection is shown.
-    expect(screen.getByText("Anggaran dikurangi pengeluaran aktual. Estimasi rencana tidak ikut dikurangkan.")).toBeInTheDocument();
+    // The saved schedule estimate is not subtracted and no monthly projection is shown.
+    expect(
+      screen.getByText("Anggaran dikurangi pengeluaran aktual. Estimasi jadwal tersimpan tidak ikut dikurangkan."),
+    ).toBeInTheDocument();
     expect(document.body).not.toHaveTextContent("Rp 333.312");
   });
 
@@ -278,10 +280,11 @@ describe("Dapur week calendar", () => {
 });
 
 describe("Dapur secondary tab", () => {
-  it('keeps the former Bulan ini content under "Harga bulan ini"', async () => {
+  it('keeps the former Bulan ini content under "Harga & tukar"', async () => {
     setup();
     renderDapur();
-    await userEvent.click(await screen.findByRole("tab", { name: "Harga bulan ini" }));
+    await userEvent.click(await screen.findByRole("tab", { name: "Harga & tukar" }));
+    expect(await screen.findByRole("heading", { level: 1, name: "Biaya menu bulan ini" })).toBeInTheDocument();
     expect(await screen.findByTestId("dish-telur_balado")).toBeInTheDocument();
   });
 });

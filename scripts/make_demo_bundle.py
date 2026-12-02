@@ -84,6 +84,10 @@ def single_slot_variants(
     Per slot: the dish changed to each other dish in `recipe_ids` (what the dish picker offers),
     at the slot's current portions, and the portions changed by +1 and -1 where the value stays
     within MIN_PORTIONS..DETAIL_PORTIONS_MAX. Slots keep the frontend's draft order.
+
+    Then, for every empty (date, meal) of the schedule's week (its distinct dates x MEAL_ORDER),
+    one variant per dish with that slot added at MIN_PORTIONS: what "Pilih menu" on an empty slot
+    sends (`choose` in Dapur.tsx uses 1 portion when the slot is empty).
     """
     variants: list[list[dict[str, Any]]] = []
     for index, slot in enumerate(schedule):
@@ -97,6 +101,14 @@ def single_slot_variants(
             slots = [dict(s) for s in schedule]
             slots[index] = changed
             variants.append(_sorted_slots(slots))
+    filled = {(s["date"], s["meal"]) for s in schedule}
+    for date in sorted({s["date"] for s in schedule}):
+        for meal in MEAL_ORDER:
+            if (date, meal) in filled:
+                continue
+            for recipe_id in recipe_ids:
+                added = {"date": date, "meal": meal, "recipe_id": recipe_id, "portions": MIN_PORTIONS}
+                variants.append(_sorted_slots([dict(s) for s in schedule] + [added]))
     return variants
 
 

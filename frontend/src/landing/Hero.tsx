@@ -9,7 +9,7 @@ import { profileFromDemo } from "../state/profile";
 
 export const HERO_HEADLINE = "Downgrade the bill, not your life.";
 export const HERO_SUBHEADLINE =
-  "See how food prices change your family's meals. Choose one practical swap and update your shopping list.";
+  "One family app for living on enough: plan meals, keep one needs list, wait before you buy, pass on what you no longer use.";
 export const HERO_PRIMARY_CTA = "Try the demo family";
 export const HERO_SECONDARY_CTA = "See how it works";
 

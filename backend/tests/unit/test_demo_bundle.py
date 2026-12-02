@@ -69,10 +69,11 @@ def test_bundle_covers_the_demo_requests(tmp_path: Path) -> None:
     ]
     full = [e for e in cost_entries if len(e["request"]["body"]["slots"]) == 14]
     assert len(full) == 1
-    # Single-slot variants: 14 slots x (7 other dishes + portions +1) = 112, each with three
-    # entries: draft impact (cost + compare_to), cost and needs.
+    # Single-slot variants: 14 filled slots x (7 other dishes + portions +1) = 112, plus the 7
+    # empty slots (Pagi on each of the 7 days) x 8 dishes = 56, so 168. Each has three entries:
+    # draft impact (cost + compare_to), cost and needs.
     variants = bundle.single_slot_variants(demo["demo_schedule"], [r["id"] for r in _recipes()])
-    assert len(variants) == 112
+    assert len(variants) == 168
     assert sum(k.startswith("POST /api/v1/schedule/cost ") for k in keys) == (
         len(cost_entries) + 2 * len(variants)
     )
@@ -98,16 +99,38 @@ def test_single_slot_variants_cover_every_swap_and_portion_step() -> None:
     ids = [r["id"] for r in _recipes()]
     variants = bundle.single_slot_variants(schedule, ids)
     assert len(ids) == 8
-    assert len(variants) == len(schedule) * (len(ids) - 1 + 1)  # portions are 1: only +1 is valid
-    for variant in variants:
+    swaps = len(schedule) * (len(ids) - 1 + 1)  # portions are 1: only +1 is valid
+    assert swaps == 112
+    assert len(variants) == swaps + 7 * len(ids)
+    swap_variants, fill_variants = variants[:swaps], variants[swaps:]
+    for variant in swap_variants:
         changed = [a for a, b in zip(schedule, variant, strict=True) if a != b]
         assert len(variant) == len(schedule)
         assert len(changed) == 1
-    swapped = {(v[i]["date"], v[i]["meal"], v[i]["recipe_id"]) for v in variants for i in range(14)}
+    swapped = {
+        (v[i]["date"], v[i]["meal"], v[i]["recipe_id"]) for v in swap_variants for i in range(14)
+    }
     for slot in schedule:
         for other in ids:
             if other != slot["recipe_id"]:
                 assert (slot["date"], slot["meal"], other) in swapped
+
+    # Filling an empty slot: the schedule plus exactly one new slot at 1 portion, every empty
+    # (date, meal) of the week x every dish, in the frontend's draft order.
+    filled = {(s["date"], s["meal"]) for s in schedule}
+    dates = sorted({s["date"] for s in schedule})
+    empty = [(d, m) for d in dates for m in ("pagi", "siang", "malam") if (d, m) not in filled]
+    assert empty == [(d, "pagi") for d in dates]
+    added: set[tuple[str, str, str]] = set()
+    for variant in fill_variants:
+        assert len(variant) == len(schedule) + 1
+        new = [s for s in variant if (s["date"], s["meal"]) not in filled]
+        assert len(new) == 1 and new[0]["portions"] == 1
+        assert [s for s in variant if s not in new] == schedule
+        order = [(s["date"], ("pagi", "siang", "malam").index(s["meal"])) for s in variant]
+        assert order == sorted(order)
+        added.add((new[0]["date"], new[0]["meal"], new[0]["recipe_id"]))
+    assert added == {(d, m, r) for d, m in empty for r in ids}
 
 
 @pytest.mark.skipif(not COMMITTED.is_dir(), reason="bundle not generated yet")
@@ -133,7 +156,16 @@ def test_precomputed_swap_entries_equal_a_fresh_engine_call() -> None:
         "user_overrides": {},
     }
     variants = bundle.single_slot_variants(schedule, [r["id"] for r in _recipes()])
-    sample = [variants[0], variants[len(variants) // 2], variants[-1], variants[13], variants[50]]
+    # Swaps first (112), then fills of empty slots; the last ones fill Pagi on Sun 8 Nov.
+    sample = [
+        variants[0],
+        variants[56],
+        variants[13],
+        variants[50],
+        variants[112],  # first fill: Pagi 2 Nov
+        variants[140],
+        variants[-1],
+    ]
     for variant in sample:
         requests = [
             ("/api/v1/schedule/cost", {**common, "slots": variant, "compare_to": schedule}),

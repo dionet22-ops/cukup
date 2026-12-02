@@ -77,9 +77,15 @@ function DompetFor({ profile }: { profile: Profile }) {
               <p className="text-sm">{t("dompet.saved")}</p>
               <EngineLabel />
             </div>
-            <p className="text-3xl font-bold" data-testid="dompet-hero">
-              <MoneyText value={savedTotal ?? data.plan.total_savings} />
-            </p>
+            {dishes.length === 0 ? (
+              <p className="text-base font-semibold" data-testid="dompet-hero">
+                {t("dompet.savedNone")}
+              </p>
+            ) : (
+              <p className="text-3xl font-bold" data-testid="dompet-hero">
+                <MoneyText value={savedTotal ?? data.plan.total_savings} />
+              </p>
+            )}
           </Tile>
 
           <CookingBudgetCard profile={profile} planTotal={active?.totalForDisplay ?? data.plan.total} testId="dompet-cooking" />

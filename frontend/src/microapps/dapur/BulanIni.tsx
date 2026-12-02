@@ -83,12 +83,10 @@ function DishRow({ dish, tags }: { dish: RankedDish; tags: string[] }) {
 
 function DriverRow({ name, impact }: { name: string; impact: Rupiah }) {
   const dir = direction(impact);
-  const Icon = ICON[dir];
   return (
     <li className="flex min-h-11 items-center justify-between gap-2 py-2">
       <span className="font-semibold">{name}</span>
       <span className={`flex items-center gap-1 font-semibold ${dir === "up" ? "text-up" : dir === "down" ? "text-down" : "text-ink-soft"}`}>
-        <Icon width={16} height={16} aria-hidden="true" />
         <DeltaText value={impact} kind="rupiah" />
       </span>
     </li>

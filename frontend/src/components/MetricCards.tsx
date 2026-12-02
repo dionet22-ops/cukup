@@ -26,6 +26,7 @@ export function CookingBudgetCard({ profile, planTotal, testId }: CardProps) {
   const t = useT();
   const lang = useLanguage();
   const metric = METRICS.cooking_budget_balance;
+  // `planTotal` is the monthly estimate from favourite dishes, not the saved Dapur schedule.
   const impact = useQuery({
     queryKey: ["budget-impact", profile.laukSayurEnvelope, planTotal],
     queryFn: () => postBudgetImpact(profile, planTotal!),
@@ -48,6 +49,9 @@ export function CookingBudgetCard({ profile, planTotal, testId }: CardProps) {
       </p>
       <p className="text-xs">
         {t(metric.scopeKey as MessageKey, { period: periodLabel(lang, profile.periodNow) })} {rice}
+      </p>
+      <p className="text-xs" data-testid="monthly-estimate-note">
+        {t("rencana.total")}. {t("rencana.monthlyNote")}
       </p>
     </Tile>
   );

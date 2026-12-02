@@ -1,7 +1,7 @@
 /**
  * Landing bento cards (polish-v2 task 8.2, Requirements 10.9, 10.10, 10.11).
  * Exactly four cards, in order: monthly impact, why it changed, one change to consider,
- * ready for the week. Every value is read from the Demo_Bundle through the typed API client
+ * cost per cook (super app story, UX fix 7). Every value is read from the Demo_Bundle through the typed API client
  * and only formatted here. Nothing is computed. English only.
  */
 
@@ -16,7 +16,7 @@ import {
   getDemoHousehold,
   postMarketMovers,
   postPlan,
-  postShoppingList,
+  postRanking,
 } from "../lib/api";
 import { type Profile, profileFromDemo } from "../state/profile";
 
@@ -47,21 +47,21 @@ export function useBentoCardsData() {
     enabled: ready,
     retry: false,
   });
-  const week = useQuery({
-    queryKey: ["bento", "week", profile],
-    queryFn: () => postShoppingList(need(profile), 0, []),
+  const ranking = useQuery({
+    queryKey: ["bento", "ranking", profile],
+    queryFn: () => postRanking(need(profile)),
     enabled: ready,
     retry: false,
   });
 
-  const failed = [household, commodities, movers, plan, week].some((q) => q.isError);
+  const failed = [household, commodities, movers, plan, ranking].some((q) => q.isError);
   return {
     failed,
     profile,
     commodities: commodities.data?.data.commodities ?? [],
     movers: movers.data?.data.market ?? null,
     plan: plan.data?.data.plan ?? null,
-    week: week.data?.data.shopping_list ?? null,
+    dishes: ranking.data?.data.ranked ?? [],
   };
 }
 
@@ -78,7 +78,8 @@ export function BentoCards() {
   const d = useBentoCardsData();
   // On failure every card shows a placeholder, whatever was partly loaded.
   const ok = !d.failed;
-  const { profile, movers, plan, week } = d;
+  const { profile, movers, plan, dishes } = d;
+  const cookDish = ok ? (dishes.find((x) => x.recipe_id === "telur_balado") ?? dishes[0] ?? null) : null;
   const commodityName = (id: string) => d.commodities.find((c) => c.id === id)?.name_en ?? id;
   const drivers = ok && movers ? movers.movers.slice(0, 3) : [];
   const change = ok && plan ? (plan.changes[0] ?? null) : null;
@@ -141,12 +142,12 @@ export function BentoCards() {
         </Tile>
 
         <Tile as="article" className="flex flex-col gap-2">
-          <CardTitle>Ready for the week</CardTitle>
-          {ok && week ? (
+          <CardTitle>Cost per cook</CardTitle>
+          {cookDish ? (
             <>
-              <p className="text-sm text-ink-soft">Shopping list, first week</p>
+              <p className="text-sm text-ink-soft">{cookDish.name_id}, per family meal</p>
               <p className="text-2xl font-extrabold">
-                <MoneyText value={week.total} />
+                <MoneyText value={cookDish.cost_now} />
               </p>
             </>
           ) : (

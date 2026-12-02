@@ -9,6 +9,7 @@ import { describe, expect, it } from "vitest";
 
 import { configureApi } from "../../lib/api";
 import { profileStore } from "../../state/profile";
+import { swapsStore } from "../../state/swaps";
 import { bundleJson, demoProfile, findEntry, jsonResponse, liveFetch } from "../../test/bundle";
 import { renderApp } from "../../test/render";
 
@@ -16,6 +17,21 @@ type Plan = { plan: { changes: Record<string, unknown>[]; total: number; total_s
 
 const [planKey] = findEntry("POST /api/v1/plan {");
 const real = bundleJson(planKey) as Plan;
+
+describe("Dompet without an accepted swap (UX fix 1)", () => {
+  it("shows the card title with 'Belum ada tukar yang diterima.' and no Rp 0", async () => {
+    swapsStore.set({ accepted: [], skipped: [] });
+    configureApi({ fetch: liveFetch(), offlineOnly: false });
+    profileStore.set(demoProfile());
+    renderApp("/app/dompet");
+    const hero = await screen.findByTestId("dompet-hero");
+    expect(hero).toHaveTextContent("Belum ada tukar yang diterima.");
+    expect(hero.querySelector("[data-money]")).toBeNull();
+    expect(hero.parentElement).toHaveTextContent("Tukar pintar di Dapur bulan ini");
+    expect(await screen.findByTestId("dompet-cooking")).toBeInTheDocument();
+    expect(screen.getAllByTestId("monthly-estimate-note")[0]).toHaveTextContent("Perkiraan sebulan (menu favorit)");
+  });
+});
 
 describe("C03 Dompet (red)", () => {
   it("Case C: shows no entry matching 'Ganti slot' followed by a number", async () => {

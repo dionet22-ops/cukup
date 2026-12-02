@@ -24,6 +24,7 @@ import {
 } from "../lib/api";
 import { keyFor } from "../lib/canonical";
 import { formatRupiah } from "../lib/format";
+import { translate } from "../i18n";
 import { rawInt, rupiahFromApi } from "../lib/money";
 import { demoHouseholdResponse } from "../lib/schemas";
 import { bundleIndex, bundleJson, demoProfile, liveFetch, offlineFetch } from "../test/bundle";
@@ -230,5 +231,140 @@ describe("static demo build and drafts", () => {
     ).toBeInTheDocument();
     expect(await screen.findByText("Daftar kebutuhan diperbarui dari jadwal tersimpan.")).toBeInTheDocument();
     expect(screen.queryByText("Perlu koneksi untuk data ini.")).toBeNull();
+  });
+});
+
+describe("static demo build: filling an empty slot", () => {
+  it('"Pilih menu" on an empty Pagi slot shows the Engine draft impact from the bundle and saves offline', async () => {
+    configureApi({ fetch: offlineFetch(), offlineOnly: true });
+    enterDemo(demoProfile(), extras);
+    const saved = extras.schedule ?? [];
+    renderAt("/app/dapur", new Date(2026, 10, 3, 9, 0, 0));
+    const empty = await screen.findByTestId("slot-2026-11-02-pagi");
+    const before = bundleJson(fullKey()) as { total: number };
+    expect(
+      await within(screen.getByTestId("num-plan")).findByText(formatRupiah(rupiahFromApi(before.total)), { exact: false }),
+    ).toBeInTheDocument();
+
+    await userEvent.click(within(empty).getByRole("button", { name: /^Pilih menu/ }));
+    const picker = await screen.findByTestId("dish-picker");
+    await userEvent.click(await within(picker).findByTestId("pick-sayur_asam"));
+    expect(screen.queryByTestId("dish-picker")).toBeNull();
+
+    const draft = activeScheduleStore().get().draft ?? [];
+    expect(draft).toHaveLength(15);
+    expect(draft.filter((s) => !saved.some((o) => JSON.stringify(o) === JSON.stringify(s)))).toEqual([
+      { date: "2026-11-02", meal: "pagi", recipeId: "sayur_asam", portions: 1 },
+    ]);
+    // Expected values are the Engine responses stored in the bundle for exactly these requests.
+    const impact = bundleJson(costKey(draft, saved)) as { total: number; compare_to_total: number };
+    const after = bundleJson(costKey(draft)) as { total: number };
+    expect(bundleIndex.entries[needsKey(draft)]).toBeDefined();
+    expect(after.total).toBe(impact.total);
+
+    const bar = await screen.findByTestId("draft-bar");
+    const shown = await within(bar).findByTestId("draft-impact");
+    expect(within(shown).getByText(formatRupiah(rupiahFromApi(impact.total)), { exact: false })).toBeInTheDocument();
+    expect(within(bar).queryByRole("alert")).toBeNull();
+
+    await userEvent.click(within(bar).getByRole("button", { name: "Simpan jadwal" }));
+    expect(screen.queryByTestId("draft-bar")).toBeNull();
+    expect(activeScheduleStore().get().draft).toBeNull();
+    expect(activeScheduleStore().get().saved).toEqual(draft);
+    expect(
+      await within(screen.getByTestId("num-plan")).findByText(formatRupiah(rupiahFromApi(after.total)), { exact: false }),
+    ).toBeInTheDocument();
+    expect(await screen.findByText("Daftar kebutuhan diperbarui dari jadwal tersimpan.")).toBeInTheDocument();
+    expect(screen.queryByText("Perlu koneksi untuk data ini.")).toBeNull();
+  });
+
+  it("every empty slot of the demo week x every dish has its draft impact, cost and needs in the bundle", async () => {
+    const saved = extras.schedule ?? [];
+    const recipes = (bundleJson("GET /api/v1/recipes") as { recipes: { id: string }[] }).recipes;
+    const filled = new Set(saved.map((s) => `${s.date}:${s.meal}`));
+    const dates = [...new Set(saved.map((s) => s.date))];
+    let checked = 0;
+    for (const date of dates) {
+      for (const meal of ["pagi", "siang", "malam"] as const) {
+        if (filled.has(`${date}:${meal}`)) continue;
+        for (const r of recipes) {
+          const draft = [...saved, { date, meal, recipeId: r.id, portions: 1 }].sort(
+            (a, b) => a.date.localeCompare(b.date) || ["pagi", "siang", "malam"].indexOf(a.meal) - ["pagi", "siang", "malam"].indexOf(b.meal),
+          );
+          expect(bundleIndex.entries[costKey(draft, saved)], `${date} ${meal} ${r.id} impact`).toBeDefined();
+          expect(bundleIndex.entries[costKey(draft)], `${date} ${meal} ${r.id} cost`).toBeDefined();
+          expect(bundleIndex.entries[needsKey(draft)], `${date} ${meal} ${r.id} needs`).toBeDefined();
+          checked += 1;
+        }
+      }
+    }
+    expect(checked).toBe(7 * recipes.length);
+  });
+});
+
+describe("static demo build: free-form entries show a calm note", () => {
+  it("Tunda: a new wish is saved and the demo note replaces the offline error box", async () => {
+    configureApi({ fetch: offlineFetch(), offlineOnly: true });
+    enterDemo(demoProfile(), extras);
+    renderAt("/app/tunda", new Date(2026, 10, 3, 9, 0, 0));
+    await userEvent.type(await screen.findByLabelText("Nama barang"), "Sepatu lari");
+    await userEvent.type(screen.getByLabelText("Harga (Rp)"), "1250000");
+    await userEvent.click(screen.getByRole("button", { name: "Tambah" }));
+
+    const note = await screen.findByTestId("tunda-demo-note");
+    expect(note).toHaveTextContent(
+      "Mode demo: jam kerja untuk barang baru dihitung mesin Cukup saat aplikasi terhubung ke server. Barangnya tetap tersimpan.",
+    );
+    expect(note).toHaveAttribute("role", "status");
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Coba lagi" })).toBeNull();
+    expect(screen.getByText("Sepatu lari")).toBeInTheDocument();
+    expect(translate("en", "tunda.demoNote")).toBe(
+      "Demo mode: hours of work for a new item are calculated by the Cukup engine when the app is connected. The item is still saved.",
+    );
+  });
+
+  it("Tunda: a personal profile without a connection keeps the offline error box", async () => {
+    configureApi({ fetch: offlineFetch(), offlineOnly: true });
+    profileStore.set(demoProfile());
+    renderAt("/app/tunda", new Date(2026, 10, 3, 9, 0, 0));
+    await userEvent.type(await screen.findByLabelText("Nama barang"), "Sepatu lari");
+    await userEvent.type(screen.getByLabelText("Harga (Rp)"), "1250000");
+    await userEvent.click(screen.getByRole("button", { name: "Tambah" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Perlu koneksi untuk data ini.");
+    expect(screen.queryByTestId("tunda-demo-note")).toBeNull();
+  });
+
+  it("Catat belanja: a typed amount is saved and the demo note replaces the offline error boxes", async () => {
+    configureApi({ fetch: offlineFetch(), offlineOnly: true });
+    enterDemo(demoProfile(), extras);
+    renderAt("/app/dapur", new Date(2026, 10, 3, 9, 0, 0));
+    await screen.findByTestId("slot-2026-11-02-siang");
+    await userEvent.type(screen.getByLabelText("Jumlah belanja (Rp)"), "123456");
+    await userEvent.click(screen.getByRole("button", { name: "Catat belanja" }));
+
+    expect(activePurchasesStore().get().map((p) => p.amountRp)).toEqual([123456]);
+    const note = await screen.findByTestId("dapur-demo-note");
+    expect(note).toHaveTextContent(
+      "Mode demo: catatan tersimpan di perangkat ini. Sisa anggaran dihitung mesin Cukup saat aplikasi terhubung ke server.",
+    );
+    const numbers = screen.getByTestId("dapur-numbers");
+    expect(within(numbers).queryByRole("alert")).toBeNull();
+    expect(within(numbers).queryByRole("button", { name: "Coba lagi" })).toBeNull();
+    expect(translate("en", "dapur.purchase.demoNote")).toBe(
+      "Demo mode: the record is saved on this device. The remaining budget is calculated by the Cukup engine when the app is connected.",
+    );
+  });
+
+  it("Catat belanja: a personal profile without a connection keeps the offline error box", async () => {
+    configureApi({ fetch: offlineFetch(), offlineOnly: true });
+    profileStore.set(demoProfile());
+    kitchenBudgetStore.set({ periodStart: "2026-11-01", amountRp: 1300000 });
+    renderAt("/app/dapur", new Date(2026, 10, 3, 9, 0, 0));
+    await userEvent.type(await screen.findByLabelText("Jumlah belanja (Rp)"), "123456");
+    await userEvent.click(screen.getByRole("button", { name: "Catat belanja" }));
+    const numbers = screen.getByTestId("dapur-numbers");
+    expect((await within(numbers).findAllByRole("alert"))[0]).toHaveTextContent("Perlu koneksi untuk data ini.");
+    expect(screen.queryByTestId("dapur-demo-note")).toBeNull();
   });
 });

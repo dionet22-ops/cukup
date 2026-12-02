@@ -72,7 +72,16 @@ function DaftarFor({ profile }: { profile: Profile }) {
   const t = useT();
   return (
     <div className="space-y-4">
-      <h1 className="text-2xl font-bold">{t("daftar.title")}</h1>
+      <div className="flex flex-wrap items-center justify-between gap-x-3">
+        <h1 className="text-2xl font-bold">{t("daftar.title")}</h1>
+        <Link
+          to="/app/dapur"
+          className="inline-flex min-h-11 items-center text-sm font-semibold text-brand underline"
+          data-testid="daftar-edit-schedule"
+        >
+          {t("daftar.editSchedule")}
+        </Link>
+      </div>
       <NeedsListBody profile={profile} />
     </div>
   );
@@ -142,6 +151,9 @@ export function NeedsListBody({ profile }: { profile: Profile }) {
                       {t("daftar.incomplete")}
                     </span>
                   )}
+                </p>
+                <p className="mt-2 text-sm text-ink-soft" data-testid="daftar-rounding-note">
+                  {t("daftar.roundingNote")}
                 </p>
                 {data.subtracted.length > 0 ? (
                   <p className="mt-2 text-sm text-ink-soft" data-testid="daftar-subtracted">

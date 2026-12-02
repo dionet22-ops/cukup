@@ -47,6 +47,14 @@ export const MODULES: readonly ModuleDef[] = [
   { id: "tunda", labelKey: "modules.tunda", icon: "tunda", route: "/app/tunda", status: "available" },
 ];
 
+/** Beranda grouping (UX fix 4): available modules first, then the soon ones; registry order inside each group. */
+export function groupModules(modules: readonly ModuleDef[]): { available: ModuleDef[]; soon: ModuleDef[] } {
+  return {
+    available: modules.filter((m) => m.status === "available"),
+    soon: modules.filter((m) => m.status === "soon"),
+  };
+}
+
 /** A `soon` module opens a Soon_Sheet unless it has no sheet text; Belanja navigates to its page. */
 export function opensSheet(m: ModuleDef): boolean {
   return m.status === "soon" && m.soonKey !== undefined;

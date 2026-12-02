@@ -13,6 +13,7 @@
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { type ReactNode, useCallback, useEffect, useId, useRef, useState } from "react";
+import { Link } from "react-router";
 
 import { ErrorState, Skeleton } from "../../components/layout";
 import { nameOf, useT } from "../../i18n";
@@ -159,9 +160,18 @@ function NeedsStatus({
   if (phase.kind === "demo") return <DemoStockNote owned={phase.owned} />;
   if (phase.kind === "done") {
     return (
-      <p role="status" className="text-sm text-ink-soft" data-testid="needs-status">
-        {t("dapur.needs.updated")}
-      </p>
+      <div className="flex flex-wrap items-center gap-x-3" data-testid="needs-status">
+        <p role="status" className="text-sm text-ink-soft">
+          {t("dapur.needs.updated")}
+        </p>
+        <Link
+          to="/app/daftar"
+          className="inline-flex min-h-11 items-center text-sm font-semibold text-brand underline"
+          data-testid="needs-view-list"
+        >
+          {t("dapur.needs.viewList")}
+        </Link>
+      </div>
     );
   }
   if (phase.kind === "error") {

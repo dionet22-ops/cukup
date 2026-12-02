@@ -45,3 +45,7 @@ ruff_out.txt
 size.txt
 build_demo_*.txt
 *_tail.txt
+pytest_*.txt
+bundle_stats.txt
+guard_console.txt
+*_output.txt

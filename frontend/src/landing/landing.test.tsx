@@ -54,13 +54,18 @@ describe("routing", () => {
 });
 
 describe("landing content", () => {
-  it("shows nine tiles, six why points, eleven micro-app tiles and the fictional-household footer", async () => {
+  it("shows ten tiles, six why points, eleven micro-app tiles and the fictional-household footer", async () => {
     configureApi({ fetch: liveFetch(), offlineOnly: false });
     const { container } = renderApp("/");
     await screen.findByRole("heading", { level: 1, name: "Downgrade the bill, not your life." });
 
     const overview = container.querySelector("#overview") as HTMLElement;
-    expect(overview.querySelectorAll(".rounded-tile")).toHaveLength(9);
+    expect(overview.querySelectorAll(".rounded-tile")).toHaveLength(10);
+    // Super app story: no Market Radar, Dompet, Tunda-hours or PWA claim tiles.
+    for (const old of ["Market Radar", "Dompet", "Install on your phone", "PWA"]) {
+      expect(overview.textContent ?? "").not.toContain(old);
+    }
+    expect(overview.textContent ?? "").toContain("Coming soon");
 
     const why = container.querySelector("#why") as HTMLElement;
     expect(within(why).getAllByRole("listitem")).toHaveLength(6);

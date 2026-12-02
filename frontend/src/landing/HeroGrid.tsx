@@ -1,21 +1,27 @@
-/** The nine bento tiles of the landing page (bento-ui Requirements 6.2 to 6.4). */
+/**
+ * The ten bento tiles of the landing page (bento-ui Requirements 6.2 to 6.4, updated for the super
+ * app story). Every rupiah and percent comes from the Demo_Bundle through `useLandingData`; the
+ * module tiles carry words only.
+ */
 
 import { BentoGrid } from "../components/bento/BentoGrid";
 import { Island } from "../components/bento/Island";
 import { Tile } from "../components/bento/Tile";
-import { DeltaText, HoursText, MoneyText } from "../components/money";
+import { DeltaText, MoneyText } from "../components/money";
 import { Badge } from "../components/SourceBadge";
 import { periodLabel } from "../i18n";
-import { direction } from "../lib/money";
 import { Pending, toneClass } from "./parts";
 import type { LandingData } from "./useLandingData";
 
+/** Dish shown on the Dapur tile when the bundle ranks it; otherwise the first ranked dish. */
+const DAPUR_TILE_DISH = "telur_balado";
+
 export function HeroGrid({ data }: { data: LandingData }) {
-  const { profile, movers, plan, topDish, delta, room, hours, commodities } = data;
+  const { profile, movers, plan, topDish, delta, dishes, commodities } = data;
   const commodityName = (id: string) => commodities.find((c) => c.id === id)?.name_en ?? id;
-  const topMover = movers?.market.movers[0] ?? null;
   const firstChange = plan?.plan.changes[0] ?? null;
   const drivers = delta?.delta.drivers.slice(0, 3) ?? [];
+  const cookDish = dishes.find((d) => d.recipe_id === DAPUR_TILE_DISH) ?? dishes[0] ?? null;
 
   return (
     <BentoGrid>
@@ -63,17 +69,15 @@ export function HeroGrid({ data }: { data: LandingData }) {
       </Tile>
 
       <Tile variant="colored" color="coral" className="flex flex-col justify-between gap-3">
-        <h2 className="text-lg font-extrabold">Market Radar</h2>
-        {topMover ? (
-          <Island className="whitespace-normal!" dot tone={direction(topMover.impact) === "down" ? "save" : "up"}>
-            {commodityName(topMover.commodity_id)}
-            {topMover.delta_bps ? (
-              <>
-                {" "}
-                <DeltaText value={topMover.delta_bps} kind="percent" className={toneClass(topMover.delta_bps, "dark")} />
-              </>
-            ) : null}
-          </Island>
+        <h2 className="text-lg font-extrabold">Dapur</h2>
+        {cookDish ? (
+          <div>
+            <p className="font-semibold">{cookDish.name_id}</p>
+            <p className="text-2xl font-extrabold">
+              <MoneyText value={cookDish.cost_now} />
+            </p>
+            <p className="text-sm">per family meal</p>
+          </div>
         ) : (
           <Pending />
         )}
@@ -94,34 +98,23 @@ export function HeroGrid({ data }: { data: LandingData }) {
       </Tile>
 
       <Tile variant="colored" color="graphite" className="flex flex-col justify-between gap-3">
-        <h2 className="text-lg font-extrabold">Tunda Dulu</h2>
-        <p className="text-4xl font-extrabold">
-          {hours ? (
-            <>
-              <HoursText value={hours.hours_rounded} /> h
-            </>
-          ) : (
-            <Pending />
-          )}
-        </p>
-        <p className="text-sm">of work for a wishlist item</p>
+        <h2 className="text-lg font-extrabold">Daftar</h2>
+        <p className="text-sm">One needs list, not a cart.</p>
       </Tile>
 
       <Tile variant="colored" color="green" className="flex flex-col justify-between gap-3">
-        <h2 className="text-lg font-extrabold">Dompet</h2>
-        {room ? (
-          <Island className="whitespace-normal!" dot tone="save">
-            <MoneyText value={room.breathing_room.remaining} /> free
-          </Island>
-        ) : (
-          <Pending />
-        )}
-        <p className="text-sm">money left after the plan</p>
+        <h2 className="text-lg font-extrabold">Tunda</h2>
+        <p className="text-sm">7-day wait before buying.</p>
       </Tile>
 
       <Tile span={2} className="flex flex-col gap-2">
-        <h2 className="text-lg font-extrabold">Install on your phone</h2>
-        <p className="text-sm text-ink-soft">Cukup is a PWA. Add it to your home screen and open it at the market, one-handed.</p>
+        <h2 className="text-lg font-extrabold">Barangku &amp; Jual</h2>
+        <p className="text-sm text-ink-soft">Pass on what you no longer use. This is a simulation on your device.</p>
+      </Tile>
+
+      <Tile span={4} className="flex flex-col gap-2 opacity-70">
+        <h2 className="text-lg font-extrabold">Coming soon</h2>
+        <p className="text-sm text-ink-soft">Belanja, Stok Rumah, Tagihan.</p>
       </Tile>
 
       <Tile span={4} className="flex flex-col gap-3">

@@ -9,7 +9,7 @@ import { useT } from "../i18n";
 import { isOfflineOnlyBuild } from "../lib/api";
 import { languageStore, useLanguage } from "../state/language";
 import { useOffline } from "../state/offline";
-import { useActiveProfile } from "../state/activeSlot";
+import { useActiveProfile, useActiveSlot } from "../state/activeSlot";
 
 export function LangToggle() {
   const t = useT();
@@ -28,8 +28,10 @@ export function LangToggle() {
 
 export function OfflineBanner() {
   const t = useT();
+  const slot = useActiveSlot();
   const offline = useOffline() || isOfflineOnlyBuild();
-  if (!offline) return null;
+  // In the demo the offline note is part of the single demo bar (DemoBadge).
+  if (!offline || slot === "demo") return null;
   return (
     <p role="status" className="flex items-center gap-2 bg-note px-4 py-2 text-sm" data-testid="offline-banner">
       <IconCloudOff width={18} height={18} />

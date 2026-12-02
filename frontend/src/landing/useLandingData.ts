@@ -10,17 +10,12 @@ import { useMemo } from "react";
 import {
   getCommodities,
   getDemoHousehold,
-  postBreathingRoom,
   postDelta,
-  postHoursOfWork,
   postMarketMovers,
   postPlan,
   postRanking,
 } from "../lib/api";
 import { type Profile, profileFromDemo } from "../state/profile";
-
-/** Demo wishlist item. Its price is a request input (a fictional stroller), not a computed value. */
-const DEMO_WISH = { id: "demo-stroller", price: 3_500_000 } as const;
 
 function need<T>(value: T | null | undefined): T {
   if (value === null || value === undefined) throw new Error("query ran before its input was ready");
@@ -52,24 +47,11 @@ export function useLandingData() {
     enabled: ready,
   });
   const topDish = ranking.data?.data.ranked[0] ?? null;
+  const dishes = ranking.data?.data.ranked ?? [];
   const delta = useQuery({
     queryKey: ["landing", "delta", profile, topDish?.recipe_id],
     queryFn: () => postDelta(need(profile), need(topDish).recipe_id),
     enabled: ready && topDish !== null,
-  });
-  const planTotal = plan.data?.data.plan.total ?? null;
-  const room = useQuery({
-    queryKey: ["landing", "room", profile, planTotal],
-    queryFn: () => postBreathingRoom(need(profile), need(planTotal)),
-    enabled: ready && planTotal !== null && profile.income !== null && profile.installments !== null,
-  });
-  const hours = useQuery({
-    queryKey: ["landing", "hours", profile],
-    queryFn: () => {
-      const p = need(profile);
-      return postHoursOfWork(need(p.income).low, p.workHoursPerMonth, [DEMO_WISH]);
-    },
-    enabled: ready && profile.income !== null,
   });
 
   return {
@@ -78,9 +60,8 @@ export function useLandingData() {
     movers: movers.data?.data ?? null,
     plan: plan.data?.data ?? null,
     topDish,
+    dishes,
     delta: delta.data?.data ?? null,
-    room: room.data?.data ?? null,
-    hours: hours.data?.data.results[0]?.hours ?? null,
   };
 }
 

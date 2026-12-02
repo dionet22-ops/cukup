@@ -270,13 +270,13 @@ Checkpoints are the last sub-task of a group and are not scheduled in the depend
     - Belanja route and old cart or checkout paths show the closed page. A Wishlist_Item saves with no link. An invalid link shows an inline error and keeps the input.
     - _Requirements: 20.3_
 
-- [ ] 10. Final verification and report
-  - [ ] 10.1 Run the full verification set
+- [x] 10. Final verification and report
+  - [x] 10.1 Run the full verification set
     - Run each command in its own call: `python scripts/hooks/engine_guard.py` (read `test_output.txt`), `npx.cmd vitest run`, `npm.cmd run lint`, `npm.cmd run build`, `npm.cmd run build:demo`, `npx.cmd playwright test`. Ruff via `uv run ruff check .` and `uv run ruff format --check .` in `backend`.
     - Record the exact command and reason for any command that cannot run. Do not start servers from the agent; if Playwright needs a running server, tell Dion the command instead and record "e2e not run".
     - _Requirements: 20.1, 20.6_
 
-  - [ ] 10.2 Write the final report
+  - [x] 10.2 Write the final report
     - Append to `docs/HACKATHON_LOG.md` a dated entry with: changes, files changed, results of backend tests, Vitest, lint, build, build:demo and e2e, and the precise list of what still needs backend or API work (marketplace backend for Jual & Berbagi, Stok Rumah engine, Tagihan, store catalogue and partner APIs, actual-spend sync). Summarise the same in the chat.
     - _Requirements: 20.5_
 ## Notes

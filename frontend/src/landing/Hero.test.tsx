@@ -24,7 +24,7 @@ describe("Hero (polish-v2 8.1)", () => {
     expect(screen.getByRole("heading", { level: 1, name: "Downgrade the bill, not your life." })).toBeInTheDocument();
     expect(
       screen.getByText(
-        "See how food prices change your family's meals. Choose one practical swap and update your shopping list.",
+        "One family app for living on enough: plan meals, keep one needs list, wait before you buy, pass on what you no longer use.",
       ),
     ).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Try the demo family" })).toBeInTheDocument();

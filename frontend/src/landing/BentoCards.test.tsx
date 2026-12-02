@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 
 import { configureApi } from "../lib/api";
 import { formatRupiah } from "../lib/format";
-import { moversResponse, planResponse } from "../lib/schemas";
+import { moversResponse, planResponse, rankingResponse } from "../lib/schemas";
 import { bundleIndex, bundleJson, jsonResponse, liveFetch } from "../test/bundle";
 import { BentoCards, BUNDLE_UNAVAILABLE_MESSAGE } from "./BentoCards";
 
@@ -38,7 +38,11 @@ describe("BentoCards", () => {
     const cards = screen.getAllByRole("article");
     expect(cards).toHaveLength(4);
     const titles = cards.map((c) => within(c).getByRole("heading", { level: 3 }).textContent);
-    expect(titles).toEqual(["Monthly impact", "Why it changed", "One change to consider", "Ready for the week"]);
+    expect(titles).toEqual(["Monthly impact", "Why it changed", "One change to consider", "Cost per cook"]);
+    // The cost-per-cook value is the engine's `cost_now` of the ranked dish in the bundle.
+    const ranked = rankingResponse.parse(bundleFor("/api/v1/dishes/ranking")).ranked;
+    const dish = ranked.find((r) => r.recipe_id === "telur_balado") ?? ranked[0]!;
+    expect(within(cards[3]!).getByText(formatRupiah(dish.cost_now, "plain"))).toBeInTheDocument();
     expect(await within(cards[2]!).findByText("Potential monthly savings")).toBeInTheDocument();
     expect(within(cards[2]!).getByText(savings)).toBeInTheDocument();
     expect(screen.queryByText(BUNDLE_UNAVAILABLE_MESSAGE)).toBeNull();
