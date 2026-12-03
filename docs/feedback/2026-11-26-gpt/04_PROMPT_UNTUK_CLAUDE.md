@@ -1,7 +1,7 @@
 # Prompt siap ditempel
 
 Saya ingin kamu memperbaiki Cukup berdasarkan folder:
-C:\Users\CSP001\Documents\Codex\2026-11-24\new-chat\cukup-claude-handoff-2026-11-26
+<local handoff folder>
 
 Baca seluruh Markdown mulai dari 00_START_HERE.md. Jika path tidak dapat diakses, minta saya mengunggah folder/ZIP; jangan mengarang isinya.
 
