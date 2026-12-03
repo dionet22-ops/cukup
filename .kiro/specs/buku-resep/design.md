@@ -50,3 +50,21 @@ becomes "Ada" / "Have it" (aria "Ada: {name}") to match the design; stock-confir
 - Vitest: `DapurResep.test.tsx`, `ResepDetail.test.tsx`, `ModeMasak.test.tsx`,
   `TambahJadwal.test.tsx`, api offline-409 test; updated Dapur/Minggu/screens/audit/link tests.
 - e2e (written, not run): `buku-resep.spec.ts`, smoke update.
+
+# Batch B design notes
+
+- `components/ui.tsx`: `Card`, `Tabs`, `StatCard`, `SectionTitle`. `Dapur` uses `Tabs` with
+  `idPrefix="dapur"`, so ids stay `dapur-tab-<id>` / `dapur-panel-<id>`.
+- `app/todayMeals.ts`: `useTodayMeals(profile)` returns loading / error / empty / ready and the meals
+  of today (Saved_Schedule or plan). `Beranda` hero and `TodayMenu` both call it (React Query dedupes).
+  `useDishRanking(profile, enabled)` gained an `enabled` flag so the saved-schedule path does not fetch
+  the plan or the ranking.
+- Pick mode: `SlotCard` empty state links to `?tab=resep&pick=<date>:<meal>`; `Dapur` parses it with
+  `pickFromParam`; `DapurResep` renders cards as buttons and writes the draft with `setSlot`, then
+  navigates to `?tab=jadwal&day=<date>`. "Ganti menu" still opens `DishPickerSheet`.
+- `lib/proportion.ts` (only `lib` unwraps money): `impactWidths`, `segmentWidths`, `barWhole`. Layout
+  ratios only, no figure is derived from them. `lib/coolingOff.ts` gained `waitProgress`.
+- `BulanIni` swap card reuses the Rencana rules (`swaps.ts`, `decisionCard.ts`); it replaces the two
+  money cards, which stay on Uang.
+- `MetricCards`: `CookingBudgetCard` is the envelope card (peach and a swap link when short),
+  `HouseholdCard` carries the bar and the legend.

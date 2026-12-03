@@ -9,9 +9,9 @@ So I built **Cukup** ("enough" in Indonesian), a family super app for living on 
 - Tunda: wait 7 days before an impulse buy
 - Barangku: pass on what the kids outgrew
 
-One rule shaped everything: **the AI never calculates money.** Every rupiah comes from a deterministic engine with 460 backend and 1,095 frontend tests, including property-based tests that prove, for example, that a draft never leaks into the saved plan and a resale listing is never counted as income.
+One rule shaped everything: **the AI never calculates money.** Every rupiah comes from a deterministic engine with 462 backend and 1,402 frontend tests, including property-based tests that prove, for example, that a draft never leaks into the saved plan and a resale listing is never counted as income.
 
-Built spec-first with Kiro (AWS) for the #Kiroween 2026 hackathon: 5 specs, hooks that run tests and scan for secrets on every save, and steering rules the agent can't override.
+Built spec-first with Kiro (AWS) for the #Kiroween 2026 hackathon: 6 specs, hooks that run tests and scan for secrets on every save, and steering rules the agent can't override.
 
 Try the demo family (fictional data, no login): {LIVE_URL}
 

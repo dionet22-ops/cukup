@@ -8,32 +8,8 @@ import { auditStore, recordAudit } from "../state/audit";
 import { useLanguage } from "../state/language";
 import { IconCloudOff } from "./icons";
 
-export function Card({
-  title,
-  action,
-  children,
-  className = "",
-  headingLevel = 2,
-}: {
-  title?: ReactNode;
-  action?: ReactNode;
-  children: ReactNode;
-  className?: string;
-  headingLevel?: 2 | 3;
-}) {
-  const Heading = headingLevel === 2 ? "h2" : "h3";
-  return (
-    <section className={`rounded-2xl border border-line bg-card p-4 shadow-sm ${className}`}>
-      {title || action ? (
-        <div className="mb-3 flex items-start justify-between gap-2">
-          {title ? <Heading className="text-lg font-semibold">{title}</Heading> : <span />}
-          {action}
-        </div>
-      ) : null}
-      {children}
-    </section>
-  );
-}
+/** The shared surface lives in `ui.tsx` (buku-resep batch B); re-exported for existing imports. */
+export { Card } from "./ui";
 
 export function Skeleton({ lines = 3 }: { lines?: number }) {
   const t = useT();

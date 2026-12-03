@@ -99,17 +99,20 @@ describe("SlotCard states", () => {
     expect(await within(slot).findByText("Telur Balado")).toBeInTheDocument();
     expect(within(slot).getByTestId("portions-value")).toHaveTextContent("2× porsi keluarga");
     expect(await within(slot).findByText("Rp 20.000")).toBeInTheDocument();
-    const link = within(slot).getByRole("link", { name: /^Lihat bahan/ });
+    const link = within(slot).getByRole("link", { name: /^Lihat resep/ });
     expect(link).toHaveAttribute("href", "/app/hidangan/telur_balado?portions=2&slot=2026-11-23:siang");
     expect(within(slot).getByRole("button", { name: /^Ganti menu/ })).toBeInTheDocument();
   });
 
-  it('empty: shows "Pilih menu"', async () => {
+  it('empty: a dashed card with "Pilih dari Buku Resep" that opens the Resep tab in pick mode', async () => {
     setup();
     renderDapur();
     const slot = await screen.findByTestId("slot-2026-11-23-pagi");
-    expect(within(slot).getByRole("button", { name: /^Pilih menu/ })).toHaveTextContent("Pilih menu");
-    expect(within(slot).queryByRole("link")).toBeNull();
+    const link = within(slot).getByRole("link", { name: /^Pilih dari Buku Resep/ });
+    expect(link).toHaveTextContent("Pilih dari Buku Resep");
+    expect(link).toHaveAttribute("href", "/app/dapur?tab=resep&pick=2026-11-23:pagi");
+    expect(within(slot).queryByRole("link", { name: /^Lihat resep/ })).toBeNull();
+    expect(within(slot).queryByRole("button")).toBeNull();
   });
 
   it('incomplete: shows "Estimasi belum lengkap" and never zero', async () => {
@@ -134,27 +137,54 @@ describe("empty week actions", () => {
   });
 });
 
-describe("dish picker", () => {
-  it("selects a dish into the draft of the slot and closes", async () => {
+describe("pick mode from an empty slot", () => {
+  it("opens the Resep tab for that slot, fills the draft with the chosen recipe and returns to Jadwal", async () => {
     setup();
     renderDapur();
-    await userEvent.click(await screen.findByRole("button", { name: "Pilih menu, Pagi" }));
-    const dialog = await screen.findByRole("dialog");
-    expect(within(dialog).getByRole("searchbox")).toHaveFocus();
-    await userEvent.click(await within(dialog).findByTestId("pick-ayam_goreng_bumbu_kuning"));
+    await userEvent.click(await screen.findByRole("link", { name: "Pilih dari Buku Resep, Pagi" }));
+    expect(await screen.findByTestId("resep-pick-banner")).toHaveTextContent("Memilih resep untuk Pagi, Senin, 23 November");
+    await userEvent.click(await screen.findByTestId("resep-card-ayam_goreng_bumbu_kuning"));
 
-    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(await screen.findByTestId("day-view")).toBeInTheDocument();
     expect(scheduleStore.get().draft).toEqual([
       { date: "2026-11-23", meal: "pagi", recipeId: "ayam_goreng_bumbu_kuning", portions: 1 },
     ]);
     expect(scheduleStore.get().saved).toEqual([]);
     expect(within(screen.getByTestId("slot-2026-11-23-pagi")).getByText("Ayam Goreng Bumbu Kuning")).toBeInTheDocument();
+    expect(screen.getByTestId("draft-bar")).toBeInTheDocument();
+  });
+
+  it("Batal goes back to Jadwal and leaves the schedule alone", async () => {
+    setup();
+    renderDapur();
+    await userEvent.click(await screen.findByRole("link", { name: "Pilih dari Buku Resep, Malam" }));
+    await userEvent.click(await screen.findByRole("link", { name: "Batal" }));
+    expect(await screen.findByTestId("day-view")).toBeInTheDocument();
+    expect(scheduleStore.get().draft).toBeNull();
+  });
+});
+
+describe("dish picker", () => {
+  it("selects a dish into the draft of the slot and closes", async () => {
+    setup();
+    saveSchedule([SLOT]);
+    renderDapur();
+    await userEvent.click(await screen.findByRole("button", { name: /^Ganti menu/ }));
+    const dialog = await screen.findByRole("dialog");
+    expect(within(dialog).getByRole("searchbox")).toHaveFocus();
+    await userEvent.click(await within(dialog).findByTestId("pick-ayam_goreng_bumbu_kuning"));
+
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(scheduleStore.get().draft).toEqual([{ ...SLOT, recipeId: "ayam_goreng_bumbu_kuning" }]);
+    expect(scheduleStore.get().saved).toEqual([SLOT]);
+    expect(within(screen.getByTestId("slot-2026-11-23-siang")).getByText("Ayam Goreng Bumbu Kuning")).toBeInTheDocument();
   });
 
   it("closes on Escape and returns focus to the opener", async () => {
     setup();
+    saveSchedule([SLOT]);
     renderDapur();
-    const opener = await screen.findByRole("button", { name: "Pilih menu, Malam" });
+    const opener = await screen.findByRole("button", { name: /^Ganti menu/ });
     opener.focus();
     await userEvent.click(opener);
     await screen.findByRole("dialog");
@@ -277,8 +307,8 @@ describe("draft editor", () => {
     setup({ missing: ["ayam_goreng_bumbu_kuning"] });
     saveSchedule([SLOT]);
     renderDapur();
-    await userEvent.click(await screen.findByRole("button", { name: "Pilih menu, Pagi" }));
-    await userEvent.click(await screen.findByTestId("pick-ayam_goreng_bumbu_kuning"));
+    await userEvent.click(await screen.findByRole("link", { name: "Pilih dari Buku Resep, Pagi" }));
+    await userEvent.click(await screen.findByTestId("resep-card-ayam_goreng_bumbu_kuning"));
     const bar = await screen.findByTestId("draft-bar");
     expect(await within(bar).findByTestId("draft-missing")).toHaveTextContent(
       "Estimasi belum lengkap. Harga belum ada untuk: Ayam Goreng Bumbu Kuning",

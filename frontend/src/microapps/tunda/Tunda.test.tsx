@@ -109,6 +109,37 @@ describe("Tunda screen", () => {
     expect(wishlistStore.get()).toEqual([]);
   });
 
+  it("buku-resep B: status counters, a progress bar while waiting and the three choices when ready", async () => {
+    const DAY = 86_400_000;
+    setup(demoProfile());
+    wishlistStore.set([
+      { id: "a", name: "Rice cooker", price: 450000, createdAt: new Date().toISOString(), status: "cooling" },
+      { id: "b", name: "Sepatu sekolah", price: 300000, createdAt: new Date(Date.now() - 8 * DAY).toISOString(), status: "cooling" },
+      { id: "c", name: "Kipas angin", price: 200000, createdAt: new Date().toISOString(), status: "dropped" },
+    ]);
+    renderApp("/app/tunda");
+    expect(await screen.findByTestId("tunda-stat-waiting")).toHaveTextContent(/^1\s*menunggu$/);
+    expect(screen.getByTestId("tunda-stat-ready")).toHaveTextContent(/^1\s*siap diputuskan$/);
+    expect(screen.getByTestId("tunda-stat-dropped")).toHaveTextContent(/^1\s*tidak jadi$/);
+
+    const waiting = within(screen.getByRole("heading", { level: 3, name: "Rice cooker" }).closest("section") as HTMLElement);
+    expect(waiting.getByTestId("tunda-status")).toHaveTextContent("Masa tunggu");
+    expect(waiting.getByRole("progressbar", { name: "Masa tunggu 7 hari" })).toHaveAttribute("aria-valuenow", "0");
+    expect(waiting.queryByRole("button", { name: "Tetap rencanakan" })).toBeNull();
+
+    const ready = within(screen.getByRole("heading", { level: 3, name: "Sepatu sekolah" }).closest("section") as HTMLElement);
+    expect(ready.getByTestId("tunda-status")).toHaveTextContent("Siap dipertimbangkan");
+    expect(ready.queryByRole("progressbar")).toBeNull();
+    for (const label of ["Tetap rencanakan", "Tunda lagi", "Tidak jadi"]) {
+      expect(ready.getByRole("button", { name: label })).toBeInTheDocument();
+    }
+
+    await userEvent.click(ready.getByRole("button", { name: "Tidak jadi" }));
+    expect(wishlistStore.get().find((i) => i.id === "b")?.status).toBe("dropped");
+    expect(screen.getByTestId("tunda-stat-ready")).toHaveTextContent(/^0\s*siap diputuskan$/);
+    expect(screen.getByTestId("tunda-stat-dropped")).toHaveTextContent(/^2\s*tidak jadi$/);
+  });
+
   it("13.8: each item shows its wait end date", async () => {
     setup(demoProfile());
     wishlistStore.set([{ id: "a", name: "Kereta bayi", price: 3500000, createdAt: new Date(2026, 10, 26, 10).toISOString() }]);

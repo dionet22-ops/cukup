@@ -235,7 +235,7 @@ describe("static demo build and drafts", () => {
 });
 
 describe("static demo build: filling an empty slot", () => {
-  it('"Pilih menu" on an empty Pagi slot shows the Engine draft impact from the bundle and saves offline', async () => {
+  it('"Pilih dari Buku Resep" on an empty Pagi slot shows the Engine draft impact from the bundle and saves offline', async () => {
     configureApi({ fetch: offlineFetch(), offlineOnly: true });
     enterDemo(demoProfile(), extras);
     const saved = extras.schedule ?? [];
@@ -246,10 +246,10 @@ describe("static demo build: filling an empty slot", () => {
       await within(screen.getByTestId("num-plan")).findByText(formatRupiah(rupiahFromApi(before.total)), { exact: false }),
     ).toBeInTheDocument();
 
-    await userEvent.click(within(empty).getByRole("button", { name: /^Pilih menu/ }));
-    const picker = await screen.findByTestId("dish-picker");
-    await userEvent.click(await within(picker).findByTestId("pick-sayur_asam"));
-    expect(screen.queryByTestId("dish-picker")).toBeNull();
+    // The empty slot opens the Resep tab in pick mode; the recipe grid comes from the bundle too.
+    await userEvent.click(within(empty).getByRole("link", { name: /^Pilih dari Buku Resep/ }));
+    await userEvent.click(await screen.findByTestId("resep-card-sayur_asam"));
+    expect(screen.queryByTestId("resep-pick-banner")).toBeNull();
 
     const draft = activeScheduleStore().get().draft ?? [];
     expect(draft).toHaveLength(15);

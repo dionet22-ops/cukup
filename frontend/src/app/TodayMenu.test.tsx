@@ -1,7 +1,7 @@
 /** superapp-v1 task 1.6: "Menu hari ini", the sell card and section isolation (Requirements 3.1-3.7). */
 
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen, within } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -75,6 +75,47 @@ describe("Menu hari ini", () => {
     const section = within(await screen.findByRole("region", { name: "Menu hari ini" }));
     expect(await section.findByText("Estimasi belum lengkap", {}, { timeout: 5000 })).toBeInTheDocument();
     expect(section.queryByText(/Rp\s?0(?!\d)/)).toBeNull();
+  });
+});
+
+describe("Hero card (buku-resep batch B)", () => {
+  it("shows today's first meal with its name and the Engine cost, and the same meal leads the list", async () => {
+    configureApi({ fetch: liveFetch(), offlineOnly: false });
+    profileStore.set(demoProfile());
+    renderBeranda();
+    const hero = within(await screen.findByTestId("beranda-hero-meal", {}, { timeout: 5000 }));
+    expect(hero.getByTestId("hero-cost")).toHaveTextContent(formatRupiah(rupiahFromApi(day0[0]?.cost ?? 0)));
+    expect(hero.getByText("Menu hari ini · Masak ke-1")).toBeInTheDocument();
+    expect(hero.getByRole("link", { name: "Buka Dapur" })).toHaveAttribute("href", "/app/dapur");
+
+    const dish = hero.getByTestId("hero-dish");
+    await waitFor(() => expect(dish.textContent).not.toBe(day0[0]?.recipe_id));
+    const list = within(screen.getByRole("region", { name: "Menu hari ini" }));
+    expect(list.getAllByRole("article")[0]).toHaveTextContent(dish.textContent ?? "");
+  });
+
+  it("an unpriced first meal shows 'Estimasi belum lengkap' on the hero, never zero", async () => {
+    const rankingKey = favoritesRankingKey();
+    const ranking = bundleJson(rankingKey) as { unpriced: unknown[] };
+    const withUnpriced = {
+      ...ranking,
+      unpriced: [{ recipe_id: day0[0]?.recipe_id ?? "", name_id: "X", name_en: "X", commodity_ids: ["kecap_manis"] }],
+    };
+    configureApi({
+      fetch: liveFetch((key) => (key === rankingKey ? jsonResponse(JSON.stringify(withUnpriced)) : undefined)),
+      offlineOnly: false,
+    });
+    profileStore.set(demoProfile());
+    renderBeranda();
+    const hero = within(await screen.findByTestId("beranda-hero-meal", {}, { timeout: 5000 }));
+    expect(await hero.findByText("Estimasi belum lengkap")).toBeInTheDocument();
+    expect(hero.queryByText(/Rp\s?0(?!\d)/)).toBeNull();
+  });
+
+  it("without a profile it keeps the generic hero with the one action", () => {
+    renderBeranda();
+    expect(screen.queryByTestId("beranda-hero-meal")).toBeNull();
+    expect(screen.getByRole("link", { name: "Buka Dapur" })).toHaveAttribute("href", "/app/dapur");
   });
 });
 

@@ -9,27 +9,52 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { Link } from "react-router";
+import { Link, useNavigate } from "react-router";
 
 import { DishImage } from "../../components/DishImage";
 import { HargaSheet } from "../../components/HargaSheet";
 import { ErrorState, Skeleton } from "../../components/layout";
 import { DeltaChip, MoneyText } from "../../components/money";
-import { type MessageKey, nameOf, periodLabel, translate, useT } from "../../i18n";
+import { Card } from "../../components/ui";
+import { type MessageKey, type Translate, nameOf, periodLabel, translate, useT } from "../../i18n";
 import { getCommodities, getRecipes, postRecipeBook } from "../../lib/api";
-import { formatRupiah } from "../../lib/format";
+import { formatRupiah, type Lang } from "../../lib/format";
+import { weekOf } from "../../lib/week";
+import { activeScheduleStore, useActiveSchedule } from "../../state/activeSlot";
 import { useLanguage } from "../../state/language";
 import type { Profile } from "../../state/profile";
+import { type Meal, setSlot, visibleSlots } from "../../state/schedule";
 import { cardModels, missingSummary, type RecipeCardModel } from "./recipeBook";
+
+/** "Selasa, 3 November" for a pick-mode banner. Calendar formatting only. */
+function dayLabelOf(lang: Lang, iso: string, t: Translate): string {
+  const weekday = t(`weekday.long.${weekOf(iso).indexOf(iso)}` as MessageKey);
+  return `${weekday}, ${Number(iso.slice(8, 10))} ${translate(lang, `month.${iso.slice(5, 7)}` as MessageKey)}`;
+}
 
 const CARD =
   "flex flex-col overflow-hidden rounded-[20px] bg-card text-ink shadow-[0_1px_2px_rgba(11,12,16,.06),0_6px_18px_rgba(11,12,16,.06)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2";
 const CHIP_INCOMPLETE = "self-start rounded-full bg-badge-reference-bg px-2 py-0.5 text-xs font-bold text-badge-reference-fg";
 
-export function DapurResep({ profile }: { profile: Profile }) {
+export function DapurResep({ profile, pick = null }: { profile: Profile; pick?: { date: string; meal: Meal } | null }) {
   const t = useT();
   const lang = useLanguage();
+  const navigate = useNavigate();
   const [sheetFor, setSheetFor] = useState<string | null>(null);
+  const schedule = useActiveSchedule();
+
+  // Pick mode (buku-resep batch B): the chosen recipe goes into the Draft_Schedule slot, same rule as
+  // "Tambah ke jadwal" (an empty slot gets 1 portion, a filled one keeps its portions). Nothing is saved.
+  const pickMeal = pick ? t(`dapur.meal.${pick.meal}` as MessageKey) : "";
+  const choose = (recipeId: string) => {
+    if (!pick) return;
+    const existing = visibleSlots(schedule).find((s) => s.date === pick.date && s.meal === pick.meal);
+    activeScheduleStore().update((s) =>
+      setSlot(s, { date: pick.date, meal: pick.meal, recipeId, portions: existing?.portions ?? 1 }),
+    );
+    navigate(`/app/dapur?tab=jadwal&day=${pick.date}`);
+  };
+  const pickDay = pick ? dayLabelOf(lang, pick.date, t) : "";
 
   const recipes = useQuery({ queryKey: ["recipes"], queryFn: getRecipes });
   const commodities = useQuery({ queryKey: ["commodities"], queryFn: getCommodities });
@@ -68,6 +93,19 @@ export function DapurResep({ profile }: { profile: Profile }) {
         ) : null}
       </div>
 
+      {pick ? (
+        <Card tone="sage" className="flex flex-col gap-1.5" data-testid="resep-pick-banner">
+          <p className="text-sm font-extrabold text-green-deep">{t("dapur.pick.banner", { meal: pickMeal, day: pickDay })}</p>
+          <p className="text-xs text-ink-soft">{t("dapur.pick.note")}</p>
+          <Link
+            to={`/app/dapur?tab=jadwal&day=${pick.date}`}
+            className="inline-flex min-h-11 items-center self-start rounded-xl border border-edge bg-card px-4 text-sm font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+          >
+            {t("dapur.pick.cancel")}
+          </Link>
+        </Card>
+      ) : null}
+
       {recipes.isPending ? <Skeleton lines={4} /> : null}
       {recipes.isError ? <ErrorState error={recipes.error} onRetry={() => void recipes.refetch()} /> : null}
       {book.isError ? <ErrorState error={book.error} onRetry={() => void book.refetch()} /> : null}
@@ -76,7 +114,13 @@ export function DapurResep({ profile }: { profile: Profile }) {
         <ul className="grid grid-cols-2 gap-3" data-testid="resep-grid">
           {cards.map((card) => (
             <li key={card.recipe.id} className="flex">
-              <RecipeCard card={card} commodityName={commodityName} lower={lower} />
+              <RecipeCard
+                card={card}
+                commodityName={commodityName}
+                lower={lower}
+                onPick={pick ? () => choose(card.recipe.id) : undefined}
+                pickMealLabel={pickMeal}
+              />
             </li>
           ))}
         </ul>
@@ -130,29 +174,30 @@ function RecipeCard({
   card,
   commodityName,
   lower,
+  onPick,
+  pickMealLabel,
 }: {
   card: RecipeCardModel;
   commodityName: (id: string) => string;
   lower: (s: string) => string;
+  /** Pick mode: the whole card is a button that fills the chosen slot instead of opening the detail page. */
+  onPick?: () => void;
+  pickMealLabel?: string;
 }) {
   const t = useT();
   const lang = useLanguage();
   const name = nameOf(lang, card.recipe);
   const teaser = card.teaserIds.map((id, i) => (i === 0 ? commodityName(id) : lower(commodityName(id)))).join(" · ");
-  const label =
-    card.cost.kind === "cost"
+  const label = onPick
+    ? t("dapur.pick.cardAria", { name, meal: pickMealLabel ?? "" })
+    : card.cost.kind === "cost"
       ? t("resep.cardAria", { name, amount: formatRupiah(card.cost.costNow) })
       : card.cost.kind === "missing"
         ? t("resep.cardAriaMissing", { name })
         : name;
 
-  return (
-    <Link
-      to={`/app/hidangan/${encodeURIComponent(card.recipe.id)}`}
-      aria-label={label}
-      className={`${CARD} w-full`}
-      data-testid={`resep-card-${card.recipe.id}`}
-    >
+  const body = (
+    <>
       <DishImage
         recipeId={card.recipe.id}
         tags={card.recipe.tags}
@@ -184,6 +229,27 @@ function RecipeCard({
           {teaser}
         </span>
       </span>
+    </>
+  );
+
+  return onPick ? (
+    <button
+      type="button"
+      onClick={onPick}
+      aria-label={label}
+      className={`${CARD} w-full text-left`}
+      data-testid={`resep-card-${card.recipe.id}`}
+    >
+      {body}
+    </button>
+  ) : (
+    <Link
+      to={`/app/hidangan/${encodeURIComponent(card.recipe.id)}`}
+      aria-label={label}
+      className={`${CARD} w-full`}
+      data-testid={`resep-card-${card.recipe.id}`}
+    >
+      {body}
     </Link>
   );
 }

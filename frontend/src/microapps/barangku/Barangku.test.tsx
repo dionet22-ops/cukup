@@ -34,6 +34,24 @@ describe("Barangku list", () => {
     expect((screen.getByLabelText("Nama barang") as HTMLInputElement).value).toBe("");
   });
 
+  it("buku-resep B: each item is a card with a Tawarkan link; an offered item has none", async () => {
+    barangkuStore.set([
+      { id: "i1", name: "Stroller bayi", createdAt: "2026-11-01T00:00:00.000Z" },
+      { id: "i2", name: "Sepeda anak", createdAt: "2026-11-01T00:00:00.000Z" },
+    ]);
+    listingsStore.set([
+      { id: "l1", itemId: "i2", kind: "gratis", priceRp: null, condition: "baik", photoId: null, status: "terbit" },
+    ]);
+    renderApp("/app/barangku");
+    const list = within(await screen.findByRole("region", { name: "Barang di perangkat ini" }));
+    const first = within(list.getByText("Stroller bayi").closest("article") as HTMLElement);
+    expect(first.getByRole("link", { name: "Tawarkan Stroller bayi" })).toHaveAttribute("href", "/app/jual?item=i1");
+    expect(first.getByText("Belum ditawarkan")).toBeInTheDocument();
+    const offered = within(list.getByText("Sepeda anak").closest("article") as HTMLElement);
+    expect(offered.queryByRole("link")).toBeNull();
+    expect(offered.getByText("Terbit (simulasi)")).toBeInTheDocument();
+  });
+
   it("rejects an empty name with an inline error and stores nothing", async () => {
     renderApp("/app/barangku");
     await userEvent.click(await screen.findByRole("button", { name: "Tambah" }));
@@ -110,6 +128,28 @@ describe("Jual & Berbagi flow", () => {
     expect(listingsStore.get()[0]?.status).toBe("diserahkan");
     expect(screen.getByText(/Tidak ada uang atau pembayaran yang tercatat/)).toBeInTheDocument();
     expect(screen.queryByText(/diterima:|Rp\s?150\.000 diterima|pendapatan/i)).toBeNull();
+  });
+
+  it("buku-resep B: the preview and the published list show the Terbit → Dipesan → Diserahkan strip and no payment", async () => {
+    seed();
+    renderApp("/app/jual?item=i1");
+    expect(await screen.findByText("Langkah 1 dari 4")).toBeInTheDocument();
+    await userEvent.click(await screen.findByRole("button", { name: "Lanjut" }));
+    await userEvent.click(screen.getByRole("radio", { name: "Gratis" }));
+    await userEvent.click(screen.getByRole("button", { name: "Lanjut" }));
+    await userEvent.click(screen.getByRole("button", { name: "Lanjut" }));
+
+    const previewFlow = within(screen.getByTestId("listing-flow"));
+    expect(previewFlow.getAllByRole("listitem").map((li) => li.textContent)).toEqual(["Terbit", "Dipesan", "Diserahkan"]);
+    expect(previewFlow.getByText("Terbit")).toHaveAttribute("aria-current", "step");
+    expect(previewFlow.getByText("Tidak ada pembayaran yang tercatat di Cukup.")).toBeInTheDocument();
+    expect(screen.getByText("Contoh · simulasi")).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole("button", { name: "Terbitkan" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Tandai dipesan: Stroller bayi" }));
+    const flow = within(screen.getByTestId("listing-flow"));
+    expect(flow.getByText("Dipesan")).toHaveAttribute("aria-current", "step");
+    expect(flow.getByText("Terbit")).not.toHaveAttribute("aria-current");
   });
 
   it("Gratis shows no price field and stores no price", async () => {

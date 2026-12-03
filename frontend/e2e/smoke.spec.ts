@@ -150,8 +150,8 @@ test("demo family: edit the Dapur schedule as a draft, save it, Daftar follows",
   const slot = page.getByTestId("slot-2026-11-03-siang");
   await expect(slot.getByTestId("slot-family")).toContainText("1× porsi keluarga");
 
-  // "Lihat bahan" shows the ingredient list of that dish.
-  await slot.getByRole("link", { name: /^Lihat bahan/ }).click();
+  // "Lihat resep" opens the dish detail with its ingredient list.
+  await slot.getByRole("link", { name: /^Lihat resep/ }).click();
   await expect(page).toHaveURL(/\/app\/hidangan\/[^?]+\?portions=1&slot=2026-11-03:siang/);
   await expect(page.getByTestId("ingredient-lines")).toBeVisible();
   await expect(page.getByTestId("ingredient-lines").getByRole("listitem").first()).toBeVisible();

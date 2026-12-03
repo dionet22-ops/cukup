@@ -227,7 +227,7 @@ describe("Dapur week calendar", () => {
     expect(tabs[0]).toHaveAttribute("aria-selected", "true");
     expect(tabs[0]).toHaveAttribute("aria-current", "date");
     expect(tabs[1]).not.toHaveAttribute("aria-current");
-    for (const chip of tabs) expect(chip.className).toContain("min-h-14");
+    for (const chip of tabs) expect(chip.className).toContain("min-h-[60px]");
 
     tabs[0]!.focus();
     await userEvent.keyboard("{ArrowRight}");

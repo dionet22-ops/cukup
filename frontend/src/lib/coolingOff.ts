@@ -20,6 +20,12 @@ export function localDateOf(iso: string): string {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 }
 
+/** Elapsed share of the 7-day wait as a whole percent (0 to 100). Layout only, for the progress bar. */
+export function waitProgress(createdAt: string, now: number): number {
+  const elapsed = COOLING_OFF_DAYS - daysLeft(createdAt, now);
+  return Math.min(100, Math.max(0, Math.floor((elapsed * 100) / COOLING_OFF_DAYS)));
+}
+
 export function daysLeft(createdAt: string, now: number): number {
   const created = Date.parse(createdAt);
   if (Number.isNaN(created)) return 0;

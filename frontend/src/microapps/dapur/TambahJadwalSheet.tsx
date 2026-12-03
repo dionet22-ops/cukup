@@ -26,7 +26,7 @@ const monthName = (lang: Lang, iso: string) => translate(lang, `month.${iso.slic
 const dayNum = (iso: string) => String(Number(iso.slice(8, 10)));
 
 /** "2–8 November 2026", or "30 November – 6 Desember 2026" across months. */
-function weekRange(lang: Lang, days: readonly string[]): string {
+export function weekRange(lang: Lang, days: readonly string[]): string {
   const first = days[0] ?? "";
   const last = days[days.length - 1] ?? first;
   if (first.slice(0, 7) === last.slice(0, 7)) {

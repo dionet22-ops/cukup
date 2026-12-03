@@ -8,7 +8,9 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router";
 
+import { AppIcon } from "../../components/icons";
 import { EmptyState } from "../../components/layout";
+import { Card } from "../../components/ui";
 import { useT } from "../../i18n";
 import { activeListingsStore, useActiveBarangku, useActiveListings } from "../../state/activeSlot";
 import { ListingCard } from "./ListingCard";
@@ -16,6 +18,7 @@ import {
   CONDITIONS,
   LISTING_KINDS,
   type Condition,
+  type Listing,
   type ListingDraft,
   type ListingKind,
   activeListingFor,
@@ -33,6 +36,31 @@ const PRIMARY = `${BUTTON} bg-brand text-brand-ink`;
 const SECONDARY = `${BUTTON} border border-line`;
 
 type PhotoMessage = "type" | "size" | "temp" | null;
+
+const FLOW = ["terbit", "dipesan", "diserahkan"] as const;
+
+/** Terbit → Dipesan → Diserahkan: the steps reached so far are sage. No payment is recorded in Cukup. */
+function FlowStrip({ status }: { status: Listing["status"] }) {
+  const t = useT();
+  const reached = FLOW.indexOf(status);
+  return (
+    <div className="flex flex-col gap-2 rounded-2xl bg-page p-3" data-testid="listing-flow">
+      <b className="text-sm">{t("jual.flow.title")}</b>
+      <ol className="m-0 grid list-none grid-cols-3 gap-1.5 p-0 text-center text-xs font-bold">
+        {FLOW.map((step, i) => (
+          <li
+            key={step}
+            aria-current={i === reached ? "step" : undefined}
+            className={`rounded-[10px] px-1 py-2 ${i <= reached ? "bg-brand-soft text-green-deep" : "bg-card text-ink-soft"}`}
+          >
+            {t(`jual.flow.${step}`)}
+          </li>
+        ))}
+      </ol>
+      <span className="text-xs text-ink-muted">{t("jual.flow.note")}</span>
+    </div>
+  );
+}
 
 export function Jual() {
   const t = useT();
@@ -128,7 +156,7 @@ export function Jual() {
 
   return (
     <div className="space-y-4" data-testid="jual-page">
-      <h1 className="text-2xl font-bold">{t("modules.jual")}</h1>
+      <h1 className="text-[28px] font-extrabold leading-tight">{t("modules.jual")}</h1>
       <SimulationNotice />
 
       {items.length === 0 ? (
@@ -139,9 +167,16 @@ export function Jual() {
           </Link>
         </div>
       ) : (
-        <section className="space-y-4 rounded-3xl bg-card p-4" aria-labelledby="jual-step-title">
-          <p className="text-xs text-ink-soft">{t("jual.step", { n: String(step), total: String(TOTAL_STEPS) })}</p>
-          <h2 id="jual-step-title" className="text-lg font-semibold">
+        <Card className="space-y-4" aria-labelledby="jual-step-title">
+          <div className="flex flex-col gap-2">
+            <p className="text-[13px] font-bold text-ink-muted">{t("jual.step", { n: String(step), total: String(TOTAL_STEPS) })}</p>
+            <div aria-hidden="true" className="grid grid-cols-4 gap-1.5">
+              {Array.from({ length: TOTAL_STEPS }, (_, i) => (
+                <span key={i} className={`h-1.5 rounded-full ${i < step ? "bg-brand" : "bg-[#ECECEF]"}`} />
+              ))}
+            </div>
+          </div>
+          <h2 id="jual-step-title" className="text-lg font-bold">
             {stepTitle}
           </h2>
 
@@ -271,19 +306,28 @@ export function Jual() {
           {step === 4 && chosen ? (
             <div className="space-y-3">
               <h3 className="font-semibold">{t("jual.previewTitle")}</h3>
-              <div className="rounded-2xl border border-line p-3">
-                <ListingCard
-                  itemName={chosen.name}
-                  listing={{
-                    kind: draft.kind,
-                    priceRp: price.ok ? price.priceRp : null,
-                    condition: draft.condition,
-                    photoId: draft.photoId,
-                    status: "terbit",
-                  }}
-                />
+              <div className="overflow-hidden rounded-[20px] border border-line">
+                <div className="relative flex h-24 items-center justify-center bg-peach text-up">
+                  <AppIcon name="barangku" width={44} height={44} />
+                  <span className="absolute left-3 top-3 rounded-full bg-card px-2.5 py-1 text-xs font-extrabold text-ink">
+                    {t("jual.previewBadge")}
+                  </span>
+                </div>
+                <div className="rounded-b-[20px] bg-page p-3">
+                  <ListingCard
+                    itemName={chosen.name}
+                    listing={{
+                      kind: draft.kind,
+                      priceRp: price.ok ? price.priceRp : null,
+                      condition: draft.condition,
+                      photoId: draft.photoId,
+                      status: "terbit",
+                    }}
+                  />
+                </div>
               </div>
               <p className="text-sm text-ink-soft">{t("jual.previewNote")}</p>
+              <FlowStrip status="terbit" />
               {publishError ? (
                 <p role="alert" className="text-sm" data-testid="jual-publish-error">
                   {t(
@@ -323,7 +367,7 @@ export function Jual() {
               </button>
             )}
           </div>
-        </section>
+        </Card>
       )}
 
       {published ? (
@@ -345,8 +389,9 @@ export function Jual() {
               const to = nextStatus(l.status);
               const action = to === "dipesan" ? t("jual.markReserved") : t("jual.markHandedOver");
               return (
-                <li key={l.id} className="space-y-2 rounded-2xl border border-line bg-card p-3">
+                <li key={l.id} className="space-y-3 rounded-[20px] bg-card p-3.5 shadow-[0_1px_2px_rgba(11,12,16,.04),0_6px_18px_rgba(11,12,16,.06)]">
                   <ListingCard itemName={name} listing={l} />
+                  <FlowStrip status={l.status} />
                   {to ? (
                     <button
                       type="button"

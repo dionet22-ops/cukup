@@ -88,3 +88,83 @@ are at least 44 px; no health, nutrition or timing claims in cooking steps.
 2. `frontend/e2e/smoke.spec.ts` SHALL be updated and `frontend/e2e/buku-resep.spec.ts` added (not run
    locally).
 3. Backend tests SHALL cover steps, ingredient order and the bundle detail coverage.
+
+# Batch B: the other pages in the Buku Resep look
+
+Source: `docs/handoff/2026-12-02_BATCH_B_RESTYLE.md`. Design reference: `docs/design/2026-12-02/`
+(BerandaV2, JadwalV2, HargaTukarV2, DaftarV2, UangV2, TundaV2, BarangkuV2, JualV2). Same rules as
+Batch A: every rupiah is Engine output and the UI only formats integers; copy in `id.json` and
+`en.json`; banned-words test stays green; touch targets are at least 44 px.
+
+## R9 Shared pieces
+1. `components/ui.tsx` SHALL export `Card` (20 px radius, soft shadow, tones white / sage / soft /
+   peach / note / dark / brand, dashed variant), `Tabs`, `StatCard` and `SectionTitle`.
+2. WHEN a page needs a surface, tab bar, counter or section heading, it SHALL use these instead of
+   copying classes. `components/layout.tsx` SHALL re-export `Card` for existing imports.
+
+## R10 Beranda
+1. The hero SHALL show today's first meal with its photo, name and Engine cost per cook, and the
+   action "Buka Dapur" to `/app/dapur`.
+2. WHEN there is no meal for today, no profile, or the meals fail to load, the hero SHALL fall back to
+   the generic hero with the same action. A failed meals request SHALL still be reported by the
+   "Menu hari ini" section only.
+3. The hero and "Menu hari ini" SHALL read the same hook, so both show the same first meal and cost.
+4. Available modules SHALL be colored tiles (Dapur sage, Tunda peach, others white); soon modules SHALL
+   be dashed tiles under "Segera hadir" whose accessible name still says "segera".
+5. "Menu hari ini" rows SHALL show a dish photo thumbnail, the meal, portions, the Engine cost (or
+   "Estimasi belum lengkap", never zero) and a "Lihat bahan" link. The sell card SHALL stay a card
+   with a link to `/app/jual`.
+
+## R11 Dapur, Jadwal
+1. The three numbers and the remaining budget SHALL be one card. The week navigator SHALL show the
+   week range (and the demo day in demo mode); day chips SHALL show a dot for days with a menu.
+2. A filled slot card SHALL show the dish photo, the Engine cost per cook, a compact portions stepper
+   (44 px targets, full "n× porsi keluarga" text kept for screen readers), "Lihat resep" and
+   "Ganti menu".
+3. An empty slot SHALL be a dashed card with "Pilih dari Buku Resep", a link to
+   `/app/dapur?tab=resep&pick=<date>:<meal>`.
+4. WHEN `?pick=` holds a valid date and meal, the Resep tab SHALL show a banner for that slot with a
+   cancel link, and every recipe card SHALL be a button that writes the recipe into the Draft_Schedule
+   (1 portion for an empty slot, existing portions kept) and returns to Jadwal on that day. Nothing is
+   saved until "Simpan jadwal".
+5. "Catat belanja" SHALL stay a card at the end of the tab.
+
+## R12 Dapur, Harga & tukar
+1. The impact card SHALL show the Engine total with per-ingredient bars whose widths are ratios of the
+   Engine impacts (the largest is 100 percent) and no text.
+2. The swap card SHALL show the dish photo, the Engine potential, "Terima" and "Tetap <bahan>". Accept
+   SHALL be disabled unless every Engine fact for the change is present (same rule as Rencana). The
+   card SHALL show the accepted or declined state with "Batalkan".
+3. A dark card SHALL show "Perkiraan sebulan (menu favorit)", the Engine total, a budget bar, the
+   limit and the over or left amount. Per-dish rows SHALL show a photo thumbnail.
+
+## R13 Daftar
+1. The Engine total SHALL be a green card with the rounding note, the count of lines and the count of
+   ticked lines (counts, not money). Groups SHALL have a color dot; rows SHALL be checkbox rows.
+2. "Ubah jadwal di Dapur" SHALL stay a link to Jadwal.
+
+## R14 Uang
+1. The household card SHALL show the Engine remaining amount, a proportion bar whose segment widths are
+   whole-percent ratios of Engine integers (never wider than 100 percent in total), and a legend with
+   the formatted Engine amounts.
+2. WHEN the envelope is short, a peach card SHALL show the Engine shortfall and a link to
+   `/app/dapur?tab=harga`, with the Engine potential when a suggestion exists.
+3. The empty swap state and "Barang yang sedang ditunda" SHALL be cards (the second links to Tunda).
+
+## R15 Tunda
+1. Three counters SHALL show waiting, ready and dropped wishes. Each wish SHALL be a card with its
+   status badge, price, hours of work, and while waiting a progress bar with days left and end date.
+2. A ready wish SHALL offer "Tetap rencanakan", "Tunda lagi" and "Tidak jadi" on the card. The add
+   form SHALL be a dark card.
+
+## R16 Barangku and Jual & Berbagi
+1. Barangku SHALL be a grid of item cards with "Tawarkan" and a dashed add card.
+2. The Jual flow SHALL show progress segments; the preview SHALL be a card with the "bukan uang yang
+   diterima" note and the strip Terbit → Dipesan → Diserahkan; the published list SHALL show the same
+   strip with the current status. No payment is recorded.
+
+## R17 Tests and checkpoint
+1. Vitest SHALL cover the shared components, the hero, the pick mode, the swap card, the counts in
+   Daftar, the Uang bar, the Tunda counters and the Jual strip. Existing tests broken by markup SHALL
+   be updated without loosening their assertions; the viewport and touch-target e2e specs stay valid.
+2. `vitest run` and `npm.cmd run lint` SHALL pass once each; a dated HACKATHON_LOG entry SHALL be added.

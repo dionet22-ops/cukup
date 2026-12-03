@@ -122,6 +122,11 @@ describe("Daftar", () => {
     expect(screen.getByTestId("daftar-rounding-note")).toHaveTextContent(
       "Bisa beda beberapa rupiah dari estimasi di Dapur karena pembulatan per bahan.",
     );
+    // The green total card counts the lines it lists and the ones ticked (counts, not money).
+    const rows = document.querySelectorAll("[data-testid^='daftar-line-']").length;
+    expect(rows).toBeGreaterThan(0);
+    expect(screen.getByTestId("daftar-count")).toHaveTextContent(`${rows} bahan`);
+    expect(screen.getByTestId("daftar-checked")).toHaveTextContent("0 dicentang");
   });
 
   it("shows the empty state with an action to Dapur when nothing is saved", async () => {
@@ -164,6 +169,7 @@ describe("Daftar", () => {
     expect(box).not.toBeChecked();
     await userEvent.click(box);
     expect(needsChecksStore.get()).toEqual({ "2026-11-23:kangkung": true });
+    expect(screen.getByTestId("daftar-checked")).toHaveTextContent("1 dicentang");
     expect(JSON.parse(localStorage.getItem("cukup.needsChecks.v1") ?? "{}")).toEqual({ "2026-11-23:kangkung": true });
     first.unmount();
     needsChecksStore.reload();

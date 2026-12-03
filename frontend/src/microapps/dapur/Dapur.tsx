@@ -20,8 +20,9 @@ import { useSearchParams } from "react-router";
 
 import { useClock } from "../../app/clock";
 import { useToday } from "../../app/today";
-import { Card, DemoNote, EmptyState, ErrorState, Skeleton } from "../../components/layout";
+import { DemoNote, EmptyState, ErrorState, Skeleton } from "../../components/layout";
 import { MoneyText } from "../../components/money";
+import { Card, Tabs } from "../../components/ui";
 import { type MessageKey, nameOf, periodLabel, translate, useT } from "../../i18n";
 import { getRecipes, OfflineMiss, postBudgetRemaining, postScheduleCost } from "../../lib/api";
 import { groupDigits } from "../../lib/format";
@@ -60,6 +61,7 @@ import { DishPickerSheet } from "./DishPickerSheet";
 import { DraftBar } from "./DraftBar";
 import { useNeedsAggregation } from "./NeedsAggregation";
 import { SlotCard } from "./SlotCard";
+import { weekRange } from "./TambahJadwalSheet";
 
 const pad2 = (n: number): string => String(n).padStart(2, "0");
 
@@ -175,10 +177,10 @@ function NumberCell({
   note?: ReactNode;
 }) {
   return (
-    <div className="flex min-w-0 flex-col gap-1 rounded-2xl bg-tile p-4" data-testid={testId}>
-      <p className="text-sm font-semibold text-ink-soft">{label}</p>
-      <div className="text-2xl font-extrabold leading-tight">{children}</div>
-      {note ? <p className="text-sm text-ink-soft">{note}</p> : null}
+    <div className="flex min-w-0 flex-col gap-0.5" data-testid={testId}>
+      <p className="text-xs font-semibold text-ink-muted">{label}</p>
+      <div className="text-xl font-extrabold leading-tight">{children}</div>
+      {note ? <p className="text-xs text-ink-muted">{note}</p> : null}
     </div>
   );
 }
@@ -222,18 +224,19 @@ function ThreeNumbers({
 
   return (
     <section aria-labelledby="dapur-numbers-title" className="space-y-3" data-testid="dapur-numbers">
-      <h2 id="dapur-numbers-title" className="text-lg font-bold">
+      <h2 id="dapur-numbers-title" className="sr-only">
         {t("dapur.numbers.title")}
       </h2>
 
       {budget === null ? (
-        <Card title={t("dapur.budget.setTitle")} headingLevel={3} className="bg-brand-soft">
+        <Card title={t("dapur.budget.setTitle")} headingLevel={3} tone="sage">
           <p className="mb-3 text-sm">{t("dapur.budget.setBody")}</p>
           <BudgetForm defaultDate={`${isoOf(clock()).slice(0, 8)}01`} />
         </Card>
       ) : null}
 
-      <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2">
+      <Card className="space-y-3">
+      <div className="grid grid-cols-2 gap-3">
         <NumberCell
           label={t("dapur.numbers.budget")}
           testId="num-budget"
@@ -266,7 +269,11 @@ function ThreeNumbers({
             </>
           ) : null}
         </NumberCell>
+      </div>
 
+      <div aria-hidden="true" className="h-px bg-[#ECECEF]" />
+
+      <div className="grid grid-cols-2 gap-3">
         <NumberCell
           label={t("dapur.numbers.actual")}
           testId="num-actual"
@@ -306,7 +313,8 @@ function ThreeNumbers({
 
       {demoMiss ? <DemoNote messageKey="dapur.purchase.demoNote" testId="dapur-demo-note" /> : null}
 
-      <p className="text-xs text-ink-soft">{t("dapur.numbers.scopeNote")}</p>
+      <p className="text-xs text-ink-muted">{t("dapur.numbers.scopeNote")}</p>
+      </Card>
 
       {budget ? (
         editing ? (
@@ -424,11 +432,13 @@ const weekdayKey = (index: number): MessageKey => `dapur.wd.${index}` as Message
 function WeekCalendar({
   selected,
   today,
+  demo,
   withMenu,
   onSelect,
 }: {
   selected: string;
   today: string;
+  demo: boolean;
   withMenu: ReadonlySet<string>;
   onSelect: (iso: string) => void;
 }) {
@@ -473,9 +483,16 @@ function WeekCalendar({
         >
           <span aria-hidden="true">{"\u2039"}</span>
         </button>
-        <p className="text-center font-semibold" data-testid="calendar-month">
-          {periodLabel(lang, selected.slice(0, 7))}
-        </p>
+        <div className="flex min-w-0 flex-col items-center text-center">
+          <b className="text-[15px]" data-testid="calendar-month">
+            {weekRange(lang, days)}
+          </b>
+          {demo ? (
+            <span className="text-xs text-ink-muted" data-testid="dapur-demo-day">
+              {t("dapur.demoDay", { date: dateLabel(lang, today) })}
+            </span>
+          ) : null}
+        </div>
         <button
           type="button"
           className={BUTTON_PLAIN}
@@ -505,15 +522,16 @@ function WeekCalendar({
               tabIndex={isSelected ? 0 : -1}
               onClick={() => onSelect(iso)}
               onKeyDown={(e) => onKeyDown(e, index)}
-              className={`flex min-h-14 min-w-11 flex-col items-center justify-center rounded-xl border text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${
-                isSelected ? "border-brand bg-brand font-bold text-brand-ink" : "border-line bg-card"
+              className={`flex min-h-[60px] min-w-11 flex-col items-center justify-center gap-0.5 rounded-[14px] border text-xs focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${
+                isSelected ? "border-brand bg-brand text-brand-ink" : "border-line bg-card"
               }`}
             >
               <span>{t(weekdayKey(index))}</span>
-              <span className="text-base font-semibold">{Number(iso.slice(8))}</span>
-              <span aria-hidden="true" className={`text-xs leading-none ${withMenu.has(iso) ? "" : "invisible"}`}>
-                {"\u2022"}
-              </span>
+              <b className="text-base">{Number(iso.slice(8))}</b>
+              <span
+                aria-hidden="true"
+                className={`h-[5px] w-[5px] rounded-full ${withMenu.has(iso) ? (isSelected ? "bg-white" : "bg-brand") : "invisible"}`}
+              />
             </button>
           );
         })}
@@ -644,20 +662,22 @@ function DayView({
 
   return (
     <section aria-labelledby="dapur-day-title" className="space-y-2" data-testid="day-view">
-      <h2 id="dapur-day-title" className="text-lg font-bold">
-        {t("dapur.day.title", { label })}
-      </h2>
-      {weekHasMenu ? null : <EmptyState>{t("dapur.week.empty")}</EmptyState>}
-      <div className="flex flex-wrap gap-2">
-        {weekHasMenu ? null : (
-          <button type="button" className={BUTTON} onClick={() => setPicking(firstEmpty)}>
-            {t("dapur.slot.pick")}
-          </button>
-        )}
-        <button type="button" className={BUTTON_PLAIN} onClick={copyLast}>
+      <div className="flex items-center justify-between gap-2">
+        <h2 id="dapur-day-title" className="text-lg font-extrabold">
+          {t("dapur.day.title", { label })}
+        </h2>
+        <button type="button" className={`${BUTTON_PLAIN} bg-card text-[13px] font-bold`} onClick={copyLast}>
           {t("dapur.copy.last")}
         </button>
       </div>
+      {weekHasMenu ? null : <EmptyState>{t("dapur.week.empty")}</EmptyState>}
+      {weekHasMenu ? null : (
+        <div className="flex flex-wrap gap-2">
+          <button type="button" className={BUTTON} onClick={() => setPicking(firstEmpty)}>
+            {t("dapur.slot.pick")}
+          </button>
+        </div>
+      )}
       {copyEmpty ? (
         <p role="status" className="text-sm text-ink-soft">
           {t("dapur.copy.none")}
@@ -703,6 +723,12 @@ function tabFromParam(raw: string | null): Tab {
   return (TABS as readonly string[]).includes(raw ?? "") ? (raw as Tab) : "resep";
 }
 
+/** `?pick=2026-11-03:pagi` as a slot target, or null when missing or malformed. */
+function pickFromParam(raw: string | null): { date: string; meal: Meal } | null {
+  const [date = "", meal = ""] = (raw ?? "").split(":");
+  return isIsoDate(date) && (MEALS as readonly string[]).includes(meal) ? { date, meal: meal as Meal } : null;
+}
+
 export function Dapur() {
   const profile = useActiveProfile();
   if (!profile) return null;
@@ -713,7 +739,6 @@ function DapurFor({ profile }: { profile: Profile }) {
   const t = useT();
   const clock = useClock();
   const { iso: today, demo } = useToday();
-  const lang = useLanguage();
   const schedule = useActiveSchedule();
   const saved = schedule.saved;
   const [params, setParams] = useSearchParams();
@@ -721,10 +746,13 @@ function DapurFor({ profile }: { profile: Profile }) {
   const dayParam = params.get("day");
   // `?day=` (from "Tambah ke jadwal") opens Jadwal on that day.
   const [selected, setSelected] = useState(dayParam && isIsoDate(dayParam) ? dayParam : today);
+  // `?pick=<date>:<meal>` (from an empty slot) opens Resep in pick mode for that slot.
+  const pickTarget = pickFromParam(params.get("pick"));
   const setTab = (next: Tab) => {
     const copy = new URLSearchParams(params);
     copy.set("tab", next);
     copy.delete("day");
+    copy.delete("pick");
     setParams(copy, { replace: true });
   };
 
@@ -765,37 +793,17 @@ function DapurFor({ profile }: { profile: Profile }) {
     <div className="space-y-4">
       <h1 className="text-2xl font-bold">{t("dapur.title")}</h1>
 
-      <div role="tablist" aria-label={t("dapur.tabs.label")} className="grid grid-cols-3 gap-1 rounded-2xl bg-[#E8E7E3] p-1">
-        {TABS.map((id, i) => (
-          <button
-            key={id}
-            type="button"
-            role="tab"
-            id={`dapur-tab-${id}`}
-            aria-selected={tab === id}
-            aria-controls={`dapur-panel-${id}`}
-            tabIndex={tab === id ? 0 : -1}
-            onClick={() => setTab(id)}
-            onKeyDown={(e) => {
-              const next = e.key === "ArrowRight" ? TABS[(i + 1) % 3] : e.key === "ArrowLeft" ? TABS[(i + 2) % 3] : undefined;
-              if (next) {
-                e.preventDefault();
-                setTab(next);
-                document.getElementById(`dapur-tab-${next}`)?.focus();
-              }
-            }}
-            className={`min-h-11 rounded-xl px-2 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${
-              tab === id ? "bg-brand font-bold text-brand-ink" : "font-semibold text-ink-soft"
-            }`}
-          >
-            {t(`dapur.tab.${id}` as MessageKey)}
-          </button>
-        ))}
-      </div>
+      <Tabs
+        idPrefix="dapur"
+        label={t("dapur.tabs.label")}
+        value={tab}
+        onChange={setTab}
+        tabs={TABS.map((id) => ({ id, label: t(`dapur.tab.${id}` as MessageKey) }))}
+      />
 
       {tab === "resep" ? (
         <div id="dapur-panel-resep" role="tabpanel" aria-labelledby="dapur-tab-resep">
-          <DapurResep profile={profile} />
+          <DapurResep profile={profile} pick={pickTarget} />
         </div>
       ) : tab === "jadwal" ? (
         <div id="dapur-panel-jadwal" role="tabpanel" aria-labelledby="dapur-tab-jadwal" className="space-y-4">
@@ -810,12 +818,7 @@ function DapurFor({ profile }: { profile: Profile }) {
               refetch: () => void costQuery.refetch(),
             }}
           />
-          {demo ? (
-            <p className="text-xs font-medium text-ink-soft" data-testid="dapur-demo-day">
-              {t("dapur.demoDay", { date: dateLabel(lang, today) })}
-            </p>
-          ) : null}
-          <WeekCalendar selected={selected} today={today} withMenu={withMenu} onSelect={pick} />
+          <WeekCalendar selected={selected} today={today} demo={demo} withMenu={withMenu} onSelect={pick} />
           <DayView selected={selected} visible={visible} cost={cost} costPending={costPending} />
           {dirty ? (
             <DraftBar

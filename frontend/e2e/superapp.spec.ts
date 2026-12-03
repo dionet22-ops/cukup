@@ -57,7 +57,7 @@ test.describe("Tunda", () => {
     await expect(page.getByRole("heading", { level: 3, name: "Rice cooker" })).toBeVisible();
     await expect(page.getByTestId("tunda-status")).toHaveText("Masa tunggu");
     await expect(page.getByText("7 hari lagi")).toBeVisible();
-    await expect(page.getByText("1 barang menunggu")).toBeVisible();
+    await expect(page.getByTestId("tunda-stat-waiting")).toHaveText(/^1\s*menunggu$/);
 
     // The detail keeps the stored link; the link input was cleared after saving.
     await page.getByRole("button", { name: "Lihat detail Rice cooker" }).click();
@@ -76,7 +76,7 @@ test.describe("Tunda", () => {
 
     // Back in the list: nothing is waiting, the wish sits under "Tidak jadi" and is no longer a counted card.
     await page.getByRole("button", { name: "Kembali ke daftar" }).click();
-    await expect(page.getByText("0 barang menunggu")).toBeVisible();
+    await expect(page.getByTestId("tunda-stat-waiting")).toHaveText(/^0\s*menunggu$/);
     await expect(page.getByTestId("tunda-status")).toHaveCount(0);
     await expect(page.getByTestId("tunda-dropped")).toContainText("Rice cooker");
     await expect(page.getByTestId("tunda-dropped")).toContainText("harganya tidak dihitung sebagai tabungan");
@@ -94,7 +94,7 @@ test.describe("Tunda", () => {
     await expect(page.getByTestId("tunda-link-error")).toHaveCount(0);
     await expect(page.getByRole("heading", { level: 3, name: "Sepatu sekolah" })).toBeVisible();
     await expect(page.getByTestId("tunda-status")).toHaveText("Masa tunggu");
-    await expect(page.getByText("1 barang menunggu")).toBeVisible();
+    await expect(page.getByTestId("tunda-stat-waiting")).toHaveText(/^1\s*menunggu$/);
 
     await page.getByRole("button", { name: "Lihat detail Sepatu sekolah" }).click();
     await expect(page.getByTestId("tunda-detail-nolink")).toHaveText("Tidak ada tautan.");
@@ -114,7 +114,7 @@ test.describe("Tunda", () => {
     await expect(page.getByLabel("Nama barang")).toHaveValue("Kipas angin");
     await expect(page.getByLabel("Harga (Rp)")).toHaveValue("200000");
     await expect(page.getByLabel(/Tautan toko/)).toHaveValue("ftp://example.com/kipas");
-    await expect(page.getByText("0 barang menunggu")).toBeVisible();
+    await expect(page.getByTestId("tunda-stat-waiting")).toHaveText(/^0\s*menunggu$/);
   });
 });
 

@@ -55,8 +55,10 @@ describe("C01: Bulan ini money cards", () => {
     profileStore.set(demoProfile());
   });
 
+  // buku-resep batch B: the two money cards moved from Bulan ini (now the dark monthly-estimate card,
+  // HargaTukarV2) to Uang, which renders the same CookingBudgetCard and HouseholdCard. Same assertions.
   it("shows different values under different labels for the cooking budget and the household", async () => {
-    renderApp("/app/bulan-ini");
+    renderApp("/app/dompet");
 
     const cookingLabel = await screen.findByText("Amplop lauk & sayur");
     const householdLabel = await screen.findByText("Sisa setelah pos yang dicatat");

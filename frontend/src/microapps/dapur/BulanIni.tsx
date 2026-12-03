@@ -1,47 +1,54 @@
 /**
- * "Bulan ini": the household's dishes ranked by month-over-month cost change (dapur-app task 18,
- * Requirement 4). Order and every number come from the engine responses (ranking, movers, plan).
+ * "Bulan ini" / "Harga & tukar": the household's dishes ranked by month-over-month cost change
+ * (dapur-app task 18, Requirement 4). Order and every number come from the engine responses
+ * (ranking, movers, plan).
  *
- * polish-v2 task 6.7 hierarchy: period, one dominant impact card with the top two drivers, one
- * suggestion, per-dish list, money cards, source line.
+ * polish-v2 task 6.7 hierarchy, restyled for buku-resep batch B: period, one dominant impact card
+ * with per-ingredient bars, one swap card with Terima / Tetap, the dark monthly-estimate card with
+ * the budget bar, the per-dish list with photos, source line.
  */
 
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { Link } from "react-router";
 
-import { DishIcon } from "../../components/DishIcon";
-import { IconArrowDown, IconArrowUp, IconChevron, IconFlat } from "../../components/icons";
-import { AuditFooter, Card, EmptyState, ErrorState, Skeleton } from "../../components/layout";
-import { CookingBudgetCard, HouseholdCard } from "../../components/MetricCards";
+import { DishImage } from "../../components/DishImage";
+import { IconArrowDown, IconArrowUp, IconFlat } from "../../components/icons";
+import { AuditFooter, EmptyState, ErrorState, Skeleton } from "../../components/layout";
 import { MissingPriceSheet } from "../../components/MissingPriceSheet";
-import { BentoGrid } from "../../components/bento/BentoGrid";
-import { Tile } from "../../components/bento/Tile";
 import { DeltaText, EngineLabel, MoneyText, PercentText } from "../../components/money";
 import { SourceScope } from "../../components/SourceScope";
+import { Card, SectionTitle } from "../../components/ui";
 import { nameOf, periodLabel, useT } from "../../i18n";
 import { getCommodities, getRecipes, postMarketMovers, postPlan, postRanking } from "../../lib/api";
 import { driversNet, offsetDrivers, sortedDrivers, topDrivers } from "../../lib/driverSelection";
+import { envelopeBar } from "../../lib/envelopeBar";
 import { formatRupiah } from "../../lib/format";
 import { direction, type Rupiah } from "../../lib/money";
 import { groupSlotsByDay } from "../../lib/plan";
+import { impactWidths } from "../../lib/proportion";
 import type { Ranking } from "../../lib/schemas";
 import { useLanguage } from "../../state/language";
 import { deriveActivePlan } from "../../state/activePlan";
-import { updateActiveOverrides, useActiveProfile, useActiveSwaps } from "../../state/activeSlot";
+import { activeSwapsStore, updateActiveOverrides, useActiveProfile, useActiveSwaps } from "../../state/activeSlot";
 import type { Profile } from "../../state/profile";
+import { acceptSwap, restoreSwap, skipSwap, undoAccept } from "../../state/swaps";
+import { decisionCardEnabled, decisionCardFacts } from "./decisionCard";
 
 type RankedDish = Ranking["ranked"][number];
 
-export function useDishRanking(profile: Profile) {
+export function useDishRanking(profile: Profile, enabled = true) {
   return useQuery({
     queryKey: ["ranking", profile.province, profile.periodPrev, profile.periodNow, profile.favoriteRecipeIds, profile.overrides, profile.adults, profile.children, profile.childFactorPermille],
     queryFn: () => postRanking(profile),
     placeholderData: (previous) => previous,
+    enabled,
   });
 }
 
 const ICON = { up: IconArrowUp, down: IconArrowDown, flat: IconFlat } as const;
+const BUTTON =
+  "inline-flex min-h-12 w-full items-center justify-center rounded-[14px] px-3 text-center font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2";
 
 function DishRow({ dish, tags }: { dish: RankedDish; tags: string[] }) {
   const t = useT();
@@ -55,40 +62,50 @@ function DishRow({ dish, tags }: { dish: RankedDish; tags: string[] }) {
       <Link
         to={`/app/hidangan/${dish.recipe_id}`}
         aria-label={t("home.open", { name })}
-        className="flex min-h-16 items-center gap-3 rounded-2xl border border-line bg-card p-3"
+        className="grid min-h-16 grid-cols-[56px_minmax(0,1fr)_auto] items-center gap-3 rounded-[18px] bg-card p-2.5 text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
         data-testid={`dish-${dish.recipe_id}`}
       >
-        <DishIcon tags={tags} />
-        <span className="flex min-w-0 flex-1 flex-col">
-          <span className="font-semibold">{name}</span>
-          <span className="text-sm text-ink-soft">
+        <DishImage recipeId={dish.recipe_id} tags={tags} className="h-12 w-14 rounded-xl" />
+        <span className="flex min-w-0 flex-col">
+          <span className="text-[15px] font-bold">{name}</span>
+          <span className="text-xs text-ink-muted">
             <MoneyText value={dish.cost_now} /> {t("home.perMeal")}
           </span>
         </span>
         <span
-          className={`flex flex-col items-end text-sm font-semibold ${dir === "up" ? "text-up" : dir === "down" ? "text-down" : "text-ink-soft"}`}
+          className={`flex flex-col items-end text-[13px] font-bold ${dir === "up" ? "text-up" : dir === "down" ? "text-down" : "text-ink-soft"}`}
         >
           <span className="flex items-center gap-1">
-            <Icon width={18} height={18} />
+            <Icon width={16} height={16} />
             <span>{dirWord}</span>
           </span>
           <MoneyText value={dish.delta_rupiah} mode="magnitude" />
           {dish.delta_bps ? <PercentText value={dish.delta_bps} mode="magnitude" className="font-normal" /> : null}
         </span>
-        <IconChevron width={18} height={18} className="text-ink-soft" />
       </Link>
     </li>
   );
 }
 
-function DriverRow({ name, impact }: { name: string; impact: Rupiah }) {
+/** One driver: name and amount, plus an optional bar (width is a layout ratio of the largest driver). */
+function DriverRow({ name, impact, width }: { name: string; impact: Rupiah; width?: number }) {
   const dir = direction(impact);
   return (
-    <li className="flex min-h-11 items-center justify-between gap-2 py-2">
-      <span className="font-semibold">{name}</span>
-      <span className={`flex items-center gap-1 font-semibold ${dir === "up" ? "text-up" : dir === "down" ? "text-down" : "text-ink-soft"}`}>
-        <DeltaText value={impact} kind="rupiah" />
-      </span>
+    <li className="flex flex-col gap-1.5 py-1.5">
+      <div className="flex items-center justify-between gap-2">
+        <span className="font-semibold">{name}</span>
+        <span className={`flex items-center gap-1 font-extrabold ${dir === "up" ? "text-up" : dir === "down" ? "text-down" : "text-ink-soft"}`}>
+          <DeltaText value={impact} kind="rupiah" />
+        </span>
+      </div>
+      {width !== undefined ? (
+        <div aria-hidden="true" className={`h-2 rounded-full ${dir === "down" ? "bg-brand-soft" : "bg-[#F3D3CB]"}`}>
+          <div
+            className={`h-2 rounded-full ${dir === "down" ? "bg-brand" : "bg-tile-coral"}`}
+            style={{ width: `${width}%` }}
+          />
+        </div>
+      ) : null}
     </li>
   );
 }
@@ -135,14 +152,34 @@ function BulanIniFor({ profile }: { profile: Profile }) {
   const market = movers.data?.data.market;
   const drivers = market ? market.movers.map((m) => ({ commodity_id: m.commodity_id, impact: m.impact })) : [];
   const topTwo = topDrivers(drivers, 2);
+  const topWidths = impactWidths(topTwo.map((m) => m.impact));
   const allDrivers = sortedDrivers(drivers);
   const offset = market ? offsetDrivers(drivers, market.total_impact) : null;
   const impactDir = market ? direction(market.total_impact) : "flat";
   const ImpactIcon = ICON[impactDir];
 
-  const firstChange = active?.suggestions[0];
-  const suggestionDish = firstChange?.recipe_id
-    ? recipes.data?.data.recipes.find((r) => r.id === firstChange.recipe_id)
+  // The swap card shows the first swap change of the plan (same one as Rencana) in its current state.
+  const change = plan.data?.data.plan.changes.find((c) => c.kind === "swap" && c.recipe_id && c.rule_id);
+  const recipeId = change?.recipe_id ?? "";
+  const ruleId = change?.rule_id ?? "";
+  const swapState: "suggested" | "accepted" | "declined" = swaps.accepted.some((a) => a.recipeId === recipeId && a.ruleId === ruleId)
+    ? "accepted"
+    : swaps.skipped.some((a) => a.recipeId === recipeId && a.ruleId === ruleId)
+      ? "declined"
+      : "suggested";
+  const afterView =
+    plan.data && change && swapState === "suggested"
+      ? deriveActivePlan(plan.data.data, [], {
+          accepted: [...swaps.accepted, { recipeId, ruleId }],
+          skipped: swaps.skipped.filter((s) => !(s.recipeId === recipeId && s.ruleId === ruleId)),
+        })
+      : null;
+  const facts = plan.data && change ? decisionCardFacts(change, plan.data.data.period, afterView) : null;
+  // Requirement 4.12: "Terima" needs every fact the Engine gives for this change.
+  const canAccept = facts ? decisionCardEnabled(facts) : false;
+
+  const suggestionDish = change?.recipe_id
+    ? recipes.data?.data.recipes.find((r) => r.id === change.recipe_id)
     : undefined;
   const cooksThisWeek = planData
     ? groupSlotsByDay(planData.slots, profile.plan.slotsPerDay, 0).reduce((n, g) => n + g.slots.length, 0)
@@ -152,12 +189,13 @@ function BulanIniFor({ profile }: { profile: Profile }) {
     const c = commodityList.find((x) => x.id === id);
     return nameOf(lang, c ?? { id });
   };
+  const bar = plan.data && active ? envelopeBar(active.totalForDisplay, plan.data.data.plan.budget) : null;
 
   return (
     <div className="space-y-4">
       <div>
-        <h1 className="text-2xl font-bold">{t("home.title")}</h1>
-        <p className="text-sm text-ink-soft">
+        <h1 className="text-[28px] font-extrabold leading-tight">{t("home.title")}</h1>
+        <p className="text-sm text-ink-muted">
           {t("bulanini.period", {
             now: periodLabel(lang, profile.periodNow),
             prev: periodLabel(lang, profile.periodPrev),
@@ -166,12 +204,8 @@ function BulanIniFor({ profile }: { profile: Profile }) {
       </div>
 
       {market ? (
-        <section
-          className="space-y-3 rounded-3xl border border-line bg-card p-4"
-          aria-labelledby="bulanini-impact-title"
-          data-testid="bulanini-impact"
-        >
-          <h2 id="bulanini-impact-title" className="text-lg font-bold">
+        <Card className="space-y-3" aria-labelledby="bulanini-impact-title" data-testid="bulanini-impact">
+          <h2 id="bulanini-impact-title" className="text-[13px] font-bold text-ink-muted">
             {t(
               impactDir === "up"
                 ? "bulanini.impactTitleUp"
@@ -181,22 +215,22 @@ function BulanIniFor({ profile }: { profile: Profile }) {
             )}
           </h2>
           <p
-            className={`flex items-center gap-2 text-5xl font-extrabold leading-none ${impactDir === "up" ? "text-up" : impactDir === "down" ? "text-down" : "text-ink-soft"}`}
+            className={`flex items-center gap-2 text-[34px] font-extrabold leading-none tracking-tight ${impactDir === "up" ? "text-up" : impactDir === "down" ? "text-down" : "text-ink-soft"}`}
             data-testid="bulan-rise"
           >
-            <ImpactIcon width={32} height={32} aria-hidden="true" />
+            <ImpactIcon width={28} height={28} aria-hidden="true" />
             <MoneyText value={market.total_impact} mode="magnitude" />
           </p>
-          <p className="text-sm text-ink-soft">{t("bulanini.impactNote")}</p>
+          <p className="text-[13px] text-ink-muted">{t("bulanini.impactNote")}</p>
 
-          <ul className="divide-y divide-line border-y border-line" data-testid="bulanini-top-drivers">
-            {topTwo.map((m) => (
-              <DriverRow key={m.commodity_id} name={refName(m.commodity_id)} impact={m.impact} />
+          <ul className="m-0 flex list-none flex-col gap-1 p-0" data-testid="bulanini-top-drivers">
+            {topTwo.map((m, i) => (
+              <DriverRow key={m.commodity_id} name={refName(m.commodity_id)} impact={m.impact} width={topWidths[i]} />
             ))}
           </ul>
 
           {offset ? (
-            <p className="text-sm text-ink-soft" data-testid="bulanini-offset">
+            <p className="text-[13px] text-ink-muted" data-testid="bulanini-offset">
               {t("bulanini.offset", { amount: formatRupiah(offset.amount, "magnitude") })}
             </p>
           ) : null}
@@ -214,7 +248,7 @@ function BulanIniFor({ profile }: { profile: Profile }) {
               </button>
               {showAll ? (
                 <div id="bulanini-all-drivers" data-testid="bulanini-all-drivers">
-                  <ul className="divide-y divide-line">
+                  <ul className="m-0 list-none divide-y divide-line p-0">
                     {allDrivers.map((m) => (
                       <DriverRow key={m.commodity_id} name={refName(m.commodity_id)} impact={m.impact} />
                     ))}
@@ -229,57 +263,154 @@ function BulanIniFor({ profile }: { profile: Profile }) {
               ) : null}
             </div>
           ) : null}
-        </section>
+        </Card>
       ) : null}
 
-      {firstChange ? (
+      {change && facts ? (
         <section
-          className="space-y-2 rounded-3xl bg-brand-soft p-4"
+          className="overflow-hidden rounded-3xl bg-card shadow-[0_1px_2px_rgba(11,12,16,.04),0_6px_18px_rgba(11,12,16,.06)]"
           aria-labelledby="bulanini-suggest-title"
           data-testid="bulanini-suggestion"
         >
-          <h2 id="bulanini-suggest-title" className="text-base font-semibold">
-            {t("bulanini.suggestTitle")}
-          </h2>
-          <p className="text-3xl font-extrabold text-brand">
-            {firstChange.from_commodity && firstChange.to_commodity
-              ? `${refName(firstChange.from_commodity)} \u2192 ${refName(firstChange.to_commodity)}`
-              : lang === "en"
-                ? firstChange.description_en
-                : firstChange.description_id}
-          </p>
-          {suggestionDish ? (
-            <p className="text-sm text-ink-soft">{t("bulanini.suggestFrom", { name: nameOf(lang, suggestionDish) })}</p>
-          ) : null}
-          <p className="pt-1 text-sm font-semibold">{t("bulanini.potential")}</p>
-          <p className="text-4xl font-extrabold text-brand" data-testid="bulanini-potential">
-            <MoneyText value={firstChange.savings} mode="magnitude" />
-          </p>
-          <Link
-            to="/app/rencana"
-            className="flex min-h-12 items-center justify-center rounded-2xl bg-brand px-4 font-semibold text-brand-ink"
-          >
-            {t("bulanini.view")}
-          </Link>
+          <div className="relative">
+            <DishImage recipeId={recipeId} tags={suggestionDish?.tags} className="block h-[140px] w-full" />
+            {swapState === "suggested" ? (
+              <span className="absolute left-3 top-3 rounded-full bg-card px-2.5 py-1 text-xs font-extrabold uppercase text-green-deep">
+                {t("rencana.preview")}
+              </span>
+            ) : null}
+          </div>
+          <div className="flex flex-col gap-2.5 p-4">
+            <h2 id="bulanini-suggest-title" className="text-[13px] font-normal text-ink-muted">
+              {suggestionDish
+                ? facts.mealCount !== null
+                  ? t("bulanini.swapDish", { dish: nameOf(lang, suggestionDish), n: String(facts.mealCount) })
+                  : t("bulanini.suggestFrom", { name: nameOf(lang, suggestionDish) })
+                : t("bulanini.suggestTitle")}
+            </h2>
+            {change.from_commodity && change.to_commodity ? (
+              <div className="grid grid-cols-[minmax(0,1fr)_24px_minmax(0,1fr)] items-center gap-2">
+                <span className="rounded-[14px] bg-page p-2.5 text-center font-bold">{refName(change.from_commodity)}</span>
+                <span aria-hidden="true" className="text-center font-extrabold text-brand">
+                  {"\u2192"}
+                </span>
+                <span className="rounded-[14px] bg-brand-soft p-2.5 text-center font-extrabold text-green-deep">
+                  {refName(change.to_commodity)}
+                </span>
+              </div>
+            ) : (
+              <p className="font-bold">{lang === "en" ? change.description_en : change.description_id}</p>
+            )}
+            <div className="flex items-center justify-between gap-2 rounded-2xl bg-brand px-3.5 py-3 text-brand-ink">
+              <span className="text-[13px] font-semibold">{t("bulanini.potential")}</span>
+              <span className="text-[22px] font-extrabold" data-testid="bulanini-potential">
+                <MoneyText value={change.savings} mode="magnitude" />
+              </span>
+            </div>
+            <p className="text-xs text-ink-muted">{t("rencana.checkFit")}</p>
+
+            {swapState === "suggested" ? (
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  disabled={!canAccept}
+                  onClick={() => acceptSwap(recipeId, ruleId, activeSwapsStore())}
+                  className={`${BUTTON} bg-brand text-brand-ink disabled:cursor-not-allowed disabled:bg-line disabled:text-ink-muted`}
+                >
+                  {t("bulanini.accept")}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => skipSwap(recipeId, ruleId, profile.periodNow, activeSwapsStore())}
+                  className={`${BUTTON} border border-line bg-card`}
+                >
+                  {t("bulanini.keep", { item: refName(change.from_commodity).toLowerCase() })}
+                </button>
+              </div>
+            ) : (
+              <div className="flex flex-col gap-2">
+                <p role="status" className="text-sm font-semibold">
+                  {swapState === "accepted" ? t("rencana.accepted") : t("rencana.declined")}
+                </p>
+                <button
+                  type="button"
+                  onClick={() =>
+                    swapState === "accepted"
+                      ? activeSwapsStore().update((s) => undoAccept(s, recipeId, ruleId))
+                      : restoreSwap(recipeId, ruleId, activeSwapsStore())
+                  }
+                  className={`${BUTTON} border border-line bg-card`}
+                >
+                  {t("rencana.undo")}
+                </button>
+              </div>
+            )}
+            <Link
+              to="/app/rencana"
+              className="flex min-h-11 items-center justify-center rounded-xl text-sm font-semibold text-brand underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+            >
+              {t("bulanini.view")}
+            </Link>
+          </div>
         </section>
       ) : null}
 
-      <Card title={t("bulanini.perDish")} headingLevel={2} action={<EngineLabel />}>
-        {ranking.isPending ? <Skeleton lines={5} /> : null}
-        {ranking.isError ? <ErrorState error={ranking.error} onRetry={() => ranking.refetch()} /> : null}
-        {data && data.ranked.length === 0 && data.unpriced.length === 0 ? <EmptyState>{t("home.empty")}</EmptyState> : null}
-        {data ? (
-          <ol className="space-y-2" aria-label={t("home.title")}>
-            {data.ranked.map((dish) => (
-              <DishRow key={dish.recipe_id} dish={dish} tags={tagsOf(dish.recipe_id)} />
-            ))}
-          </ol>
-        ) : null}
-      </Card>
+      {active && plan.data && bar ? (
+        <Card tone="dark" className="flex flex-col gap-2" data-testid="bulan-estimate">
+          <span className="text-xs font-bold uppercase opacity-85">{t("rencana.total")}</span>
+          <span className="text-[26px] font-extrabold" data-testid="bulan-estimate-total">
+            <MoneyText value={active.totalForDisplay} />
+          </span>
+          <div
+            role="progressbar"
+            aria-label={t("rencana.progress")}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={bar.fill}
+            className="relative h-2.5 rounded-full bg-[#3A3F4B]"
+          >
+            <div
+              className="h-2.5 rounded-l-full bg-save-on-dark"
+              style={{ width: `${bar.over ? bar.marker : bar.fill}%` }}
+            />
+            {bar.over ? (
+              <div
+                className="absolute top-0 h-2.5 rounded-r-full bg-up-on-dark"
+                style={{ left: `${bar.marker}%`, width: `${bar.fill - bar.marker}%` }}
+              />
+            ) : null}
+          </div>
+          <span className="text-[13px]">
+            {t("rencana.limit")}: <MoneyText value={plan.data.data.plan.budget} />
+          </span>
+          {bar.over ? (
+            <span className="text-[13px] font-bold">
+              {t("rencana.overBudget")} <MoneyText value={active.overBudgetBy} />
+            </span>
+          ) : (
+            <span className="text-[13px]">
+              {t("rencana.balance")}: <MoneyText value={active.balance} />
+            </span>
+          )}
+          <span className="text-xs opacity-80">{t("rencana.monthlyNote")}</span>
+        </Card>
+      ) : null}
+
+      <SectionTitle action={<EngineLabel />}>{t("bulanini.perDish")}</SectionTitle>
+      {ranking.isPending ? <Skeleton lines={5} /> : null}
+      {ranking.isError ? <ErrorState error={ranking.error} onRetry={() => ranking.refetch()} /> : null}
+      {data && data.ranked.length === 0 && data.unpriced.length === 0 ? <EmptyState>{t("home.empty")}</EmptyState> : null}
+      {data ? (
+        <ol className="m-0 flex list-none flex-col gap-2 p-0" aria-label={t("home.title")}>
+          {data.ranked.map((dish) => (
+            <DishRow key={dish.recipe_id} dish={dish} tags={tagsOf(dish.recipe_id)} />
+          ))}
+        </ol>
+      ) : null}
 
       {data && data.unpriced.length > 0 ? (
         <Card title={t("home.unpricedTitle")} headingLevel={2}>
-          <ul className="space-y-3" data-testid="unpriced">
+          <ul className="m-0 flex list-none flex-col gap-3 p-0" data-testid="unpriced">
             {data.unpriced.map((dish) => (
               <li key={dish.recipe_id} className="flex items-center justify-between gap-3">
                 <span className="flex flex-col">
@@ -301,28 +432,21 @@ function BulanIniFor({ profile }: { profile: Profile }) {
         </Card>
       ) : null}
 
-      {active || cooksThisWeek !== null ? (
-        <BentoGrid>
-          {active ? (
-            <>
-              <CookingBudgetCard profile={profile} planTotal={active.totalForDisplay} testId="bulan-cooking" />
-              <HouseholdCard profile={profile} planTotal={active.totalForDisplay} testId="bulan-household" />
-            </>
-          ) : null}
-          {cooksThisWeek !== null ? (
-            <Tile variant="white" to="/app/dapur?tab=jadwal" className="space-y-1">
-              <p className="text-xl font-bold" data-testid="bulan-cooks">
-                {cooksThisWeek}
-                {"\u00D7"}
-              </p>
-              <p className="text-sm text-ink-soft">{t("bulan.cooks")}</p>
-            </Tile>
-          ) : null}
-        </BentoGrid>
+      {cooksThisWeek !== null ? (
+        <Link
+          to="/app/dapur?tab=jadwal"
+          className="flex min-h-11 items-center gap-3 rounded-[18px] bg-card p-3 text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+        >
+          <p className="text-xl font-extrabold" data-testid="bulan-cooks">
+            {cooksThisWeek}
+            {"\u00D7"}
+          </p>
+          <p className="text-sm text-ink-soft">{t("bulan.cooks")}</p>
+        </Link>
       ) : null}
 
       {data ? <SourceScope scope={data.province} period={data.period} /> : null}
-      <p className="text-xs text-ink-soft" data-testid="bulanini-source">
+      <p className="text-xs text-ink-muted" data-testid="bulanini-source">
         {t("bulanini.source", { period: periodLabel(lang, profile.periodNow) })}
         <br />
         {t("bulanini.sourceLocal")}

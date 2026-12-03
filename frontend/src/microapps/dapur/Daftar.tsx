@@ -14,9 +14,10 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router";
 
-import { Card, EmptyState, ErrorState, SavedNote, Skeleton } from "../../components/layout";
+import { EmptyState, ErrorState, SavedNote, Skeleton } from "../../components/layout";
 import { EngineLabel, MoneyText } from "../../components/money";
 import { Badge } from "../../components/SourceBadge";
+import { Card, SectionTitle } from "../../components/ui";
 import { type MessageKey, nameOf, useT } from "../../i18n";
 import { getCommodities } from "../../lib/api";
 import { groupDigits } from "../../lib/format";
@@ -47,6 +48,18 @@ interface CommodityInfo {
   category?: string | undefined;
 }
 
+/** Dot color of each group heading (presentation only). */
+const DOT: Record<Category, string> = {
+  vegetable: "bg-sage-strong",
+  protein_animal: "bg-tile-coral",
+  protein_plant: "bg-green-deep",
+  grain: "bg-[#C9B38A]",
+  spice: "bg-[#E0A040]",
+  condiment: "bg-[#B88A5A]",
+  oil: "bg-[#D9C45A]",
+  other: "bg-edge",
+};
+
 const categoryOf = (c: CommodityInfo | undefined): Category =>
   (CATEGORY_ORDER as readonly string[]).includes(c?.category ?? "") ? (c?.category as Category) : "other";
 
@@ -72,11 +85,11 @@ function DaftarFor({ profile }: { profile: Profile }) {
   const t = useT();
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-x-3">
-        <h1 className="text-2xl font-bold">{t("daftar.title")}</h1>
+      <div className="flex flex-wrap items-end justify-between gap-x-3">
+        <h1 className="text-[28px] font-extrabold leading-tight">{t("daftar.title")}</h1>
         <Link
           to="/app/dapur?tab=jadwal"
-          className="inline-flex min-h-11 items-center text-sm font-semibold text-brand underline"
+          className="inline-flex min-h-11 items-center text-sm font-bold text-brand underline"
           data-testid="daftar-edit-schedule"
         >
           {t("daftar.editSchedule")}
@@ -107,6 +120,11 @@ export function NeedsListBody({ profile }: { profile: Profile }) {
   const name = (id: string) => nameOf(lang, info(id) ?? { id });
 
   const data = needs.data?.data;
+  // Counts of lines and of ticked lines (marker only). These are counts, not money.
+  const lineCount = data ? data.weeks.reduce((n, w) => n + w.lines.length, 0) : 0;
+  const checkedCount = data
+    ? data.weeks.reduce((n, w) => n + w.lines.filter((l) => checks[checkKey(w.week_start, l.commodity_id)] === true).length, 0)
+    : 0;
 
   return (
     <div className="space-y-4">
@@ -122,10 +140,10 @@ export function NeedsListBody({ profile }: { profile: Profile }) {
         </div>
       ) : (
         <>
-          <p className="text-sm text-ink-soft" data-testid="daftar-manual">
-            {t("daftar.manual")}
-          </p>
-          <p className="text-sm text-ink-soft">{t("daftar.checkNote")}</p>
+          <div className="space-y-1 rounded-xl bg-card px-3 py-2.5 text-[13px] leading-snug text-ink-soft">
+            <p data-testid="daftar-manual">{t("daftar.manual")}</p>
+            <p>{t("daftar.checkNote")}</p>
+          </div>
 
           {needs.isPending ? (
             <div data-testid="daftar-loading">
@@ -143,39 +161,44 @@ export function NeedsListBody({ profile }: { profile: Profile }) {
 
           {data ? (
             <>
-              <Card title={t("daftar.total")} action={<EngineLabel />}>
+              <Card tone="brand" title={t("daftar.total")} action={<EngineLabel />} className="space-y-1.5">
                 <p className="flex flex-wrap items-center justify-between gap-2 font-semibold" data-testid="daftar-total">
-                  <MoneyText value={data.shopping_list.total} className="text-xl" />
+                  <MoneyText value={data.shopping_list.total} className="text-[30px] font-extrabold tracking-tight" />
                   {data.shopping_list.complete ? null : (
-                    <span className="rounded-full bg-note px-2 py-0.5 text-sm" data-testid="daftar-incomplete">
+                    <span className="rounded-full bg-note px-2 py-0.5 text-sm text-ink" data-testid="daftar-incomplete">
                       {t("daftar.incomplete")}
                     </span>
                   )}
                 </p>
-                <p className="mt-2 text-sm text-ink-soft" data-testid="daftar-rounding-note">
+                <p className="text-xs" data-testid="daftar-rounding-note">
                   {t("daftar.roundingNote")}
                 </p>
                 {data.subtracted.length > 0 ? (
-                  <p className="mt-2 text-sm text-ink-soft" data-testid="daftar-subtracted">
+                  <p className="text-xs" data-testid="daftar-subtracted">
                     {t("daftar.subtracted")} {data.subtracted.map((l) => name(l.commodity_id)).join(", ")}
                   </p>
                 ) : null}
+                <div className="flex flex-wrap gap-2 pt-1.5">
+                  <span className="rounded-full bg-white/15 px-2.5 py-1.5 text-xs font-bold" data-testid="daftar-count">
+                    {t("daftar.count", { n: String(lineCount) })}
+                  </span>
+                  <span className="rounded-full bg-white/15 px-2.5 py-1.5 text-xs font-bold" data-testid="daftar-checked">
+                    {t("daftar.checked", { n: String(checkedCount) })}
+                  </span>
+                </div>
               </Card>
 
               {data.weeks.map((week) => (
-                <Card
-                  key={week.week_start}
-                  title={t("daftar.weekOf", { date: formatDayTitle(week.week_start, lang) })}
-                  headingLevel={3}
-                >
+                <section key={week.week_start} className="space-y-3" aria-label={t("daftar.weekOf", { date: formatDayTitle(week.week_start, lang) })}>
+                  <SectionTitle level={3}>{t("daftar.weekOf", { date: formatDayTitle(week.week_start, lang) })}</SectionTitle>
                   <div data-testid={`daftar-week-${week.week_start}`} className="space-y-4">
                     {week.lines.length === 0 ? <p className="text-sm text-ink-soft">{t("daftar.noLines")}</p> : null}
                     {groupByCategory(week.lines, info).map((group) => (
-                      <section key={group.category} data-testid={`daftar-cat-${group.category}`}>
-                        <h4 className="mb-1 text-sm font-semibold text-ink-soft">
+                      <section key={group.category} data-testid={`daftar-cat-${group.category}`} className="space-y-2">
+                        <SectionTitle level={4} dotClass={DOT[group.category]}>
                           {t(`daftar.cat.${group.category}` as MessageKey)}
-                        </h4>
-                        <ul className="divide-y divide-line">
+                        </SectionTitle>
+                        <ul className="m-0 list-none rounded-[20px] bg-card px-3.5 py-0 shadow-[0_1px_2px_rgba(11,12,16,.04),0_6px_18px_rgba(11,12,16,.06)]">
                           {group.lines.map((line) => (
                             <NeedsRow
                               key={line.commodity_id}
@@ -190,13 +213,13 @@ export function NeedsListBody({ profile }: { profile: Profile }) {
                         </ul>
                       </section>
                     ))}
-                    <p className="flex items-center justify-between border-t border-line pt-3 font-semibold">
+                    <p className="flex items-center justify-between rounded-2xl bg-card px-4 py-3 font-semibold">
                       <span>{t("daftar.weekTotal")}</span>
                       <MoneyText value={week.total} />
                     </p>
                     {week.complete ? null : <p className="text-sm">{t("daftar.incomplete")}</p>}
                   </div>
-                </Card>
+                </section>
               ))}
             </>
           ) : null}
@@ -219,19 +242,22 @@ function NeedsRow({
 }) {
   const t = useT();
   return (
-    <li className="flex items-center gap-3 py-2" data-testid={`daftar-line-${line.commodity_id}`}>
+    <li
+      className="flex min-h-14 items-center gap-3 border-b border-[#ECECEF] py-1.5 last:border-b-0"
+      data-testid={`daftar-line-${line.commodity_id}`}
+    >
       <label className="inline-flex min-h-11 min-w-11 shrink-0 cursor-pointer items-center justify-center">
         <input
           type="checkbox"
-          className="h-5 w-5"
+          className="h-[22px] w-[22px] accent-brand"
           checked={checked}
           aria-label={t("daftar.checkAria", { name })}
           onChange={(e) => onToggle(e.target.checked)}
         />
       </label>
       <span className="flex min-w-0 flex-1 flex-col">
-        <span className={`font-medium ${checked ? "text-ink-soft line-through" : ""}`}>{name}</span>
-        <span className="tabular text-sm text-ink-soft">
+        <span className={`text-[15px] font-bold ${checked ? "text-ink-muted line-through" : ""}`}>{name}</span>
+        <span className="tabular text-xs text-ink-muted">
           {groupDigits(line.qty_family_base)} {line.unit}
         </span>
         <Badge source={line.badge} stale={line.is_stale} />
@@ -241,7 +267,7 @@ function NeedsRow({
           {t("daftar.noPrice")}
         </span>
       ) : (
-        <MoneyText value={line.cost} />
+        <MoneyText value={line.cost} className={`text-sm font-bold ${checked ? "text-ink-muted" : ""}`} />
       )}
     </li>
   );

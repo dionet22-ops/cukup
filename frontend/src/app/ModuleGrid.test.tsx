@@ -29,7 +29,9 @@ describe("ModuleGrid", () => {
     const label = screen.getByTestId("modules-soon-label");
     expect(label).toHaveTextContent("Segera hadir");
     const soon = within(screen.getByTestId("modules-soon")).getAllByRole("listitem");
-    expect(soon.map((li) => li.textContent)).toEqual(["BelanjaSegera", "Stok RumahSegera", "TagihanSegera"]);
+    // The status is the group label plus the accessible name ("Belanja, segera"); the dashed tile shows the label only.
+    expect(soon.map((li) => li.textContent)).toEqual(["Belanja", "Stok Rumah", "Tagihan"]);
+    expect(within(screen.getByTestId("modules-soon")).getByRole("link", { name: "Belanja, segera" })).toBeInTheDocument();
     // Document order: available list, label, soon list.
     expect(screen.getByTestId("modules-available").compareDocumentPosition(label) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(label.compareDocumentPosition(screen.getByTestId("modules-soon")) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();

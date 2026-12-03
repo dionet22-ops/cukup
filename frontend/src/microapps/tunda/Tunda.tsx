@@ -1,20 +1,19 @@
 /**
  * "Tunda Dulu": 7-day cooling-off wishlist with prices shown in hours of work
- * (bento-ui task 7.10, Requirements 15.1, 15.2). Hours come from POST /tunda/hours-of-work;
- * the screen only formats what the engine returns.
+ * (bento-ui task 7.10, Requirements 15.1, 15.2; restyled for buku-resep batch B). Hours come from
+ * POST /tunda/hours-of-work; the screen only formats what the engine returns. The progress bar is
+ * the elapsed share of the 7 days (layout only).
  */
 
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 
-import { BentoGrid } from "../../components/bento/BentoGrid";
-import { Island } from "../../components/bento/Island";
-import { Tile } from "../../components/bento/Tile";
 import { DemoNote, EmptyState, ErrorState, Skeleton } from "../../components/layout";
 import { HoursText, MoneyText } from "../../components/money";
+import { Card, StatCard } from "../../components/ui";
 import { useT } from "../../i18n";
 import { OfflineMiss, postHoursOfWork } from "../../lib/api";
-import { daysLeft, waitEndDate } from "../../lib/coolingOff";
+import { daysLeft, waitEndDate, waitProgress } from "../../lib/coolingOff";
 import { parseDigits } from "../../lib/input";
 import { formatDayTitle } from "../../lib/minggu";
 import { parseProductLink } from "../../lib/productLink";
@@ -24,6 +23,7 @@ import { useLanguage } from "../../state/language";
 import type { Profile } from "../../state/profile";
 import {
   type WishItem,
+  type WishStatus,
   coolingStart,
   countedSavings,
   drop,
@@ -38,6 +38,22 @@ export function Tunda() {
   if (!profile) return null;
   return <TundaFor profile={profile} />;
 }
+
+const WAITING: readonly WishStatus[] = ["saved", "cooling", "postponed"];
+
+/** Badge colors per status: sage when it is ready for a decision, amber while waiting. */
+const BADGE: Record<WishStatus, string> = {
+  saved: "bg-note text-badge-reference-fg",
+  cooling: "bg-note text-badge-reference-fg",
+  postponed: "bg-note text-badge-reference-fg",
+  evaluate: "bg-brand-soft text-green-deep",
+  planned: "bg-brand-soft text-green-deep",
+  dropped: "bg-page text-ink-soft",
+};
+
+const CHOICE =
+  "inline-flex min-h-11 items-center justify-center rounded-xl px-2 text-[13px] font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2";
+const DARK_INPUT = "mt-1 block min-h-11 w-full rounded-xl bg-white px-3 text-ink";
 
 function TundaFor({ profile }: { profile: Profile }) {
   const t = useT();
@@ -135,7 +151,7 @@ function TundaFor({ profile }: { profile: Profile }) {
   if (selected) {
     return (
       <div className="space-y-4">
-        <h1 className="text-2xl font-bold">{t("tunda.title")}</h1>
+        <h1 className="text-[28px] font-extrabold leading-tight">{t("tunda.title")}</h1>
         <WishDetail
           item={selected}
           now={now}
@@ -156,148 +172,186 @@ function TundaFor({ profile }: { profile: Profile }) {
     );
   }
 
+  // Counters by effective status (a count of items, not money).
+  const statusOf = (item: WishItem) => effectiveStatus(item, now);
+  const waitingCount = counted.filter((i) => WAITING.includes(statusOf(i))).length;
+  const readyCount = counted.filter((i) => statusOf(i) === "evaluate").length;
+
   return (
     <div className="space-y-4">
-      <div className="space-y-2">
-        <h1 className="text-2xl font-bold">{t("tunda.title")}</h1>
-        <p className="text-sm text-ink-soft">{t("tunda.subtitle")}</p>
-        <Island dot>{t("tunda.count", { count: String(counted.length) })}</Island>
+      <div className="flex flex-col gap-0.5">
+        <h1 className="text-[28px] font-extrabold leading-tight">{t("tunda.title")}</h1>
+        <p className="text-sm text-ink-muted">{t("tunda.subtitle")}</p>
       </div>
 
-      <BentoGrid>
-        <Tile variant="colored" color="graphite" span={4} as="form" className="space-y-3">
-          <h2 className="text-lg font-extrabold">{t("tunda.add")}</h2>
-          <label className="block text-sm font-semibold">
-            {t("tunda.name")}
-            <input
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              className="mt-1 block min-h-11 w-full rounded-xl bg-white px-3 text-ink"
-            />
-          </label>
-          {touched && !nameOk ? (
-            <p role="alert" aria-live="polite" className="text-sm">
-              {t("tunda.nameError")}
-            </p>
-          ) : null}
-          <label className="block text-sm font-semibold">
-            {t("tunda.price")}
-            <input
-              value={priceText}
-              inputMode="numeric"
-              onChange={(e) => setPriceText(e.target.value)}
-              className="mt-1 block min-h-11 w-full rounded-xl bg-white px-3 text-ink"
-            />
-          </label>
-          {touched && !priceOk ? (
-            <p role="alert" aria-live="polite" className="text-sm">
-              {t("tunda.priceError")}
-            </p>
-          ) : null}
-          <label className="block text-sm font-semibold">
-            {t("tunda.link")}
-            <input
-              value={linkText}
-              type="text"
-              inputMode="url"
-              autoCapitalize="none"
-              autoComplete="off"
-              spellCheck={false}
-              onChange={(e) => setLinkText(e.target.value)}
-              aria-invalid={linkError !== null}
-              aria-describedby={linkError ? "tunda-link-error" : "tunda-link-hint"}
-              className="mt-1 block min-h-11 w-full rounded-xl bg-white px-3 text-ink"
-            />
-          </label>
-          <p id="tunda-link-hint" className="text-sm">
-            {t("tunda.linkHint")}
-          </p>
-          {linkError ? (
-            <p id="tunda-link-error" data-testid="tunda-link-error" role="alert" aria-live="polite" className="text-sm">
-              {t(linkError === "scheme" ? "tunda.linkError.scheme" : "tunda.linkError.invalid")}
-            </p>
-          ) : null}
-          <button
-            type="button"
-            onClick={add}
-            className="min-h-11 rounded-pill bg-white px-5 font-semibold text-ink"
-          >
-            {t("tunda.addButton")}
-          </button>
-        </Tile>
+      <div className="grid grid-cols-3 gap-2">
+        <StatCard testId="tunda-stat-waiting" value={waitingCount} label={t("tunda.stat.waiting")} />
+        <StatCard testId="tunda-stat-ready" value={readyCount} label={t("tunda.stat.ready")} tone="sage" />
+        <StatCard testId="tunda-stat-dropped" value={dropped.length} label={t("tunda.stat.dropped")} />
+      </div>
 
-        {income === null ? (
-          <Tile span={4}>
-            <p className="text-sm text-ink-soft">{t("tunda.needsIncome")}</p>
-          </Tile>
-        ) : null}
+      {income === null ? (
+        <Card tone="note">
+          <p className="text-sm">{t("tunda.needsIncome")}</p>
+        </Card>
+      ) : null}
 
-        {counted.map((item) => {
-          const h = hoursById.get(item.id);
-          const left = daysLeft(coolingStart(item), now);
-          const endDate = waitEndDate(coolingStart(item));
-          const status = effectiveStatus(item, now);
-          return (
-            <Tile key={item.id} span={2} className="flex flex-col justify-between gap-2">
-              <div>
-                <h3 className="font-extrabold">{item.name}</h3>
-                <MoneyText value={rupiahFromApi(item.price)} className="text-sm text-ink-soft" />
-              </div>
-              <p className="text-2xl font-extrabold">
-                {income === null ? (
-                  <span data-testid="tunda-unavailable">{t("tunda.unavailable")}</span>
-                ) : h ? (
-                  <>
-                    <HoursText value={h.hours_rounded} /> {t("tunda.hoursUnit")}
-                  </>
-                ) : (
-                  "\u2013"
-                )}
-              </p>
-              <p className="text-sm font-semibold" data-testid="tunda-status">
+      {counted.map((item) => {
+        const h = hoursById.get(item.id);
+        const start = coolingStart(item);
+        const left = daysLeft(start, now);
+        const endDate = waitEndDate(start);
+        const status = statusOf(item);
+        const waiting = WAITING.includes(status);
+        return (
+          <Card key={item.id} className="space-y-2.5">
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="text-base font-extrabold">{item.name}</h3>
+              <span
+                className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-extrabold ${BADGE[status]}`}
+                data-testid="tunda-status"
+              >
                 {t(`tunda.status.${status}`)}
+              </span>
+            </div>
+            <MoneyText value={rupiahFromApi(item.price)} className="block text-xl font-extrabold" />
+            <p className="text-base font-bold text-brand">
+              {income === null ? (
+                <span data-testid="tunda-unavailable" className="text-sm font-normal text-ink-muted">
+                  {t("tunda.unavailable")}
+                </span>
+              ) : h ? (
+                <>
+                  <HoursText value={h.hours_rounded} /> {t("tunda.hoursUnit")}
+                </>
+              ) : (
+                "\u2013"
+              )}
+            </p>
+            {waiting ? (
+              <div
+                role="progressbar"
+                aria-label={t("tunda.progress")}
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={waitProgress(start, now)}
+                className="h-2 rounded-full bg-[#ECECEF]"
+              >
+                <div className="h-2 rounded-full bg-[#E0A040]" style={{ width: `${waitProgress(start, now)}%` }} />
+              </div>
+            ) : null}
+            {endDate ? (
+              <p className="text-[13px] text-ink-muted" data-testid="tunda-end-date">
+                {t("tunda.endDate", { date: formatDayTitle(endDate, lang) })}
               </p>
-              {endDate ? (
-                <p className="text-sm text-ink-soft" data-testid="tunda-end-date">
-                  {t("tunda.endDate", { date: formatDayTitle(endDate, lang) })}
-                </p>
-              ) : null}
-              <p className="text-sm text-ink-soft">
-                {left > 0 ? t("tunda.daysLeft", { days: String(left) }) : t("tunda.ready")}
-              </p>
-              <div className="flex flex-wrap gap-2">
+            ) : null}
+            <p className="text-[13px] text-ink-muted">
+              {left > 0 ? t("tunda.daysLeft", { days: String(left) }) : t("tunda.ready")}
+            </p>
+            {status === "evaluate" ? (
+              <div role="group" aria-label={t("tunda.eval.title")} className="grid grid-cols-3 gap-1.5">
                 <button
                   type="button"
-                  id={`tunda-open-${item.id}`}
-                  onClick={() => open(item.id)}
-                  aria-label={t("tunda.detail.open", { name: item.name })}
-                  className="min-h-11 rounded-xl border border-line px-3 text-sm font-medium"
+                  onClick={() => act((list) => markPlanned(list, item.id))}
+                  className={`${CHOICE} bg-brand text-brand-ink`}
                 >
-                  {t("tunda.detail.view")}
+                  {t("tunda.eval.keep")}
                 </button>
                 <button
                   type="button"
-                  onClick={() => remove(item.id)}
-                  aria-label={t("tunda.remove", { name: item.name })}
-                  className="min-h-11 min-w-11 rounded-xl border border-line px-3 text-sm font-medium"
+                  onClick={() => act((list) => postpone(list, item.id))}
+                  className={`${CHOICE} border border-line bg-card`}
                 >
-                  ×
+                  {t("tunda.eval.postpone")}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => act((list) => drop(list, item.id))}
+                  className={`${CHOICE} border border-line bg-card`}
+                >
+                  {t("tunda.eval.drop")}
                 </button>
               </div>
-            </Tile>
-          );
-        })}
-      </BentoGrid>
+            ) : null}
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                id={`tunda-open-${item.id}`}
+                onClick={() => open(item.id)}
+                aria-label={t("tunda.detail.open", { name: item.name })}
+                className="min-h-11 rounded-xl border border-line px-3 text-sm font-medium"
+              >
+                {t("tunda.detail.view")}
+              </button>
+              <button
+                type="button"
+                onClick={() => remove(item.id)}
+                aria-label={t("tunda.remove", { name: item.name })}
+                className="min-h-11 min-w-11 rounded-xl border border-line px-3 text-sm font-medium"
+              >
+                ×
+              </button>
+            </div>
+          </Card>
+        );
+      })}
+
+      <Card tone="dark" title={t("tunda.add")} className="space-y-3">
+        <label className="block text-sm font-semibold">
+          {t("tunda.name")}
+          <input value={name} onChange={(e) => setName(e.target.value)} className={DARK_INPUT} />
+        </label>
+        {touched && !nameOk ? (
+          <p role="alert" aria-live="polite" className="text-sm">
+            {t("tunda.nameError")}
+          </p>
+        ) : null}
+        <label className="block text-sm font-semibold">
+          {t("tunda.price")}
+          <input value={priceText} inputMode="numeric" onChange={(e) => setPriceText(e.target.value)} className={DARK_INPUT} />
+        </label>
+        {touched && !priceOk ? (
+          <p role="alert" aria-live="polite" className="text-sm">
+            {t("tunda.priceError")}
+          </p>
+        ) : null}
+        <label className="block text-sm font-semibold">
+          {t("tunda.link")}
+          <input
+            value={linkText}
+            type="text"
+            inputMode="url"
+            autoCapitalize="none"
+            autoComplete="off"
+            spellCheck={false}
+            onChange={(e) => setLinkText(e.target.value)}
+            aria-invalid={linkError !== null}
+            aria-describedby={linkError ? "tunda-link-error" : "tunda-link-hint"}
+            className={DARK_INPUT}
+          />
+        </label>
+        <p id="tunda-link-hint" className="text-sm">
+          {t("tunda.linkHint")}
+        </p>
+        {linkError ? (
+          <p id="tunda-link-error" data-testid="tunda-link-error" role="alert" aria-live="polite" className="text-sm">
+            {t(linkError === "scheme" ? "tunda.linkError.scheme" : "tunda.linkError.invalid")}
+          </p>
+        ) : null}
+        <button type="button" onClick={add} className="min-h-11 rounded-xl bg-white px-5 font-extrabold text-ink">
+          {t("tunda.addButton")}
+        </button>
+      </Card>
 
       {dropped.length > 0 ? (
         <section aria-labelledby="tunda-dropped-title" className="space-y-2" data-testid="tunda-dropped">
-          <h2 id="tunda-dropped-title" className="text-lg font-extrabold">
+          <h2 id="tunda-dropped-title" className="text-[17px] font-extrabold">
             {t("tunda.droppedTitle")}
           </h2>
           <p className="text-sm text-ink-soft">{t("tunda.note.dropped")}</p>
-          <ul className="space-y-2">
+          <ul className="m-0 flex list-none flex-col gap-2 p-0">
             {dropped.map((item) => (
-              <li key={item.id} className="flex items-center justify-between gap-2 rounded-xl border border-line p-3">
+              <li key={item.id} className="flex items-center justify-between gap-2 rounded-2xl bg-card p-3">
                 <span>
                   {item.name} <MoneyText value={rupiahFromApi(item.price)} className="text-sm text-ink-soft" />
                 </span>
@@ -325,6 +379,7 @@ function TundaFor({ profile }: { profile: Profile }) {
           <ErrorState error={hours.error} onRetry={() => hours.refetch()} />
         )
       ) : null}
+      <p className="text-xs text-ink-muted">{t("tunda.footnote")}</p>
     </div>
   );
 }

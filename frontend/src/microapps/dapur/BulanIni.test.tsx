@@ -6,6 +6,7 @@ import { configureApi } from "../../lib/api";
 import { formatBps, formatRupiah } from "../../lib/format";
 import { rankingResponse } from "../../lib/schemas";
 import { profileStore } from "../../state/profile";
+import { swapsStore } from "../../state/swaps";
 import { bundleJson, demoProfile, favoritesRankingKey, jsonResponse, liveFetch, offlineFetch } from "../../test/bundle";
 import { renderApp } from "../../test/render";
 
@@ -115,5 +116,59 @@ describe("Bulan ini", () => {
     renderApp("/app/bulan-ini");
     expect(await screen.findByText("Perlu koneksi untuk data ini.")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Coba lagi" })).toBeInTheDocument();
+  });
+});
+
+describe("Harga & tukar, restyled cards (buku-resep batch B)", () => {
+  const open = async () => {
+    swapsStore.set({ accepted: [], skipped: [] });
+    configureApi({ fetch: liveFetch(), offlineOnly: false });
+    profileStore.set(demoProfile());
+    renderApp("/app/bulan-ini");
+    return within(await screen.findByTestId("bulanini-suggestion"));
+  };
+
+  it("swap card: Usulan label, Engine potential, Terima then Batalkan", async () => {
+    const card = await open();
+    expect(card.getByText("Usulan · belum diterapkan")).toBeInTheDocument();
+    expect(card.getByTestId("bulanini-potential")).toHaveTextContent("Rp 148.956");
+    await userEvent.click(await card.findByRole("button", { name: "Terima" }));
+    expect(swapsStore.get().accepted).toHaveLength(1);
+    expect(card.getByRole("status")).toHaveTextContent("Perubahan diterapkan");
+    expect(card.queryByText("Usulan · belum diterapkan")).toBeNull();
+    await userEvent.click(card.getByRole("button", { name: "Batalkan" }));
+    expect(swapsStore.get().accepted).toEqual([]);
+    expect(card.getByRole("button", { name: "Terima" })).toBeInTheDocument();
+  });
+
+  it("swap card: Tetap keeps the current ingredient and can be restored", async () => {
+    const card = await open();
+    await userEvent.click(await card.findByRole("button", { name: /^Tetap / }));
+    expect(swapsStore.get().skipped).toHaveLength(1);
+    expect(swapsStore.get().accepted).toEqual([]);
+    expect(card.getByRole("status")).toHaveTextContent("Tukar ditolak");
+    await userEvent.click(card.getByRole("button", { name: "Batalkan" }));
+    expect(swapsStore.get().skipped).toEqual([]);
+  });
+
+  it("per-ingredient bars are layout only: the widest driver is 100 percent and no bar carries text", async () => {
+    await open();
+    const list = screen.getByTestId("bulanini-top-drivers");
+    const bars = [...list.querySelectorAll<HTMLElement>("[style*='width']")];
+    expect(bars).toHaveLength(2);
+    expect(Number.parseInt(bars[0]!.style.width, 10)).toBe(100);
+    for (const bar of bars) {
+      expect(bar.textContent).toBe("");
+      expect(Number.parseInt(bar.style.width, 10)).toBeLessThanOrEqual(100);
+    }
+  });
+
+  it("dark monthly-estimate card: Engine total, budget limit and a progress bar", async () => {
+    await open();
+    const card = within(await screen.findByTestId("bulan-estimate"));
+    expect(card.getByText("Perkiraan sebulan (menu favorit)")).toBeInTheDocument();
+    expect(card.getByTestId("bulan-estimate-total")).toHaveTextContent(/Rp /);
+    expect(card.getByText(/Batas anggaran masak/)).toBeInTheDocument();
+    expect(card.getByRole("progressbar", { name: "Rencana terhadap amplop" })).toBeInTheDocument();
   });
 });
