@@ -52,5 +52,5 @@ Spec-first plus property tests turn an AI coding agent into a careful accountant
 A real marketplace for hand-me-downs between neighbours, home stock that subtracts from the needs list after confirmation, a credit-card bill check (cost of paying the minimum), then Malaysia and the Philippines: any country that publishes food prices.
 
 ## Try it
-- Demo: `{LIVE_URL}` → "Try the demo family" (fictional data, no login).
+- Demo: `https://cukup.bydion.id` → "Try the demo family" (fictional data, no login).
 - Code: `{REPO_URL}` (Apache-2.0 license, `/.kiro` included).

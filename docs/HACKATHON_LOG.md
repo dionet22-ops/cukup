@@ -752,3 +752,14 @@ Results: Vitest on `src/app src/components src/i18n src/landing src/microapps sr
   - Check-up rows stack the action under the fact so "Kurang Rp91.358" no longer wraps at 390 px; action pills get a thin ring.
 - Results: backend `pytest` 479 passed, `ruff` clean; frontend `vitest run` 102 files / 1,413 tests passed; `npm run lint` 0; `build` 0; `build:demo` 0; Playwright 28/28 on `vite preview --mode demo`.
 - Screens at 390 px: Beranda opens on "Sisa uang bulan ini" Rp12.908.642 with the split bar, then "Cek kesehatan uang" (Kurang Rp91.358 → tukar pintar potensi Rp148.956; Estimasi jadwal Rp261.053; Tunda; Tagihan Segera), then "Hemat dari dapur". Landing: "Make your family's money enough."
+
+## 2026-12-03 - Live demo deployed
+- https://cukup.bydion.id (static demo build, fictional data, no backend). DNS A record `cukup` -> Hetzner 91.99.144.211 (Hostinger DNS). nginx site `/etc/nginx/conf.d/cukup.conf` with SPA fallback, files in `/var/www/cukup`, Let's Encrypt certificate (expires 2027-03-03, certbot renewal timer set up by certbot).
+- Checks: HTTPS 200, `/app/dapur` 200 (SPA route). In Chrome: demo family opens on "Sisa uang bulan ini" Rp12.908.642 and "Kurang Rp91.358"; Rencana shows "Ayam Goreng Bumbu Kuning → Tempe Goreng Bumbu Kuning".
+- The Playwright suite could not run against the live URL from the orchestrator sandbox (egress blocked); it passes 28/28 on the identical build served locally.
+
+## 2026-12-03 - Demo video
+- https://youtu.be/QRECLBgEi28 (Unlisted, channel @diondt), 2:05. App footage recorded with Playwright from the static demo build; Kiro scenes are rendered from the real /.kiro files; narration AI-generated (Kokoro TTS), stated in the description.
+
+## 2026-12-03 - LinkedIn post (Best Startup bonus)
+- https://www.linkedin.com/feed/update/urn:li:share:7534274348694790144/ (posted on Dion's profile with his go-ahead; links the live demo and the video).

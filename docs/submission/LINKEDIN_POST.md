@@ -14,6 +14,6 @@ One rule shaped everything: **the AI never calculates money.** Every rupiah come
 
 Built spec-first with Kiro (AWS) for the #Kiroween 2026 hackathon: 7 specs, hooks that run tests and scan for secrets on every save, and steering rules the agent can't override.
 
-Try the demo family (fictional data, no login): {LIVE_URL}
+Try the demo family (fictional data, no login): https://cukup.bydion.id
 
 #KiroweenHackathon26 #Kiro #BuildInPublic #Fintech #Indonesia
