@@ -69,6 +69,37 @@ def test_recipes_list_their_commodities() -> None:
     )
 
 
+def test_recipes_carry_steps_and_ingredient_order() -> None:
+    """buku-resep 1: 4 to 6 steps in both languages, no timings; ingredients in line order."""
+    import re
+
+    recipes = {r["id"]: r for r in client.get("/api/v1/recipes").json()["recipes"]}
+    assert len(recipes) == 8
+    for rid, r in recipes.items():
+        assert 4 <= len(r["steps_id"]) <= 6, rid
+        assert len(r["steps_en"]) == len(r["steps_id"]), rid
+        for step in r["steps_id"] + r["steps_en"]:
+            assert set(step) == {"title", "text"}
+            assert step["title"].strip() and step["text"].strip()
+            # No cooking times and no numbers at all in the guidance text.
+            assert not re.search(r"\d|menit|jam\b|minute|hour", step["text"], re.I), (rid, step)
+        assert sorted(r["ingredient_ids"]) == r["commodity_ids"]
+    assert recipes["telur_balado"]["ingredient_ids"][:3] == [
+        "telur_ayam_ras",
+        "cabai_merah_keriting",
+        "bawang_merah",
+    ]
+    assert [s["title"] for s in recipes["telur_balado"]["steps_id"]] == [
+        "Rebus telur",
+        "Haluskan bumbu",
+        "Tumis bumbu",
+        "Masukkan telur",
+    ]
+    assert recipes["telur_balado"]["steps_id"][2]["text"] == (
+        "Tumis bumbu halus dengan minyak sampai harum dan matang. Aduk perlahan."
+    )
+
+
 # --------------------------------------------------------------------------- ranking
 
 

@@ -6,10 +6,10 @@ import { configureApi } from "../../lib/api";
 import { formatBps, formatRupiah } from "../../lib/format";
 import { rankingResponse } from "../../lib/schemas";
 import { profileStore } from "../../state/profile";
-import { bundleJson, demoProfile, findEntry, jsonResponse, liveFetch, offlineFetch } from "../../test/bundle";
+import { bundleJson, demoProfile, favoritesRankingKey, jsonResponse, liveFetch, offlineFetch } from "../../test/bundle";
 import { renderApp } from "../../test/render";
 
-const [rankingKey] = findEntry("POST /api/v1/dishes/ranking ");
+const rankingKey = favoritesRankingKey();
 const rankingRaw = bundleJson(rankingKey) as Record<string, unknown>;
 const ranking = rankingResponse.parse(rankingRaw);
 
@@ -54,7 +54,7 @@ describe("Bulan ini", () => {
     expect(await screen.findByTestId("bulan-cooks")).toHaveTextContent("×");
     expect(await screen.findByTestId("bulanini-suggestion")).toHaveTextContent("→");
     expect(screen.getByRole("link", { name: "Lihat perubahan" })).toHaveAttribute("href", "/app/rencana");
-    expect(screen.getByRole("link", { name: /kali masak minggu ini/ })).toHaveAttribute("href", "/app/minggu");
+    expect(screen.getByRole("link", { name: /kali masak minggu ini/ })).toHaveAttribute("href", "/app/dapur?tab=jadwal");
     expect(screen.getByTestId("bulanini-top-drivers").children).toHaveLength(2);
   });
 

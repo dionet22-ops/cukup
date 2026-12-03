@@ -54,7 +54,7 @@ export function SavedScheduleCard({ profile }: { profile: Profile }) {
         {saved.length === 0 ? (
           <div className="space-y-3" data-testid="saved-schedule-empty">
             <EmptyState>{t("rencana.saved.empty")}</EmptyState>
-            <Link to="/app/dapur" className={LINK}>
+            <Link to="/app/dapur?tab=jadwal" className={LINK}>
               {t("rencana.saved.open")}
             </Link>
           </div>
@@ -76,7 +76,7 @@ export function SavedScheduleCard({ profile }: { profile: Profile }) {
             <p className="text-sm text-ink-soft" data-testid="saved-schedule-note">
               {t("rencana.saved.note", { events: String(saved.length), portions: String(portions) })}
             </p>
-            <Link to="/app/dapur" className={LINK}>
+            <Link to="/app/dapur?tab=jadwal" className={LINK}>
               {t("rencana.saved.open")}
             </Link>
           </div>

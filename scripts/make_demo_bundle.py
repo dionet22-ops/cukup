@@ -152,24 +152,44 @@ def build_bundle(out_dir: Path = OUT_DIR) -> dict[str, Any]:
     entries: dict[str, dict[str, Any]] = {}
     files: dict[str, bytes] = {}
 
-    def send(method: str, path: str, body: Any = None, keep_request: bool = True) -> Any:
+    def send(
+        method: str,
+        path: str,
+        body: Any = None,
+        keep_request: bool = True,
+        allow_missing_price: bool = False,
+    ) -> Any:
+        """Store the response; returns its JSON, or None for a stored 409 `missing_price`.
+
+        With `allow_missing_price`, the Engine's real HTTP 409 `missing_price` answer is stored
+        (status 409) so the offline UI shows the honest "Estimasi belum lengkap" state instead
+        of the offline message. Any other non-200 answer fails the build.
+        """
         key = request_key(method, path, body)
         if key in entries:
+            if entries[key]["status"] != 200:
+                return None
             return json.loads(files[entries[key]["file"]])
         try:
             response = client.get(path) if method == "GET" else client.post(path, json=body)
         except Exception as error:  # noqa: BLE001 - name the failing step
             raise BundleError(key[:200], f"{type(error).__name__}: {error}") from error
-        if response.status_code != 200:
-            raise BundleError(key[:200], f"HTTP {response.status_code} {response.text}")
+        status = response.status_code
+        missing = (
+            allow_missing_price
+            and status == 409
+            and response.json().get("detail", {}).get("code") == "missing_price"
+        )
+        if status != 200 and not missing:
+            raise BundleError(key[:200], f"HTTP {status} {response.text}")
         name = hashlib.sha256(key.encode("utf-8")).hexdigest()[:16] + ".json"
         files[name] = response.content
-        entries[key] = {"file": name, "status": 200}
+        entries[key] = {"file": name, "status": status}
         if keep_request:
             entries[key]["request"] = {"method": method, "path": path, "body": body}
-        return response.json()
+        return None if missing else response.json()
 
-    send("GET", f"{API}/recipes")
+    all_recipe_ids = [r["id"] for r in send("GET", f"{API}/recipes")["recipes"]]
     commodity_rows = send("GET", f"{API}/commodities")["commodities"]
     demo = send("GET", f"{API}/demo/household")["household"]
 
@@ -197,12 +217,29 @@ def build_bundle(out_dir: Path = OUT_DIR) -> dict[str, Any]:
             "user_overrides": overrides,
         },
     )
+    # Buku Resep grid (spec buku-resep): every recipe in `GET /recipes` order. Unpriced dishes
+    # come back in `unpriced`, so this request always succeeds.
+    send(
+        "POST",
+        f"{API}/dishes/ranking",
+        {
+            "household": household,
+            "recipe_ids": all_recipe_ids,
+            "province": province,
+            "period_prev": period_prev,
+            "period_now": period_now,
+            "user_overrides": overrides,
+        },
+    )
 
+    # Dish detail answers for every recipe (favourites first, then the rest). A dish the Engine
+    # refuses with `missing_price` keeps that real 409 answer in the bundle.
+    detail_recipe_ids = favorites + [r for r in all_recipe_ids if r not in favorites]
     deltas: dict[str, Any] = {}
     delta_responses: dict[str, Any] = {}
     swaps: dict[str, list[dict[str, Any]]] = {}
-    for recipe_id in favorites:
-        delta_responses[recipe_id] = send(
+    for recipe_id in detail_recipe_ids:
+        delta_response = send(
             "POST",
             f"{API}/dishes/{recipe_id}/delta",
             {
@@ -212,9 +249,9 @@ def build_bundle(out_dir: Path = OUT_DIR) -> dict[str, Any]:
                 "period_now": period_now,
                 "user_overrides": overrides,
             },
+            allow_missing_price=True,
         )
-        deltas[recipe_id] = delta_responses[recipe_id]["delta"]
-        swaps[recipe_id] = send(
+        swap_response = send(
             "POST",
             f"{API}/swaps/evaluate",
             {
@@ -224,7 +261,13 @@ def build_bundle(out_dir: Path = OUT_DIR) -> dict[str, Any]:
                 "period": period_now,
                 "user_overrides": overrides,
             },
-        )["swaps"]
+            allow_missing_price=True,
+        )
+        swaps[recipe_id] = swap_response["swaps"] if swap_response is not None else []
+        if delta_response is None:
+            continue
+        delta_responses[recipe_id] = delta_response
+        deltas[recipe_id] = delta_response["delta"]
         for lang in ("id", "en"):
             send(
                 "POST",
@@ -325,7 +368,7 @@ def build_bundle(out_dir: Path = OUT_DIR) -> dict[str, Any]:
     # detail screen sends (`DETAIL_SLOT_DATE`/`DETAIL_SLOT_MEAL` in DishIngredients.tsx), now with
     # per-ingredient lines. Portions 1..DETAIL_PORTIONS_MAX (multiples of the family meal; the demo schedule uses 1): the
     # portions control in demo mode can only answer these, other values show the OfflineMiss message.
-    for recipe_id in favorites:
+    for recipe_id in detail_recipe_ids:
         for portions in range(1, DETAIL_PORTIONS_MAX + 1):
             one_slot = [
                 {

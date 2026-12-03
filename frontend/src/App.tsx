@@ -14,7 +14,7 @@ import { BulanIni } from "./microapps/dapur/BulanIni";
 import { Daftar } from "./microapps/dapur/Daftar";
 import { Dapur } from "./microapps/dapur/Dapur";
 import { DetailHidangan } from "./microapps/dapur/DetailHidangan";
-import { Minggu } from "./microapps/dapur/Minggu";
+import { ModeMasak } from "./microapps/dapur/ModeMasak";
 import { Rencana } from "./microapps/dapur/Rencana";
 import { Dompet } from "./microapps/dompet/Dompet";
 import { Pasar } from "./microapps/radar/Pasar";
@@ -76,8 +76,10 @@ export function AppRoutes() {
           <Route path="barangku" element={<Barangku />} />
           <Route path="jual" element={<Jual />} />
           <Route path="rencana" element={<Rencana />} />
-          <Route path="minggu" element={<Minggu />} />
+          {/* buku-resep R3.2: the week view lives in Dapur > Jadwal. */}
+          <Route path="minggu" element={<Navigate to="/app/dapur?tab=jadwal" replace />} />
           <Route path="hidangan/:recipeId" element={<DetailHidangan />} />
+          <Route path="hidangan/:recipeId/masak" element={<ModeMasak />} />
           <Route path="pasar" element={<Pasar />} />
           <Route path="dompet" element={<Dompet />} />
           <Route path="tunda" element={<Tunda />} />

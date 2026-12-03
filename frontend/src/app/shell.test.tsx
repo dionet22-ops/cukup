@@ -53,7 +53,8 @@ describe("app shell", () => {
     configureApi({ fetch: liveFetch(), offlineOnly: false });
     profileStore.set(demoProfile());
     renderApp("/app/dapur");
-    expect(await screen.findByTestId("dapur-numbers")).toBeInTheDocument();
+    // buku-resep R3.1: Dapur opens on Resep.
+    expect(await screen.findByTestId("dapur-resep")).toBeInTheDocument();
     const nav = screen.getByRole("navigation", { name: "Navigasi utama" });
     expect(within(nav).getByRole("link", { name: "Beranda" })).not.toHaveAttribute("aria-current");
   });

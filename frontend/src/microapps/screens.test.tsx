@@ -15,7 +15,8 @@ import { profileStore } from "../state/profile";
 import { acceptSwap } from "../state/swaps";
 import { wishlistStore } from "../state/wishlist";
 import { bundleJson, demoProfile, findEntry, liveFetch } from "../test/bundle";
-import { renderApp } from "../test/render";
+import { renderApp, renderElement } from "../test/render";
+import { Minggu } from "./dapur/Minggu";
 
 const rp = (n: number) => formatRupiah(rupiahFromApi(n));
 
@@ -62,7 +63,8 @@ describe("screens render with bundle fixtures", () => {
 
   it("Minggu menu lists every calendar date of the plan month with meal labels", async () => {
     setup();
-    renderApp("/app/minggu");
+    // buku-resep R3.2: /app/minggu redirects to Dapur > Jadwal; the Minggu component is rendered directly.
+    renderElement(<Minggu />, "/app/minggu");
     const menu = await screen.findByTestId("minggu-menu");
     const last = new Date(Date.UTC(Number(planJson.period.slice(0, 4)), Number(planJson.period.slice(5, 7)), 0)).getUTCDate();
     await within(menu).findAllByText(/ · (makan siang|makan malam|sarapan)$/);
@@ -180,10 +182,10 @@ describe("Minggu Belanja and accepted swaps", () => {
     expect(screen.getByTestId("rencana-total")).toHaveTextContent(rp(planJson.plan.total));
     first.unmount();
 
-    renderApp("/app/minggu");
+    renderElement(<Minggu />, "/app/minggu");
     await userEvent.click(await screen.findByTestId("minggu-view-shop"));
     expect(await screen.findByTestId("daftar-empty")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Atur jadwal di Dapur" })).toHaveAttribute("href", "/app/dapur");
+    expect(screen.getByRole("link", { name: "Atur jadwal di Dapur" })).toHaveAttribute("href", "/app/dapur?tab=jadwal");
     expect(screen.queryByTestId("minggu-shop")).toBeNull();
   });
 });

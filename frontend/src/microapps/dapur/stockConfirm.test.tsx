@@ -109,7 +109,7 @@ function renderDapur(client = new QueryClient({ defaultOptions: { queries: { ret
   const view = render(
     <QueryClientProvider client={client}>
       <ClockContext.Provider value={() => new Date(2026, 10, 23, 9, 0, 0)}>
-        <MemoryRouter initialEntries={["/app/dapur"]}>
+        <MemoryRouter initialEntries={["/app/dapur?tab=jadwal"]}>
           <AppRoutes />
         </MemoryRouter>
       </ClockContext.Provider>
@@ -178,7 +178,7 @@ describe("Sudah punya toggle", () => {
     const list = await screen.findByTestId("ingredient-lines");
     const rows = within(list).getAllByRole("listitem");
     const first = rows[0]!;
-    expect(within(first).getByText("Sudah punya")).toBeInTheDocument();
+    expect(within(first).getByText("Ada")).toBeInTheDocument();
     const label = first.querySelector("label")!;
     expect(label.className).toContain("min-h-11");
     expect(label.className).toContain("min-w-11");

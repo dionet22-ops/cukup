@@ -6,6 +6,7 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
+import { rankingBody } from "../lib/api";
 import { keyFor } from "../lib/canonical";
 import { demoHouseholdResponse } from "../lib/schemas";
 import { profileFromDemo, type Profile } from "../state/profile";
@@ -71,6 +72,14 @@ export function findEntry(prefix: string): [string, BundleEntry] {
   return found;
 }
 
+/**
+ * Bundle key of the favourites ranking the Beranda / Bulan ini screens send. The bundle also holds a
+ * ranking over all recipes (Buku Resep grid), so a prefix search is ambiguous.
+ */
+export function favoritesRankingKey(): string {
+  return keyFor("POST", "/api/v1/dishes/ranking", rankingBody(demoProfile()));
+}
+
 export function demoProfile(): Profile {
   const demo = demoHouseholdResponse.parse(bundleJson("GET /api/v1/demo/household"));
   return profileFromDemo(demo.household);
@@ -117,7 +126,8 @@ export function liveFetch(override?: (key: string) => Response | undefined) {
     if (replaced) return replaced;
     const entry = bundleIndex.entries[key];
     if (!entry) return json(JSON.stringify({ detail: "not in bundle" }), 404);
-    return json(bundleText(entry.file));
+    // A stored Engine refusal (409 missing_price) is answered with its real status.
+    return json(bundleText(entry.file), entry.status);
   };
   return Object.assign(fetchImpl, { calls });
 }

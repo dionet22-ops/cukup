@@ -28,7 +28,7 @@ function EmptyState() {
   return (
     <div className="flex flex-col gap-2" data-testid="today-empty">
       <p className="text-sm text-ink-soft">{t("beranda.today.empty")}</p>
-      <Link to="/app/dapur" className={`${LINK} self-start`}>
+      <Link to="/app/dapur?tab=jadwal" className={`${LINK} self-start`}>
         {t("beranda.today.emptyAction")}
       </Link>
     </div>

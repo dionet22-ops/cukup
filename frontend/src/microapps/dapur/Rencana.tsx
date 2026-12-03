@@ -328,7 +328,7 @@ function RencanaFor({ profile }: { profile: Profile }) {
                       {t("rencana.undo")}
                     </button>
                     <Link
-                      to="/app/dapur"
+                      to="/app/dapur?tab=jadwal"
                       className={`${actionClass} inline-flex items-center justify-center bg-brand text-white`}
                       data-testid="back-to-dapur"
                     >

@@ -128,7 +128,7 @@ describe("Daftar", () => {
     const calls = setup();
     renderDaftar();
     const empty = await screen.findByTestId("daftar-empty");
-    expect(within(empty).getByRole("link", { name: "Atur jadwal di Dapur" })).toHaveAttribute("href", "/app/dapur");
+    expect(within(empty).getByRole("link", { name: "Atur jadwal di Dapur" })).toHaveAttribute("href", "/app/dapur?tab=jadwal");
     expect(screen.queryByTestId("daftar-rounding-note")).toBeNull();
     expect(needsCalls(calls)).toHaveLength(0);
   });

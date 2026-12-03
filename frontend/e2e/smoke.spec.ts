@@ -1,7 +1,7 @@
 import { expect as baseExpect, test, type Page } from "@playwright/test";
 
 // superapp-v1 task 9.1 (Requirements 20.2, 20.4).
-// Demo journey, Demo_Slot only: landing -> "Try the demo family" -> Beranda -> Buka Dapur
+// Demo journey, Demo_Slot only: landing -> "Try the demo family" -> Beranda -> Buka Dapur (Resep) -> Jadwal
 // -> Daftar (needs list of the saved demo schedule) -> Rencana swap accept and undo.
 // Needs the frontend (and the backend it proxies to) started by hand; see playwright.config.ts.
 
@@ -53,9 +53,12 @@ test("demo family: Beranda, Dapur, Daftar and the Rencana swap with undo", async
   await expect(page.getByRole("heading", { name: "Menu hari ini" })).toBeVisible();
   await expect(page.getByTestId("demo-day-label")).toContainText("2 November 2026");
 
-  // Hero -> Dapur.
+  // Hero -> Dapur opens on Resep (buku-resep R3.3); the schedule is the Jadwal tab.
   await page.getByRole("link", { name: "Buka Dapur" }).click();
   await expect(page).toHaveURL(/\/app\/dapur$/);
+  await expect(page.getByRole("heading", { name: "Masak apa hari ini?" })).toBeVisible();
+  await page.getByRole("tab", { name: "Jadwal" }).click();
+  await expect(page).toHaveURL(/\/app\/dapur\?tab=jadwal$/);
   await expect(page.getByRole("heading", { name: "Tiga angka dapur" })).toBeVisible();
   await expect(page.getByTestId("num-plan")).toContainText("Estimasi jadwal tersimpan");
   await expect(page.getByTestId("num-plan")).toContainText(/Rp/);
@@ -133,6 +136,8 @@ test("demo family: edit the Dapur schedule as a draft, save it, Daftar follows",
   await page.goto("/app");
   await page.getByRole("link", { name: "Buka Dapur" }).click();
   await expect(page).toHaveURL(/\/app\/dapur$/);
+  await page.getByRole("tab", { name: "Jadwal" }).click();
+  await expect(page).toHaveURL(/\/app\/dapur\?tab=jadwal$/);
   const planBefore = await settledMoneyText(page, "num-plan", null);
 
   // Pick another day in the week calendar: Tuesday 3 November 2026.
@@ -152,7 +157,7 @@ test("demo family: edit the Dapur schedule as a draft, save it, Daftar follows",
   await expect(page.getByTestId("ingredient-lines").getByRole("listitem").first()).toBeVisible();
   await expect(page.getByTestId("detail-total")).toContainText(/Rp|Estimasi belum lengkap/);
   await page.goBack();
-  await expect(page).toHaveURL(/\/app\/dapur$/);
+  await expect(page).toHaveURL(/\/app\/dapur\?tab=jadwal$/);
   await pickTuesday();
 
   // "Ganti menu" picks another dish: the change is a draft, the saved estimate stays the same.

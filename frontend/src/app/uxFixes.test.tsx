@@ -47,7 +47,7 @@ describe("Daftar header link (item 5)", () => {
     configureApi({ fetch: liveFetch(), offlineOnly: false });
     profileStore.set(demoProfile());
     renderApp("/app/daftar");
-    expect(await screen.findByRole("link", { name: "Ubah jadwal di Dapur" })).toHaveAttribute("href", "/app/dapur");
+    expect(await screen.findByRole("link", { name: "Ubah jadwal di Dapur" })).toHaveAttribute("href", "/app/dapur?tab=jadwal");
   });
 });
 

@@ -162,7 +162,7 @@ describe("static demo build and drafts", () => {
   it("shows the offline message for an unbundled draft and keeps Simpan jadwal unavailable", async () => {
     configureApi({ fetch: offlineFetch(), offlineOnly: true });
     enterDemo(demoProfile(), extras);
-    renderAt("/app/dapur", new Date(2026, 10, 3, 9, 0, 0));
+    renderAt("/app/dapur?tab=jadwal", new Date(2026, 10, 3, 9, 0, 0));
     // Demo mode opens on the demo day (2026-11-02), not the injected system date.
     await screen.findByTestId("slot-2026-11-02-siang");
     expect(screen.getByTestId("dapur-demo-day")).toHaveTextContent("Hari demo: 2 November 2026 (contoh)");
@@ -188,7 +188,7 @@ describe("static demo build and drafts", () => {
     configureApi({ fetch: offlineFetch(), offlineOnly: true });
     enterDemo(demoProfile(), extras);
     const saved = extras.schedule ?? [];
-    renderAt("/app/dapur", new Date(2026, 10, 3, 9, 0, 0));
+    renderAt("/app/dapur?tab=jadwal", new Date(2026, 10, 3, 9, 0, 0));
     const slot = await screen.findByTestId("slot-2026-11-02-siang");
     const before = bundleJson(fullKey()) as { total: number };
     expect(
@@ -239,7 +239,7 @@ describe("static demo build: filling an empty slot", () => {
     configureApi({ fetch: offlineFetch(), offlineOnly: true });
     enterDemo(demoProfile(), extras);
     const saved = extras.schedule ?? [];
-    renderAt("/app/dapur", new Date(2026, 10, 3, 9, 0, 0));
+    renderAt("/app/dapur?tab=jadwal", new Date(2026, 10, 3, 9, 0, 0));
     const empty = await screen.findByTestId("slot-2026-11-02-pagi");
     const before = bundleJson(fullKey()) as { total: number };
     expect(
@@ -338,7 +338,7 @@ describe("static demo build: free-form entries show a calm note", () => {
   it("Catat belanja: a typed amount is saved and the demo note replaces the offline error boxes", async () => {
     configureApi({ fetch: offlineFetch(), offlineOnly: true });
     enterDemo(demoProfile(), extras);
-    renderAt("/app/dapur", new Date(2026, 10, 3, 9, 0, 0));
+    renderAt("/app/dapur?tab=jadwal", new Date(2026, 10, 3, 9, 0, 0));
     await screen.findByTestId("slot-2026-11-02-siang");
     await userEvent.type(screen.getByLabelText("Jumlah belanja (Rp)"), "123456");
     await userEvent.click(screen.getByRole("button", { name: "Catat belanja" }));
@@ -360,7 +360,7 @@ describe("static demo build: free-form entries show a calm note", () => {
     configureApi({ fetch: offlineFetch(), offlineOnly: true });
     profileStore.set(demoProfile());
     kitchenBudgetStore.set({ periodStart: "2026-11-01", amountRp: 1300000 });
-    renderAt("/app/dapur", new Date(2026, 10, 3, 9, 0, 0));
+    renderAt("/app/dapur?tab=jadwal", new Date(2026, 10, 3, 9, 0, 0));
     await userEvent.type(await screen.findByLabelText("Jumlah belanja (Rp)"), "123456");
     await userEvent.click(screen.getByRole("button", { name: "Catat belanja" }));
     const numbers = screen.getByTestId("dapur-numbers");

@@ -30,6 +30,9 @@ export type BaseUnit = z.infer<typeof baseUnit>;
 
 // --------------------------------------------------------------------------- reference data
 
+const recipeStep = z.object({ title: z.string(), text: z.string() });
+export type RecipeStep = z.infer<typeof recipeStep>;
+
 export const recipesResponse = z.object({
   recipes: z.array(
     z.object({
@@ -39,6 +42,11 @@ export const recipesResponse = z.object({
       tags: z.array(z.string()),
       protein_tag: z.enum(["animal", "plant", "none"]),
       commodity_ids: z.array(z.string()),
+      /** Recipe line order (buku-resep): first three are the card teaser. */
+      ingredient_ids: z.array(z.string()).default([]),
+      /** Cooking steps (display text only, never money). */
+      steps_id: z.array(recipeStep).default([]),
+      steps_en: z.array(recipeStep).default([]),
     }),
   ),
 });

@@ -10,13 +10,14 @@ import { demoHouseholdResponse } from "../lib/schemas";
 import { demoExtrasFromHousehold, enterDemo, exitDemo } from "../state/demoSlot";
 import { profileStore } from "../state/profile";
 import { bundleIndex, bundleJson, demoProfile, liveFetch } from "../test/bundle";
-import { renderApp } from "../test/render";
+import { Minggu } from "../microapps/dapur/Minggu";
+import { renderApp, renderElement } from "../test/render";
 import { auditStore } from "../state/audit";
 
 const PRICE_BADGES = "[data-badge='official'], [data-badge='reference_estimate'], [data-badge='yours']";
 
 describe("Audit_View and badges", () => {
-  it.each(["/app", "/app/rencana", "/app/minggu", "/app/dompet", "/app/pasar"])(
+  it.each(["/app", "/app/rencana", "/app/dapur", "/app/dapur?tab=jadwal", "/app/dompet", "/app/pasar"])(
     "main screen %s does not show the snapshot hash",
     async (route) => {
       configureApi({ fetch: liveFetch(), offlineOnly: false });
@@ -53,7 +54,8 @@ describe("Audit_View and badges", () => {
     configureApi({ fetch: liveFetch(), offlineOnly: false });
     const demo = demoHouseholdResponse.parse(bundleJson("GET /api/v1/demo/household")).household;
     enterDemo(demoProfile(), demoExtrasFromHousehold(demo));
-    renderApp("/app/minggu");
+    // buku-resep R3.2: /app/minggu redirects to Dapur > Jadwal; the Minggu component is rendered directly.
+    renderElement(<Minggu />, "/app/minggu");
     await userEvent.click(await screen.findByTestId("minggu-view-shop"));
     const shop = await screen.findByTestId("minggu-needs");
     await screen.findAllByTestId(/^daftar-line-/, {}, { timeout: 5000 });

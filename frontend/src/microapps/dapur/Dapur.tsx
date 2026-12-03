@@ -16,6 +16,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { type FormEvent, type KeyboardEvent, type ReactNode, useRef, useState } from "react";
+import { useSearchParams } from "react-router";
 
 import { useClock } from "../../app/clock";
 import { useToday } from "../../app/today";
@@ -54,6 +55,7 @@ import {
   visibleSlots,
 } from "../../state/schedule";
 import { BulanIni } from "./BulanIni";
+import { DapurResep } from "./DapurResep";
 import { DishPickerSheet } from "./DishPickerSheet";
 import { DraftBar } from "./DraftBar";
 import { useNeedsAggregation } from "./NeedsAggregation";
@@ -693,7 +695,13 @@ function DayView({
 
 // --------------------------------------------------------------------------- screen
 
-type Tab = "jadwal" | "harga";
+const TABS = ["resep", "jadwal", "harga"] as const;
+type Tab = (typeof TABS)[number];
+
+/** `?tab=` value, Resep when missing or unknown (spec buku-resep R3.1). */
+function tabFromParam(raw: string | null): Tab {
+  return (TABS as readonly string[]).includes(raw ?? "") ? (raw as Tab) : "resep";
+}
 
 export function Dapur() {
   const profile = useActiveProfile();
@@ -708,8 +716,17 @@ function DapurFor({ profile }: { profile: Profile }) {
   const lang = useLanguage();
   const schedule = useActiveSchedule();
   const saved = schedule.saved;
-  const [selected, setSelected] = useState(today);
-  const [tab, setTab] = useState<Tab>("jadwal");
+  const [params, setParams] = useSearchParams();
+  const tab = tabFromParam(params.get("tab"));
+  const dayParam = params.get("day");
+  // `?day=` (from "Tambah ke jadwal") opens Jadwal on that day.
+  const [selected, setSelected] = useState(dayParam && isIsoDate(dayParam) ? dayParam : today);
+  const setTab = (next: Tab) => {
+    const copy = new URLSearchParams(params);
+    copy.set("tab", next);
+    copy.delete("day");
+    setParams(copy, { replace: true });
+  };
 
   const costQuery = useQuery({
     queryKey: ["scheduleCost", profile.province, profile.periodNow, profile.adults, profile.children, profile.childFactorPermille, profile.overrides, saved],
@@ -748,8 +765,8 @@ function DapurFor({ profile }: { profile: Profile }) {
     <div className="space-y-4">
       <h1 className="text-2xl font-bold">{t("dapur.title")}</h1>
 
-      <div role="tablist" aria-label={t("dapur.tabs.label")} className="grid grid-cols-2 gap-1 rounded-2xl bg-line/40 p-1">
-        {(["jadwal", "harga"] as const).map((id) => (
+      <div role="tablist" aria-label={t("dapur.tabs.label")} className="grid grid-cols-3 gap-1 rounded-2xl bg-[#E8E7E3] p-1">
+        {TABS.map((id, i) => (
           <button
             key={id}
             type="button"
@@ -757,9 +774,18 @@ function DapurFor({ profile }: { profile: Profile }) {
             id={`dapur-tab-${id}`}
             aria-selected={tab === id}
             aria-controls={`dapur-panel-${id}`}
+            tabIndex={tab === id ? 0 : -1}
             onClick={() => setTab(id)}
-            className={`min-h-11 rounded-xl px-3 font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${
-              tab === id ? "bg-card shadow-sm" : "text-ink-soft"
+            onKeyDown={(e) => {
+              const next = e.key === "ArrowRight" ? TABS[(i + 1) % 3] : e.key === "ArrowLeft" ? TABS[(i + 2) % 3] : undefined;
+              if (next) {
+                e.preventDefault();
+                setTab(next);
+                document.getElementById(`dapur-tab-${next}`)?.focus();
+              }
+            }}
+            className={`min-h-11 rounded-xl px-2 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${
+              tab === id ? "bg-brand font-bold text-brand-ink" : "font-semibold text-ink-soft"
             }`}
           >
             {t(`dapur.tab.${id}` as MessageKey)}
@@ -767,7 +793,11 @@ function DapurFor({ profile }: { profile: Profile }) {
         ))}
       </div>
 
-      {tab === "jadwal" ? (
+      {tab === "resep" ? (
+        <div id="dapur-panel-resep" role="tabpanel" aria-labelledby="dapur-tab-resep">
+          <DapurResep profile={profile} />
+        </div>
+      ) : tab === "jadwal" ? (
         <div id="dapur-panel-jadwal" role="tabpanel" aria-labelledby="dapur-tab-jadwal" className="space-y-4">
           <ThreeNumbers
             profile={profile}

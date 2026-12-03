@@ -51,7 +51,8 @@ def test_bundle_covers_the_demo_requests(tmp_path: Path) -> None:
     assert "GET /api/v1/recipes" in keys
     assert "GET /api/v1/demo/household" in keys
     assert "GET /api/v1/prices?period=2026-11&province=nasional" in keys
-    assert sum(k.startswith("POST /api/v1/dishes/ranking ") for k in keys) == 1
+    # Favourites (Beranda) and every recipe (Buku Resep grid).
+    assert sum(k.startswith("POST /api/v1/dishes/ranking ") for k in keys) == 2
     for recipe_id in demo["favorite_recipe_ids"]:
         assert any(k.startswith(f"POST /api/v1/dishes/{recipe_id}/delta ") for k in keys)
     assert (
@@ -82,7 +83,7 @@ def test_bundle_covers_the_demo_requests(tmp_path: Path) -> None:
     assert f'POST /api/v1/budget/remaining {{"budget":{budget},"purchases":[]}}' in keys
     # Dish detail (task 3.1): one slot per dish and portions 1..DETAIL_PORTIONS_MAX, with lines.
     one_slot = [e for e in cost_entries if len(e["request"]["body"]["slots"]) == 1]
-    assert len(one_slot) == len(demo["favorite_recipe_ids"]) * bundle.DETAIL_PORTIONS_MAX
+    assert len(one_slot) == len(_recipes()) * bundle.DETAIL_PORTIONS_MAX
     for e in one_slot:
         slot = e["request"]["body"]["slots"][0]
         assert (slot["date"], slot["meal"]) == ("2026-11-02", "siang")
@@ -90,7 +91,70 @@ def test_bundle_covers_the_demo_requests(tmp_path: Path) -> None:
         assert body["slots"][0]["lines"]
     for entry in index["entries"].values():
         assert (tmp_path / entry["file"]).is_file()
-        assert entry["status"] == 200
+        assert entry["status"] in (200, 409)
+        if entry["status"] == 409:
+            body = json.loads((tmp_path / entry["file"]).read_text("utf-8"))
+            assert body["detail"]["code"] == "missing_price"
+
+
+def test_every_recipe_has_a_bundled_detail_answer(tmp_path: Path) -> None:
+    """buku-resep 2: each recipe's delta and swaps are in the bundle, either a 200 answer or the
+    Engine's real 409 `missing_price` answer, never absent (no "Perlu koneksi" in demo)."""
+    index = bundle.build_bundle(tmp_path)
+    entries = index["entries"]
+    demo = json.loads((ROOT / "data" / "seed" / "demo_household.json").read_text("utf-8"))
+    household = {
+        "adults": demo["adults"],
+        "children": demo["children"],
+        "child_factor_permille": demo["child_factor_permille"],
+    }
+    common = {"household": household, "province": demo["province"], "user_overrides": {}}
+    prev = demo["demo_snapshot_prev"].split(":")[1]
+    now = demo["demo_snapshot_now"].split(":")[1]
+    statuses: dict[str, int] = {}
+    for recipe in _recipes():
+        rid = recipe["id"]
+        delta_key = bundle.request_key(
+            "POST",
+            f"/api/v1/dishes/{rid}/delta",
+            {**common, "period_prev": prev, "period_now": now},
+        )
+        swaps_key = bundle.request_key(
+            "POST", "/api/v1/swaps/evaluate", {**common, "recipe_id": rid, "period": now}
+        )
+        for key in (delta_key, swaps_key):
+            assert key in entries, key[:80]
+            entry = entries[key]
+            body = json.loads((tmp_path / entry["file"]).read_text("utf-8"))
+            if entry["status"] == 409:
+                assert body["detail"]["code"] == "missing_price"
+                assert "kecap_manis" in body["detail"]["commodity_ids"]
+            else:
+                assert entry["status"] == 200
+        statuses[rid] = entries[delta_key]["status"]
+    assert {r for r, s in statuses.items() if s == 409} == {
+        "tumis_kangkung",
+        "tempe_orek",
+        "semur_daging",
+    }
+    # The grid request: every recipe, in GET /recipes order; unpriced ones listed, not errors.
+    grid_key = bundle.request_key(
+        "POST",
+        "/api/v1/dishes/ranking",
+        {
+            **common,
+            "recipe_ids": [r["id"] for r in _recipes()],
+            "period_prev": prev,
+            "period_now": now,
+        },
+    )
+    grid = json.loads((tmp_path / entries[grid_key]["file"]).read_text("utf-8"))
+    assert {u["recipe_id"] for u in grid["unpriced"]} == {
+        "tumis_kangkung",
+        "tempe_orek",
+        "semur_daging",
+    }
+    assert len(grid["ranked"]) + len(grid["unpriced"]) == len(_recipes())
 
 
 def test_single_slot_variants_cover_every_swap_and_portion_step() -> None:

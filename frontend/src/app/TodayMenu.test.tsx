@@ -9,7 +9,7 @@ import { configureApi } from "../lib/api";
 import { formatRupiah } from "../lib/format";
 import { rupiahFromApi } from "../lib/money";
 import { profileStore } from "../state/profile";
-import { bundleJson, demoProfile, findEntry, jsonResponse, liveFetch } from "../test/bundle";
+import { bundleIndex, bundleJson, demoProfile, favoritesRankingKey, findEntry, jsonResponse, liveFetch } from "../test/bundle";
 import { Beranda } from "./Beranda";
 import { ClockContext } from "./clock";
 
@@ -42,7 +42,7 @@ describe("Menu hari ini", () => {
   it("shows an empty state with one action to Dapur when there is no plan", () => {
     renderBeranda();
     const empty = screen.getByTestId("today-empty");
-    expect(within(empty).getByRole("link")).toHaveAttribute("href", "/app/dapur");
+    expect(within(empty).getByRole("link")).toHaveAttribute("href", "/app/dapur?tab=jadwal");
   });
 
   it("lists today's meals with the Engine estimate and a link to the dish", async () => {
@@ -59,8 +59,8 @@ describe("Menu hari ini", () => {
 
   it("shows 'Estimasi belum lengkap' instead of zero for an unpriced dish", async () => {
     const recipeId = day0[0]?.recipe_id ?? "";
-    const [rankingKey, rankingEntry] = findEntry("POST /api/v1/dishes/ranking");
-    expect(rankingEntry).toBeDefined();
+    const rankingKey = favoritesRankingKey();
+    expect(bundleIndex.entries[rankingKey]).toBeDefined();
     const ranking = bundleJson(rankingKey) as { unpriced: unknown[] };
     const withUnpriced = {
       ...ranking,

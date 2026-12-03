@@ -62,6 +62,32 @@ export function DeltaText({
   );
 }
 
+/**
+ * Compact Engine change "▲ Rp 850" / "▼ Rp 82" (buku-resep). Arrow plus magnitude; the arrow
+ * carries the direction in text (with an sr-only word), so color is never the only cue.
+ * Zero renders an en dash.
+ */
+export function DeltaChip({ value, className = "" }: { value: Rupiah; className?: string }) {
+  const t = useT();
+  const dir = direction(value);
+  if (dir === "flat") {
+    return (
+      <span className={`tabular whitespace-nowrap font-bold ${className}`} data-direction="flat">
+        {"\u2013"}
+      </span>
+    );
+  }
+  return (
+    <span
+      className={`tabular whitespace-nowrap font-bold ${dir === "up" ? "text-up" : "text-down"} ${className}`}
+      data-direction={dir}
+    >
+      <span aria-hidden="true">{dir === "up" ? "\u25B2" : "\u25BC"}</span>
+      <span className="sr-only">{t(dir === "up" ? "home.up" : "home.down")}</span> {formatRupiah(value, "magnitude")}
+    </span>
+  );
+}
+
 export function HoursText({ value, className = "" }: { value: Hours; className?: string }) {
   return (
     <span className={`tabular ${className}`} data-money="hours">

@@ -173,7 +173,7 @@ class _PlanBundle:
 
 @router.get("/recipes")
 def list_recipes() -> Response:
-    """List seed recipes (for the onboarding gallery)."""
+    """List seed recipes (onboarding gallery, Buku Resep) with cooking steps in both languages."""
     catalog = load_catalog()
     rows = [
         {
@@ -183,6 +183,10 @@ def list_recipes() -> Response:
             "tags": list(r.tags),
             "protein_tag": r.protein_tag,
             "commodity_ids": sorted({line.commodity_id for line in r.lines}),
+            # Recipe line order (first occurrence), for the card ingredient teaser.
+            "ingredient_ids": list(dict.fromkeys(line.commodity_id for line in r.lines)),
+            "steps_id": catalog.recipe_steps.get(r.id, {}).get("steps_id", []),
+            "steps_en": catalog.recipe_steps.get(r.id, {}).get("steps_en", []),
         }
         for r in sorted(catalog.recipes.values(), key=lambda r: r.id)
     ]

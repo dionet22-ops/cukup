@@ -74,7 +74,7 @@ describe("Rencana: Jadwal tersimpan", () => {
     expect(within(card).getByRole("heading", { name: "Jadwal tersimpan di Dapur" })).toBeInTheDocument();
     expect(await within(card).findByTestId("saved-schedule-total")).toHaveTextContent("83.328");
     expect(within(card).getByTestId("saved-schedule-note")).toHaveTextContent("2 kali masak, total 5× porsi keluarga");
-    expect(within(card).getByRole("link", { name: "Buka Dapur" })).toHaveAttribute("href", "/app/dapur");
+    expect(within(card).getByRole("link", { name: "Buka Dapur" })).toHaveAttribute("href", "/app/dapur?tab=jadwal");
     expect(within(card).queryByTestId("saved-schedule-incomplete")).toBeNull();
   });
 
@@ -82,7 +82,7 @@ describe("Rencana: Jadwal tersimpan", () => {
     const urls = setup();
     renderApp("/app/rencana");
     const empty = await screen.findByTestId("saved-schedule-empty");
-    expect(within(empty).getByRole("link", { name: "Buka Dapur" })).toHaveAttribute("href", "/app/dapur");
+    expect(within(empty).getByRole("link", { name: "Buka Dapur" })).toHaveAttribute("href", "/app/dapur?tab=jadwal");
     await screen.findByTestId("rencana-total");
     expect(urls.some((u) => u.endsWith("/schedule/cost"))).toBe(false);
   });
@@ -130,7 +130,7 @@ describe("Rencana: Jadwal tersimpan", () => {
     await screen.findByTestId("rencana-total");
     expect(screen.queryByTestId("back-to-dapur")).toBeNull();
     await userEvent.click(await screen.findByRole("button", { name: "Terima perubahan" }));
-    expect(await screen.findByRole("link", { name: "Kembali ke Dapur" })).toHaveAttribute("href", "/app/dapur");
+    expect(await screen.findByRole("link", { name: "Kembali ke Dapur" })).toHaveAttribute("href", "/app/dapur?tab=jadwal");
   });
 
   it("touch target of the link is at least 44 px (min-h-11 min-w-11)", async () => {

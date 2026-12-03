@@ -80,7 +80,7 @@ function renderDapur() {
   return render(
     <QueryClientProvider client={client}>
       <ClockContext.Provider value={() => new Date(2026, 10, 23, 9, 0, 0)}>
-        <MemoryRouter initialEntries={["/app/dapur"]}>
+        <MemoryRouter initialEntries={["/app/dapur?tab=jadwal"]}>
           <AppRoutes />
         </MemoryRouter>
       </ClockContext.Provider>

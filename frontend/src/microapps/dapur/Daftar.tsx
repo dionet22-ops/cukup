@@ -75,7 +75,7 @@ function DaftarFor({ profile }: { profile: Profile }) {
       <div className="flex flex-wrap items-center justify-between gap-x-3">
         <h1 className="text-2xl font-bold">{t("daftar.title")}</h1>
         <Link
-          to="/app/dapur"
+          to="/app/dapur?tab=jadwal"
           className="inline-flex min-h-11 items-center text-sm font-semibold text-brand underline"
           data-testid="daftar-edit-schedule"
         >
@@ -114,7 +114,7 @@ export function NeedsListBody({ profile }: { profile: Profile }) {
         <div className="space-y-3" data-testid="daftar-empty">
           <EmptyState>{t("daftar.empty")}</EmptyState>
           <Link
-            to="/app/dapur"
+            to="/app/dapur?tab=jadwal"
             className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl bg-brand px-4 font-semibold text-brand-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
           >
             {t("daftar.emptyAction")}

@@ -13,7 +13,7 @@ import hashlib
 import json
 import os
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
@@ -71,6 +71,7 @@ class Catalog:
     swap_rules: tuple[SwapRule, ...]
     reference_prices: dict[str, dict[str, Any]]
     demo: dict[str, Any]
+    recipe_steps: dict[str, dict[str, list[dict[str, str]]]] = field(default_factory=dict)
 
 
 def data_dir() -> Path:
@@ -126,7 +127,13 @@ def _load_catalog(directory: str) -> Catalog:
         for c in _read_json(seed / "commodities.json")
     }
     recipes: dict[str, Recipe] = {}
+    recipe_steps: dict[str, dict[str, list[dict[str, str]]]] = {}
     for r in _read_json(seed / "recipes.json"):
+        # Cooking steps are display text only; the Engine never reads them.
+        recipe_steps[r["id"]] = {
+            "steps_id": [dict(s) for s in r.get("steps_id", [])],
+            "steps_en": [dict(s) for s in r.get("steps_en", [])],
+        }
         recipe = Recipe(
             id=r["id"],
             name_id=r["name_id"],
@@ -164,6 +171,7 @@ def _load_catalog(directory: str) -> Catalog:
         swap_rules=swap_rules,
         reference_prices=reference,
         demo=_read_json(seed / "demo_household.json"),
+        recipe_steps=recipe_steps,
     )
 
 

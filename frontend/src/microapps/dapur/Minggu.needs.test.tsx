@@ -10,6 +10,7 @@ import { MemoryRouter } from "react-router";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { AppRoutes } from "../../App";
+import { Minggu } from "./Minggu";
 import { configureApi } from "../../lib/api";
 import { exitDemo } from "../../state/demoSlot";
 import { needsChecksStore, needsConfirmStore } from "../../state/needsChecks";
@@ -75,6 +76,18 @@ function renderAt(route: string) {
   );
 }
 
+/** buku-resep R3.2: /app/minggu redirects to Dapur > Jadwal, so the component is rendered directly. */
+function renderMinggu() {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  return render(
+    <QueryClientProvider client={client}>
+      <MemoryRouter initialEntries={["/app/minggu"]}>
+        <Minggu />
+      </MemoryRouter>
+    </QueryClientProvider>,
+  );
+}
+
 afterEach(() => {
   exitDemo();
   scheduleStore.set(EMPTY_SCHEDULE);
@@ -88,7 +101,7 @@ describe("Minggu shopping view and Daftar (Requirement 13.6)", () => {
     scheduleStore.set({ saved: [SLOT], draft: null, savedAt: SAVED_AT });
     const urls = setup();
 
-    const minggu = renderAt("/app/minggu");
+    const minggu = renderMinggu();
     await userEvent.click(await screen.findByTestId("minggu-view-shop"));
     const mingguTotal = (await screen.findByTestId("daftar-total")).textContent;
     const mingguLines = [...document.querySelectorAll("[data-testid^='daftar-line-']")].map((e) => e.textContent);
@@ -110,11 +123,11 @@ describe("Minggu shopping view and Daftar (Requirement 13.6)", () => {
 
   it("without a Saved_Schedule shows the same empty state and CTA as /app/daftar (batch 1 item 3)", async () => {
     const urls = setup();
-    const minggu = renderAt("/app/minggu");
+    const minggu = renderMinggu();
     await userEvent.click(await screen.findByTestId("minggu-view-shop"));
     const empty = await screen.findByTestId("daftar-empty");
     expect(empty).toHaveTextContent("Belum ada jadwal tersimpan");
-    expect(screen.getByRole("link", { name: "Atur jadwal di Dapur" })).toHaveAttribute("href", "/app/dapur");
+    expect(screen.getByRole("link", { name: "Atur jadwal di Dapur" })).toHaveAttribute("href", "/app/dapur?tab=jadwal");
     expect(screen.queryByTestId("minggu-shop")).toBeNull();
     expect(screen.queryByTestId("minggu-open-daftar")).toBeNull();
     const mingguText = empty.textContent;

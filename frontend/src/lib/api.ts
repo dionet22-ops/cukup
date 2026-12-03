@@ -136,6 +136,13 @@ async function fromBundle(key: string): Promise<unknown> {
   }
   if (!res.ok) throw new OfflineMiss(key);
   offlineStore.set(true);
+  if (entry.status === 409) {
+    // The Engine's real `missing_price` refusal, stored by the bundle generator (buku-resep 2).
+    const parsed = S.missingPriceBody.safeParse(await res.json());
+    if (parsed.success) throw new MissingPriceApiError(parsed.data.detail.commodity_ids);
+    throw new OfflineMiss(key);
+  }
+  if (entry.status !== 200) throw new OfflineMiss(key);
   return res.json();
 }
 
@@ -308,6 +315,12 @@ export const getPrices = (province: string, period: string) =>
 
 export const postRanking = (p: Profile) =>
   call(S.rankingResponse, "POST", `${API}/dishes/ranking`, rankingBody(p));
+/**
+ * Buku Resep grid: Engine cost now/prev of every recipe (ids in `GET /recipes` order, which the
+ * demo bundle holds). Unpriced dishes come back in `unpriced`, never as an error.
+ */
+export const postRecipeBook = (p: Profile, recipeIds: readonly string[]) =>
+  call(S.rankingResponse, "POST", `${API}/dishes/ranking`, { ...rankingBody(p), recipe_ids: [...recipeIds] });
 export const postDelta = (p: Profile, recipeId: string) =>
   call(S.deltaResponse, "POST", `${API}/dishes/${encodeURIComponent(recipeId)}/delta`, deltaBody(p));
 export const postSwaps = (p: Profile, recipeId: string) =>

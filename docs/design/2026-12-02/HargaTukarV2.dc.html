@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Cukup — Dapur, harga dan tukar</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:#0B0C10}
+a{color:#166534}a:hover{color:#14532D}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 1500px; overflow: hidden; background: #F4F3F1; font-family: 'Plus Jakarta Sans', system-ui, sans-serif">
+
+  <header style="display: flex; align-items: center; justify-content: space-between; padding: 10px 16px; border-bottom: 1px solid #D5D6DC">
+    <div style="display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 18px; color: #166534"><span style="width: 28px; height: 28px; border-radius: 8px; background: #166534; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M3 11h18"></path><path d="M5 11v2a7 7 0 0 0 14 0v-2"></path></svg></span>Cukup</div>
+    <div style="display: flex; gap: 8px"><button type="button" style="min-width: 44px; min-height: 44px; border-radius: 12px; border: 1px solid #D5D6DC; background: #FFFFFF; font: inherit; font-weight: 700; font-size: 13px">EN</button><button type="button" aria-label="Pengaturan" style="min-width: 44px; min-height: 44px; border-radius: 12px; border: 1px solid #D5D6DC; background: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0B0C10" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><circle cx="12" cy="12" r="8"></circle></svg></button></div>
+  </header>
+  <div style="display: flex; align-items: center; justify-content: space-between; padding: 6px 16px; background: #FDF0D8; font-size: 13px; font-weight: 600"><span>Contoh fiktif · data demo offline</span><button type="button" style="min-height: 44px; padding: 0 14px; border-radius: 12px; border: 1px solid #D5D6DC; background: #FFFFFF; font: inherit; font-weight: 700">Keluar</button></div>
+
+  <main style="padding: 16px 16px 110px; display: flex; flex-direction: column; gap: 14px">
+    <h1 style="margin: 0; font-size: 28px; letter-spacing: -0.02em">Harga bulan ini</h1>
+
+    <div role="tablist" aria-label="Bagian Dapur" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 16px; background: #E8E7E3">
+      <a role="tab" aria-selected="false" href="DapurResep.dc.html" style="min-height: 44px; border-radius: 12px; color: #3A3F4B; font-weight: 600; font-size: 14px; display: flex; align-items: center; justify-content: center; text-decoration: none">Resep</a>
+      <a role="tab" aria-selected="false" href="JadwalV2.dc.html" style="min-height: 44px; border-radius: 12px; color: #3A3F4B; font-weight: 600; font-size: 14px; display: flex; align-items: center; justify-content: center; text-decoration: none">Jadwal</a>
+      <a role="tab" aria-selected="true" href="HargaTukarV2.dc.html" style="min-height: 44px; border-radius: 12px; background: #166534; color: #FFFFFF; font-weight: 700; font-size: 14px; display: flex; align-items: center; justify-content: center; text-decoration: none">Harga &amp; tukar</a>
+    </div>
+
+    <section style="border-radius: 24px; background: #FFFFFF; padding: 18px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 6px 18px rgba(11,12,16,.06)">
+      <span style="font-size: 13px; font-weight: 700; color: #4A4F5C">Menu keluargamu, November vs Oktober</span>
+      <div style="display: flex; align-items: baseline; gap: 8px"><span style="font-size: 34px; font-weight: 800; color: #B3361A; letter-spacing: -0.03em">▲ Rp 20.503</span><span style="font-size: 13px; color: #4A4F5C">per bulan</span></div>
+      <div style="display: flex; flex-direction: column; gap: 8px">
+        <div style="display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px"><span style="font-weight: 600">Cabai merah keriting</span><span style="font-weight: 800; color: #B3361A">▲ Rp 17.577</span></div>
+        <div style="height: 8px; border-radius: 999px; background: #F3D3CB"><div style="width: 100%; height: 8px; border-radius: 999px; background: #C8381F"></div></div>
+        <div style="display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px"><span style="font-weight: 600">Bawang merah</span><span style="font-weight: 800; color: #B3361A">▲ Rp 17.550</span></div>
+        <div style="height: 8px; border-radius: 999px; background: #F3D3CB"><div style="width: 99%; height: 8px; border-radius: 999px; background: #C8381F"></div></div>
+        <span style="font-size: 13px; color: #4A4F5C">Bahan lain ikut mengimbangi ▼ Rp 17.748.</span>
+      </div>
+    </section>
+
+    <section style="border-radius: 24px; background: #FFFFFF; overflow: hidden; box-shadow: 0 6px 18px rgba(11,12,16,.06)">
+      <div style="position: relative"><img src="/_blob/9fa30feccf9650a31ab66979f6547eaf" alt="" style="width: 100%; height: 140px; object-fit: cover; display: block"><span style="position: absolute; top: 12px; left: 12px; padding: 5px 10px; border-radius: 999px; background: #FFFFFF; font-size: 12px; font-weight: 800; color: #14532D">USULAN · BELUM DITERAPKAN</span></div>
+      <div style="padding: 16px; display: flex; flex-direction: column; gap: 10px">
+        <span style="font-size: 13px; color: #4A4F5C">Ayam Goreng Bumbu Kuning · 12 kali makan bulan ini</span>
+        <div style="display: grid; grid-template-columns: minmax(0, 1fr) 24px minmax(0, 1fr); gap: 8px; align-items: center">
+          <span style="padding: 10px; border-radius: 14px; background: #F4F3F1; font-weight: 700; text-align: center">Daging ayam</span>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#166534" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+          <span style="padding: 10px; border-radius: 14px; background: #E6F1EA; color: #14532D; font-weight: 800; text-align: center">Tempe</span>
+        </div>
+        <div style="border-radius: 16px; background: #166534; color: #FFFFFF; padding: 12px 14px; display: flex; justify-content: space-between; align-items: center"><span style="font-size: 13px; font-weight: 600">Potensi hemat bulan ini</span><span style="font-size: 22px; font-weight: 800">Rp 148.956</span></div>
+        <span style="font-size: 12px; color: #4A4F5C">Bahan utama berubah. Cek apakah cocok untuk keluargamu.</span>
+        <div style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px">
+          <button type="button" style="min-height: 48px; border-radius: 14px; border: 0; background: #166534; color: #FFFFFF; font: inherit; font-weight: 800">Terima</button>
+          <button type="button" style="min-height: 48px; border-radius: 14px; border: 1px solid #D5D6DC; background: #FFFFFF; font: inherit; font-weight: 700">Tetap ayam</button>
+        </div>
+      </div>
+    </section>
+
+    <section style="border-radius: 20px; background: #22252C; color: #FFFFFF; padding: 16px; display: flex; flex-direction: column; gap: 8px">
+      <span style="font-size: 12px; font-weight: 700; opacity: .85">PERKIRAAN SEBULAN (MENU FAVORIT)</span>
+      <span style="font-size: 26px; font-weight: 800">Rp 1.391.358</span>
+      <div style="height: 10px; border-radius: 999px; background: #3A3F4B; position: relative"><div style="width: 93%; height: 10px; border-radius: 999px; background: #7CF0B0"></div><div style="position: absolute; left: 93%; top: 0; width: 7%; height: 10px; border-radius: 0 999px 999px 0; background: #FFB4A3"></div></div>
+      <span style="font-size: 13px">Melebihi anggaran masak Rp 1.300.000 sebesar <b>Rp 91.358</b></span>
+      <span style="font-size: 12px; opacity: .8">Dari pola menu favorit sebulan, terpisah dari jadwal yang kamu simpan.</span>
+    </section>
+
+    <h2 style="margin: 4px 0 0; font-size: 17px">Perubahan per masakan</h2>
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <a href="ResepDetail.dc.html" style="border-radius: 18px; background: #FFFFFF; padding: 10px; display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; gap: 12px; align-items: center; text-decoration: none; color: #0B0C10"><img src="/_blob/96ec50fdd5a97fbd9358839b85eebb06" alt="" style="width: 56px; height: 48px; object-fit: cover; border-radius: 12px; display: block"><span style="display: flex; flex-direction: column"><b style="font-size: 15px">Telur Balado</b><span style="font-size: 12px; color: #4A4F5C">Rp 14.821 per masak</span></span><span style="font-weight: 800; color: #B3361A; font-size: 13px">▲ Rp 850</span></a>
+      <div style="border-radius: 18px; background: #FFFFFF; padding: 10px; display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; gap: 12px; align-items: center"><span style="width: 56px; height: 48px; border-radius: 12px; background: #FDE3CF"></span><span style="display: flex; flex-direction: column"><b style="font-size: 15px">Sambal Goreng Ayam</b><span style="font-size: 12px; color: #4A4F5C">Rp 27.724 per masak</span></span><span style="font-weight: 800; color: #B3361A; font-size: 13px">▲ Rp 709</span></div>
+      <div style="border-radius: 18px; background: #FFFFFF; padding: 10px; display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; gap: 12px; align-items: center"><span style="width: 56px; height: 48px; border-radius: 12px; background: #DFE9DC"></span><span style="display: flex; flex-direction: column"><b style="font-size: 15px">Sayur Asam</b><span style="font-size: 12px; color: #4A4F5C">Rp 10.467 per masak</span></span><span style="font-weight: 800; color: #B3361A; font-size: 13px">▲ Rp 198</span></div>
+      <div style="border-radius: 18px; background: #FFFFFF; padding: 10px; display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; gap: 12px; align-items: center"><img src="/_blob/71861e413db5fb53ca6b5c8ec7a555c7" alt="" style="width: 56px; height: 48px; object-fit: cover; border-radius: 12px; display: block"><span style="display: flex; flex-direction: column"><b style="font-size: 15px">Sayur Lodeh</b><span style="font-size: 12px; color: #4A4F5C">Rp 18.421 per masak</span></span><span style="font-weight: 800; color: #B3361A; font-size: 13px">▲ Rp 32</span></div>
+      <div style="border-radius: 18px; background: #FFFFFF; padding: 10px; display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; gap: 12px; align-items: center"><img src="/_blob/9fa30feccf9650a31ab66979f6547eaf" alt="" style="width: 56px; height: 48px; object-fit: cover; border-radius: 12px; display: block"><span style="display: flex; flex-direction: column"><b style="font-size: 15px">Ayam Goreng Bumbu Kuning</b><span style="font-size: 12px; color: #4A4F5C">Rp 24.826 per masak</span></span><span style="font-weight: 800; color: #166534; font-size: 13px">▼ Rp 82</span></div>
+    </div>
+    <p style="margin: 0; font-size: 12px; color: #4A4F5C">Harga rata-rata nasional, November 2026 · dihitung Cukup</p>
+  </main>
+
+  <nav aria-label="Navigasi utama" style="position: absolute; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); background: #FFFFFF; border-top: 1px solid #D5D6DC; padding: 6px 8px 10px">
+    <a href="BerandaV2.dc.html" style="min-height: 52px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 12px; font-weight: 600; color: #3A3F4B; text-decoration: none"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"></path></svg>Beranda</a>
+    <a href="DaftarV2.dc.html" style="min-height: 52px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 12px; font-weight: 600; color: #3A3F4B; text-decoration: none"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"></path></svg>Daftar</a>
+    <a href="UangV2.dc.html" style="min-height: 52px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 12px; font-weight: 600; color: #3A3F4B; text-decoration: none"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="3"></rect><path d="M3 10h18"></path></svg>Uang</a>
+    <a href="TundaV2.dc.html" style="min-height: 52px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 12px; font-weight: 600; color: #3A3F4B; text-decoration: none"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c1-4 4-6 8-6s7 2 8 6"></path></svg>Profil</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1500}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

@@ -310,7 +310,7 @@ function BulanIniFor({ profile }: { profile: Profile }) {
             </>
           ) : null}
           {cooksThisWeek !== null ? (
-            <Tile variant="white" to="/app/minggu" className="space-y-1">
+            <Tile variant="white" to="/app/dapur?tab=jadwal" className="space-y-1">
               <p className="text-xl font-bold" data-testid="bulan-cooks">
                 {cooksThisWeek}
                 {"\u00D7"}

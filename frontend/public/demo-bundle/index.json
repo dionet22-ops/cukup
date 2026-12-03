@@ -91,6 +91,35 @@
    },
    "status": 200
   },
+  "POST /api/v1/dishes/ranking {\"household\":{\"adults\":2,\"child_factor_permille\":500,\"children\":2},\"period_now\":\"2026-11\",\"period_prev\":\"2026-10\",\"province\":\"nasional\",\"recipe_ids\":[\"ayam_goreng_bumbu_kuning\",\"sambal_goreng_ayam\",\"sayur_asam\",\"sayur_lodeh\",\"semur_daging\",\"telur_balado\",\"tempe_orek\",\"tumis_kangkung\"],\"user_overrides\":{}}": {
+   "file": "9fadbcc6fb8ed4dd.json",
+   "request": {
+    "body": {
+     "household": {
+      "adults": 2,
+      "child_factor_permille": 500,
+      "children": 2
+     },
+     "period_now": "2026-11",
+     "period_prev": "2026-10",
+     "province": "nasional",
+     "recipe_ids": [
+      "ayam_goreng_bumbu_kuning",
+      "sambal_goreng_ayam",
+      "sayur_asam",
+      "sayur_lodeh",
+      "semur_daging",
+      "telur_balado",
+      "tempe_orek",
+      "tumis_kangkung"
+     ],
+     "user_overrides": {}
+    },
+    "method": "POST",
+    "path": "/api/v1/dishes/ranking"
+   },
+   "status": 200
+  },
   "POST /api/v1/dishes/ranking {\"household\":{\"adults\":2,\"child_factor_permille\":500,\"children\":2},\"period_now\":\"2026-11\",\"period_prev\":\"2026-10\",\"province\":\"nasional\",\"recipe_ids\":[\"telur_balado\",\"ayam_goreng_bumbu_kuning\",\"sambal_goreng_ayam\",\"sayur_lodeh\",\"sayur_asam\"],\"user_overrides\":{}}": {
    "file": "7cf92bc0f7cc8107.json",
    "request": {
@@ -174,6 +203,25 @@
    },
    "status": 200
   },
+  "POST /api/v1/dishes/semur_daging/delta {\"household\":{\"adults\":2,\"child_factor_permille\":500,\"children\":2},\"period_now\":\"2026-11\",\"period_prev\":\"2026-10\",\"province\":\"nasional\",\"user_overrides\":{}}": {
+   "file": "8ff685c3e6cc8712.json",
+   "request": {
+    "body": {
+     "household": {
+      "adults": 2,
+      "child_factor_permille": 500,
+      "children": 2
+     },
+     "period_now": "2026-11",
+     "period_prev": "2026-10",
+     "province": "nasional",
+     "user_overrides": {}
+    },
+    "method": "POST",
+    "path": "/api/v1/dishes/semur_daging/delta"
+   },
+   "status": 409
+  },
   "POST /api/v1/dishes/telur_balado/delta {\"household\":{\"adults\":2,\"child_factor_permille\":500,\"children\":2},\"period_now\":\"2026-11\",\"period_prev\":\"2026-10\",\"province\":\"nasional\",\"user_overrides\":{}}": {
    "file": "d495a09c5e0a7a5e.json",
    "request": {
@@ -192,6 +240,44 @@
     "path": "/api/v1/dishes/telur_balado/delta"
    },
    "status": 200
+  },
+  "POST /api/v1/dishes/tempe_orek/delta {\"household\":{\"adults\":2,\"child_factor_permille\":500,\"children\":2},\"period_now\":\"2026-11\",\"period_prev\":\"2026-10\",\"province\":\"nasional\",\"user_overrides\":{}}": {
+   "file": "254097d77cb689d5.json",
+   "request": {
+    "body": {
+     "household": {
+      "adults": 2,
+      "child_factor_permille": 500,
+      "children": 2
+     },
+     "period_now": "2026-11",
+     "period_prev": "2026-10",
+     "province": "nasional",
+     "user_overrides": {}
+    },
+    "method": "POST",
+    "path": "/api/v1/dishes/tempe_orek/delta"
+   },
+   "status": 409
+  },
+  "POST /api/v1/dishes/tumis_kangkung/delta {\"household\":{\"adults\":2,\"child_factor_permille\":500,\"children\":2},\"period_now\":\"2026-11\",\"period_prev\":\"2026-10\",\"province\":\"nasional\",\"user_overrides\":{}}": {
+   "file": "a672f8e82546f574.json",
+   "request": {
+    "body": {
+     "household": {
+      "adults": 2,
+      "child_factor_permille": 500,
+      "children": 2
+     },
+     "period_now": "2026-11",
+     "period_prev": "2026-10",
+     "province": "nasional",
+     "user_overrides": {}
+    },
+    "method": "POST",
+    "path": "/api/v1/dishes/tumis_kangkung/delta"
+   },
+   "status": 409
   },
   "POST /api/v1/dompet/breathing-room {\"food_budget\":3000000,\"income_high\":20000000,\"income_low\":20000000,\"installments_high\":4000000,\"installments_low\":4000000,\"lauk_sayur_envelope\":1300000,\"lauk_sayur_spend\":1242402}": {
    "file": "a9a4b84b1aeb0532.json",
@@ -2498,6 +2584,32 @@
    "file": "15fb37dfbcdf8219.json",
    "status": 200
   },
+  "POST /api/v1/schedule/cost {\"household\":{\"adults\":2,\"child_factor_permille\":500,\"children\":2},\"period\":\"2026-11\",\"province\":\"nasional\",\"slots\":[{\"date\":\"2026-11-02\",\"meal\":\"siang\",\"portions\":1,\"recipe_id\":\"semur_daging\"}],\"user_overrides\":{}}": {
+   "file": "fd6010a8c9421780.json",
+   "request": {
+    "body": {
+     "household": {
+      "adults": 2,
+      "child_factor_permille": 500,
+      "children": 2
+     },
+     "period": "2026-11",
+     "province": "nasional",
+     "slots": [
+      {
+       "date": "2026-11-02",
+       "meal": "siang",
+       "portions": 1,
+       "recipe_id": "semur_daging"
+      }
+     ],
+     "user_overrides": {}
+    },
+    "method": "POST",
+    "path": "/api/v1/schedule/cost"
+   },
+   "status": 200
+  },
   "POST /api/v1/schedule/cost {\"household\":{\"adults\":2,\"child_factor_permille\":500,\"children\":2},\"period\":\"2026-11\",\"province\":\"nasional\",\"slots\":[{\"date\":\"2026-11-02\",\"meal\":\"siang\",\"portions\":1,\"recipe_id\":\"telur_balado\"},{\"date\":\"2026-11-02\",\"meal\":\"malam\",\"portions\":1,\"recipe_id\":\"ayam_goreng_bumbu_kuning\"},{\"date\":\"2026-11-03\",\"meal\":\"siang\",\"portions\":1,\"recipe_id\":\"sayur_asam\"},{\"date\":\"2026-11-03\",\"meal\":\"malam\",\"portions\":1,\"recipe_id\":\"ayam_goreng_bumbu_kuning\"},{\"date\":\"2026-11-04\",\"meal\":\"siang\",\"portions\":1,\"recipe_id\":\"telur_balado\"},{\"date\":\"2026-11-04\",\"meal\":\"malam\",\"portions\":1,\"recipe_id\":\"sambal_goreng_ayam\"},{\"date\":\"2026-11-05\",\"meal\":\"siang\",\"portions\":1,\"recipe_id\":\"sayur_lodeh\"},{\"date\":\"2026-11-05\",\"meal\":\"malam\",\"portions\":1,\"recipe_id\":\"ayam_goreng_bumbu_kuning\"},{\"date\":\"2026-11-06\",\"meal\":\"siang\",\"portions\":1,\"recipe_id\":\"sayur_asam\"},{\"date\":\"2026-11-06\",\"meal\":\"malam\",\"portions\":1,\"recipe_id\":\"telur_balado\"},{\"date\":\"2026-11-07\",\"meal\":\"siang\",\"portions\":1,\"recipe_id\":\"sambal_goreng_ayam\"},{\"date\":\"2026-11-07\",\"meal\":\"malam\",\"portions\":1,\"recipe_id\":\"sayur_lodeh\"},{\"date\":\"2026-11-08\",\"meal\":\"siang\",\"portions\":1,\"recipe_id\":\"ayam_goreng_bumbu_kuning\"},{\"date\":\"2026-11-08\",\"meal\":\"malam\",\"portions\":1,\"recipe_id\":\"sayur_asam\"}],\"user_overrides\":{}}": {
    "file": "e291cfdedcd1183f.json",
    "status": 200
@@ -3240,8 +3352,60 @@
    "file": "733ddfc6d67c3e07.json",
    "status": 200
   },
+  "POST /api/v1/schedule/cost {\"household\":{\"adults\":2,\"child_factor_permille\":500,\"children\":2},\"period\":\"2026-11\",\"province\":\"nasional\",\"slots\":[{\"date\":\"2026-11-02\",\"meal\":\"siang\",\"portions\":1,\"recipe_id\":\"tempe_orek\"}],\"user_overrides\":{}}": {
+   "file": "97712d40bee5f8e5.json",
+   "request": {
+    "body": {
+     "household": {
+      "adults": 2,
+      "child_factor_permille": 500,
+      "children": 2
+     },
+     "period": "2026-11",
+     "province": "nasional",
+     "slots": [
+      {
+       "date": "2026-11-02",
+       "meal": "siang",
+       "portions": 1,
+       "recipe_id": "tempe_orek"
+      }
+     ],
+     "user_overrides": {}
+    },
+    "method": "POST",
+    "path": "/api/v1/schedule/cost"
+   },
+   "status": 200
+  },
   "POST /api/v1/schedule/cost {\"household\":{\"adults\":2,\"child_factor_permille\":500,\"children\":2},\"period\":\"2026-11\",\"province\":\"nasional\",\"slots\":[{\"date\":\"2026-11-02\",\"meal\":\"siang\",\"portions\":1,\"recipe_id\":\"tumis_kangkung\"},{\"date\":\"2026-11-02\",\"meal\":\"malam\",\"portions\":1,\"recipe_id\":\"sayur_lodeh\"},{\"date\":\"2026-11-03\",\"meal\":\"siang\",\"portions\":1,\"recipe_id\":\"sayur_asam\"},{\"date\":\"2026-11-03\",\"meal\":\"malam\",\"portions\":1,\"recipe_id\":\"ayam_goreng_bumbu_kuning\"},{\"date\":\"2026-11-04\",\"meal\":\"siang\",\"portions\":1,\"recipe_id\":\"telur_balado\"},{\"date\":\"2026-11-04\",\"meal\":\"malam\",\"portions\":1,\"recipe_id\":\"sambal_goreng_ayam\"},{\"date\":\"2026-11-05\",\"meal\":\"siang\",\"portions\":1,\"recipe_id\":\"sayur_lodeh\"},{\"date\":\"2026-11-05\",\"meal\":\"malam\",\"portions\":1,\"recipe_id\":\"ayam_goreng_bumbu_kuning\"},{\"date\":\"2026-11-06\",\"meal\":\"siang\",\"portions\":1,\"recipe_id\":\"sayur_asam\"},{\"date\":\"2026-11-06\",\"meal\":\"malam\",\"portions\":1,\"recipe_id\":\"telur_balado\"},{\"date\":\"2026-11-07\",\"meal\":\"siang\",\"portions\":1,\"recipe_id\":\"sambal_goreng_ayam\"},{\"date\":\"2026-11-07\",\"meal\":\"malam\",\"portions\":1,\"recipe_id\":\"sayur_lodeh\"},{\"date\":\"2026-11-08\",\"meal\":\"siang\",\"portions\":1,\"recipe_id\":\"ayam_goreng_bumbu_kuning\"},{\"date\":\"2026-11-08\",\"meal\":\"malam\",\"portions\":1,\"recipe_id\":\"sayur_asam\"}],\"user_overrides\":{}}": {
    "file": "143afa03578d360c.json",
+   "status": 200
+  },
+  "POST /api/v1/schedule/cost {\"household\":{\"adults\":2,\"child_factor_permille\":500,\"children\":2},\"period\":\"2026-11\",\"province\":\"nasional\",\"slots\":[{\"date\":\"2026-11-02\",\"meal\":\"siang\",\"portions\":1,\"recipe_id\":\"tumis_kangkung\"}],\"user_overrides\":{}}": {
+   "file": "773b85e348385b86.json",
+   "request": {
+    "body": {
+     "household": {
+      "adults": 2,
+      "child_factor_permille": 500,
+      "children": 2
+     },
+     "period": "2026-11",
+     "province": "nasional",
+     "slots": [
+      {
+       "date": "2026-11-02",
+       "meal": "siang",
+       "portions": 1,
+       "recipe_id": "tumis_kangkung"
+      }
+     ],
+     "user_overrides": {}
+    },
+    "method": "POST",
+    "path": "/api/v1/schedule/cost"
+   },
    "status": 200
   },
   "POST /api/v1/schedule/cost {\"household\":{\"adults\":2,\"child_factor_permille\":500,\"children\":2},\"period\":\"2026-11\",\"province\":\"nasional\",\"slots\":[{\"date\":\"2026-11-02\",\"meal\":\"siang\",\"portions\":10,\"recipe_id\":\"ayam_goreng_bumbu_kuning\"}],\"user_overrides\":{}}": {
@@ -3348,6 +3512,32 @@
    },
    "status": 200
   },
+  "POST /api/v1/schedule/cost {\"household\":{\"adults\":2,\"child_factor_permille\":500,\"children\":2},\"period\":\"2026-11\",\"province\":\"nasional\",\"slots\":[{\"date\":\"2026-11-02\",\"meal\":\"siang\",\"portions\":10,\"recipe_id\":\"semur_daging\"}],\"user_overrides\":{}}": {
+   "file": "435997721df6ce6e.json",
+   "request": {
+    "body": {
+     "household": {
+      "adults": 2,
+      "child_factor_permille": 500,
+      "children": 2
+     },
+     "period": "2026-11",
+     "province": "nasional",
+     "slots": [
+      {
+       "date": "2026-11-02",
+       "meal": "siang",
+       "portions": 10,
+       "recipe_id": "semur_daging"
+      }
+     ],
+     "user_overrides": {}
+    },
+    "method": "POST",
+    "path": "/api/v1/schedule/cost"
+   },
+   "status": 200
+  },
   "POST /api/v1/schedule/cost {\"household\":{\"adults\":2,\"child_factor_permille\":500,\"children\":2},\"period\":\"2026-11\",\"province\":\"nasional\",\"slots\":[{\"date\":\"2026-11-02\",\"meal\":\"siang\",\"portions\":10,\"recipe_id\":\"telur_balado\"}],\"user_overrides\":{}}": {
    "file": "ee11a0c52652e23d.json",
    "request": {
@@ -3365,6 +3555,58 @@
        "meal": "siang",
        "portions": 10,
        "recipe_id": "telur_balado"
+      }
+     ],
+     "user_overrides": {}
+    },
+    "method": "POST",
+    "path": "/api/v1/schedule/cost"
+   },
+   "status": 200
+  },
+  "POST /api/v1/schedule/cost {\"household\":{\"adults\":2,\"child_factor_permille\":500,\"children\":2},\"period\":\"2026-11\",\"province\":\"nasional\",\"slots\":[{\"date\":\"2026-11-02\",\"meal\":\"siang\",\"portions\":10,\"recipe_id\":\"tempe_orek\"}],\"user_overrides\":{}}": {
+   "file": "f045e1b39850625e.json",
+   "request": {
+    "body": {
+     "household": {
+      "adults": 2,
+      "child_factor_permille": 500,
+      "children": 2
+     },
+     "period": "2026-11",
+     "province": "nasional",
+     "slots": [
+      {
+       "date": "2026-11-02",
+       "meal": "siang",
+       "portions": 10,
+       "recipe_id": "tempe_orek"
+      }
+     ],
+     "user_overrides": {}
+    },
+    "method": "POST",
+    "path": "/api/v1/schedule/cost"
+   },
+   "status": 200
+  },
+  "POST /api/v1/schedule/cost {\"household\":{\"adults\":2,\"child_factor_permille\":500,\"children\":2},\"period\":\"2026-11\",\"province\":\"nasional\",\"slots\":[{\"date\":\"2026-11-02\",\"meal\":\"siang\",\"portions\":10,\"recipe_id\":\"tumis_kangkung\"}],\"user_overrides\":{}}": {
+   "file": "425b05a9d8c13984.json",
+   "request": {
+    "body": {
+     "household": {
+      "adults": 2,
+      "child_factor_permille": 500,
+      "children": 2
+     },
+     "period": "2026-11",
+     "province": "nasional",
+     "slots": [
+      {
+       "date": "2026-11-02",
+       "meal": "siang",
+       "portions": 10,
+       "recipe_id": "tumis_kangkung"
       }
      ],
      "user_overrides": {}
@@ -3478,6 +3720,32 @@
    },
    "status": 200
   },
+  "POST /api/v1/schedule/cost {\"household\":{\"adults\":2,\"child_factor_permille\":500,\"children\":2},\"period\":\"2026-11\",\"province\":\"nasional\",\"slots\":[{\"date\":\"2026-11-02\",\"meal\":\"siang\",\"portions\":11,\"recipe_id\":\"semur_daging\"}],\"user_overrides\":{}}": {
+   "file": "1954fb5bdc7f2ffe.json",
+   "request": {
+    "body": {
+     "household": {
+      "adults": 2,
+      "child_factor_permille": 500,
+      "children": 2
+     },
+     "period": "2026-11",
+     "province": "nasional",
+     "slots": [
+      {
+       "date": "2026-11-02",
+       "meal": "siang",
+       "portions": 11,
+       "recipe_id": "semur_daging"
+      }
+     ],
+     "user_overrides": {}
+    },
+    "method": "POST",
+    "path": "/api/v1/schedule/cost"
+   },
+   "status": 200
+  },
   "POST /api/v1/schedule/cost {\"household\":{\"adults\":2,\"child_factor_permille\":500,\"children\":2},\"period\":\"2026-11\",\"province\":\"nasional\",\"slots\":[{\"date\":\"2026-11-02\",\"meal\":\"siang\",\"portions\":11,\"recipe_id\":\"telur_balado\"}],\"user_overrides\":{}}": {
    "file": "82a5b78a8a2acd04.json",
    "request": {
@@ -3495,6 +3763,58 @@
        "meal": "siang",
        "portions": 11,
        "recipe_id": "telur_balado"
+      }
+     ],
+     "user_overrides": {}
+    },
+    "method": "POST",
+    "path": "/api/v1/schedule/cost"
+   },
+   "status": 200
+  },
+  "POST /api/v1/schedule/cost {\"household\":{\"adults\":2,\"child_factor_permille\":500,\"children\":2},\"period\":\"2026-11\",\"province\":\"nasional\",\"slots\":[{\"date\":\"2026-11-02\",\"meal\":\"siang\",\"portions\":11,\"recipe_id\":\"tempe_orek\"}],\"user_overrides\":{}}": {
+   "file": "7e2cad34b25d8664.json",
+   "request": {
+    "body": {
+     "household": {
+      "adults": 2,
+      "child_factor_permille": 500,
+      "children": 2
+     },
+     "period": "2026-11",
+     "province": "nasional",
+     "slots": [
+      {
+       "date": "2026-11-02",
+       "meal": "siang",
+       "portions": 11,
+       "recipe_id": "tempe_orek"
+      }
+     ],
+     "user_overrides": {}
+    },
+    "method": "POST",
+    "path": "/api/v1/schedule/cost"
+   },
+   "status": 200
+  },
+  "POST /api/v1/schedule/cost {\"household\":{\"adults\":2,\"child_factor_permille\":500,\"children\":2},\"period\":\"2026-11\",\"province\":\"nasional\",\"slots\":[{\"date\":\"2026-11-02\",\"meal\":\"siang\",\"portions\":11,\"recipe_id\":\"tumis_kangkung\"}],\"user_overrides\":{}}": {
+   "file": "f8dd81b56f15b9d4.json",
+   "request": {
+    "body": {
+     "household": {
+      "adults": 2,
+      "child_factor_permille": 500,
+      "children": 2
+     },
+     "period": "2026-11",
+     "province": "nasional",
+     "slots": [
+      {
+       "date": "2026-11-02",
+       "meal": "siang",
+       "portions": 11,
+       "recipe_id": "tumis_kangkung"
       }
      ],
      "user_overrides": {}
@@ -3608,6 +3928,32 @@
    },
    "status": 200
   },
+  "POST /api/v1/schedule/cost {\"household\":{\"adults\":2,\"child_factor_permille\":500,\"children\":2},\"period\":\"2026-11\",\"province\":\"nasional\",\"slots\":[{\"date\":\"2026-11-02\",\"meal\":\"siang\",\"portions\":12,\"recipe_id\":\"semur_daging\"}],\"user_overrides\":{}}": {
+   "file": "2cd9caac5fb65953.json",
+   "request": {
+    "body": {
+     "household": {
+      "adults": 2,
+      "child_factor_permille": 500,
+      "children": 2
+     },
+     "period": "2026-11",
+     "province": "nasional",
+     "slots": [
+      {
+       "date": "2026-11-02",
+       "meal": "siang",
+       "portions": 12,
+       "recipe_id": "semur_daging"
+      }
+     ],
+     "user_overrides": {}
+    },
+    "method": "POST",
+    "path": "/api/v1/schedule/cost"
+   },
+   "status": 200
+  },
   "POST /api/v1/schedule/cost {\"household\":{\"adults\":2,\"child_factor_permille\":500,\"children\":2},\"period\":\"2026-11\",\"province\":\"nasional\",\"slots\":[{\"date\":\"2026-11-02\",\"meal\":\"siang\",\"portions\":12,\"recipe_id\":\"telur_balado\"}],\"user_overrides\":{}}": {
    "file": "cf7649ec4087db00.json",
    "request": {
@@ -3625,6 +3971,58 @@
        "meal": "siang",
        "portions": 12,
        "recipe_id": "telur_balado"
+      }
+     ],
+     "user_overrides": {}
+    },
+    "method": "POST",
+    "path": "/api/v1/schedule/cost"
+   },
+   "status": 200
+  },
+  "POST /api/v1/schedule/cost {\"household\":{\"adults\":2,\"child_factor_permille\":500,\"children\":2},\"period\":\"2026-11\",\"province\":\"nasional\",\"slots\":[{\"date\":\"2026-11-02\",\"meal\":\"siang\",\"portions\":12,\"recipe_id\":\"tempe_orek\"}],\"user_overrides\":{}}": {
+   "file": "c15778e167aadf63.json",
+   "request": {
+    "body": {
+     "household": {
+      "adults": 2,
+      "child_factor_permille": 500,
+      "children": 2
+     },
+     "period": "2026-11",
+     "province": "nasional",
+     "slots": [
+      {
+       "date": "2026-11-02",
+       "meal": "siang",
+       "portions": 12,
+       "recipe_id": "tempe_orek"
+      }
+     ],
+     "user_overrides": {}
+    },
+    "method": "POST",
+    "path": "/api/v1/schedule/cost"
+   },
+   "status": 200
+  },
+  "POST /api/v1/schedule/cost {\"household\":{\"adults\":2,\"child_factor_permille\":500,\"children\":2},\"period\":\"2026-11\",\"province\":\"nasional\",\"slots\":[{\"date\":\"2026-11-02\",\"meal\":\"siang\",\"portions\":12,\"recipe_id\":\"tumis_kangkung\"}],\"user_overrides\":{}}": {
+   "file": "bd2f06ed4880b126.json",
+   "request": {
+    "body": {
+     "household": {
+      "adults": 2,
+      "child_factor_permille": 500,
+      "children": 2
+     },
+     "period": "2026-11",
+     "province": "nasional",
+     "slots": [
+      {
+       "date": "2026-11-02",
+       "meal": "siang",
+       "portions": 12,
+       "recipe_id": "tumis_kangkung"
       }
      ],
      "user_overrides": {}
@@ -3738,6 +4136,32 @@
    },
    "status": 200
   },
+  "POST /api/v1/schedule/cost {\"household\":{\"adults\":2,\"child_factor_permille\":500,\"children\":2},\"period\":\"2026-11\",\"province\":\"nasional\",\"slots\":[{\"date\":\"2026-11-02\",\"meal\":\"siang\",\"portions\":13,\"recipe_id\":\"semur_daging\"}],\"user_overrides\":{}}": {
+   "file": "00899e127d93cff6.json",
+   "request": {
+    "body": {
+     "household": {
+      "adults": 2,
+      "child_factor_permille": 500,
+      "children": 2
+     },
+     "period": "2026-11",
+     "province": "nasional",
+     "slots": [
+      {
+       "date": "2026-11-02",
+       "meal": "siang",
+       "portions": 13,
+       "recipe_id": "semur_daging"
+      }
+     ],
+     "user_overrides": {}
+    },
+    "method": "POST",
+    "path": "/api/v1/schedule/cost"
+   },
+   "status": 200
+  },
   "POST /api/v1/schedule/cost {\"household\":{\"adults\":2,\"child_factor_permille\":500,\"children\":2},\"period\":\"2026-11\",\"province\":\"nasional\",\"slots\":[{\"date\":\"2026-11-02\",\"meal\":\"siang\",\"portions\":13,\"recipe_id\":\"telur_balado\"}],\"user_overrides\":{}}": {
    "file": "73a98fd1b3a80853.json",
    "request": {
@@ -3755,6 +4179,58 @@
        "meal": "siang",
        "portions": 13,
        "recipe_id": "telur_balado"
+      }
+     ],
+     "user_overrides": {}
+    },
+    "method": "POST",
+    "path": "/api/v1/schedule/cost"
+   },
+   "status": 200
+  },
+  "POST /api/v1/schedule/cost {\"household\":{\"adults\":2,\"child_factor_permille\":500,\"children\":2},\"period\":\"2026-11\",\"province\":\"nasional\",\"slots\":[{\"date\":\"2026-11-02\",\"meal\":\"siang\",\"portions\":13,\"recipe_id\":\"tempe_orek\"}],\"user_overrides\":{}}": {
+   "file": "b912f59752fee20c.json",
+   "request": {
+    "body": {
+     "household": {
+      "adults": 2,
+      "child_factor_permille": 500,
+      "children": 2
+     },
+     "period": "2026-11",
+     "province": "nasional",
+     "slots": [
+      {
+       "date": "2026-11-02",
+       "meal": "siang",
+       "portions": 13,
+       "recipe_id": "tempe_orek"
+      }
+     ],
+     "user_overrides": {}
+    },
+    "method": "POST",
+    "path": "/api/v1/schedule/cost"
+   },
+   "status": 200
+  },
+  "POST /api/v1/schedule/cost {\"household\":{\"adults\":2,\"child_factor_permille\":500,\"children\":2},\"period\":\"2026-11\",\"province\":\"nasional\",\"slots\":[{\"date\":\"2026-11-02\",\"meal\":\"siang\",\"portions\":13,\"recipe_id\":\"tumis_kangkung\"}],\"user_overrides\":{}}": {
+   "file": "b1a25ec2c28a5e55.json",
+   "request": {
+    "body": {
+     "household": {
+      "adults": 2,
+      "child_factor_permille": 500,
+      "children": 2
+     },
+     "period": "2026-11",
+     "province": "nasional",
+     "slots": [
+      {
+       "date": "2026-11-02",
+       "meal": "siang",
+       "portions": 13,
+       "recipe_id": "tumis_kangkung"
       }
      ],
      "user_overrides": {}
@@ -3868,6 +4344,32 @@
    },
    "status": 200
   },
+  "POST /api/v1/schedule/cost {\"household\":{\"adults\":2,\"child_factor_permille\":500,\"children\":2},\"period\":\"2026-11\",\"province\":\"nasional\",\"slots\":[{\"date\":\"2026-11-02\",\"meal\":\"siang\",\"portions\":14,\"recipe_id\":\"semur_daging\"}],\"user_overrides\":{}}": {
+   "file": "6882c2cf38857a87.json",
+   "request": {
+    "body": {
+     "household": {
+      "adults": 2,
+      "child_factor_permille": 500,
+      "children": 2
+     },
+     "period": "2026-11",
+     "province": "nasional",
+     "slots": [
+      {
+       "date": "2026-11-02",
+       "meal": "siang",
+       "portions": 14,
+       "recipe_id": "semur_daging"
+      }
+     ],
+     "user_overrides": {}
+    },
+    "method": "POST",
+    "path": "/api/v1/schedule/cost"
+   },
+   "status": 200
+  },
   "POST /api/v1/schedule/cost {\"household\":{\"adults\":2,\"child_factor_permille\":500,\"children\":2},\"period\":\"2026-11\",\"province\":\"nasional\",\"slots\":[{\"date\":\"2026-11-02\",\"meal\":\"siang\",\"portions\":14,\"recipe_id\":\"telur_balado\"}],\"user_overrides\":{}}": {
    "file": "7c15a95843a86678.json",
    "request": {
@@ -3885,6 +4387,58 @@
        "meal": "siang",
        "portions": 14,
        "recipe_id": "telur_balado"
+      }
+     ],
+     "user_overrides": {}
+    },
+    "method": "POST",
+    "path": "/api/v1/schedule/cost"
+   },
+   "status": 200
+  },
+  "POST /api/v1/schedule/cost {\"household\":{\"adults\":2,\"child_factor_permille\":500,\"children\":2},\"period\":\"2026-11\",\"province\":\"nasional\",\"slots\":[{\"date\":\"2026-11-02\",\"meal\":\"siang\",\"portions\":14,\"recipe_id\":\"tempe_orek\"}],\"user_overrides\":{}}": {
+   "file": "79ef0fcfbb43d477.json",
+   "request": {
+    "body": {
+     "household": {
+      "adults": 2,
+      "child_factor_permille": 500,
+      "children": 2
+     },
+     "period": "2026-11",
+     "province": "nasional",
+     "slots": [
+      {
+       "date": "2026-11-02",
+       "meal": "siang",
+       "portions": 14,
+       "recipe_id": "tempe_orek"
+      }
+     ],
+     "user_overrides": {}
+    },
+    "method": "POST",
+    "path": "/api/v1/schedule/cost"
+   },
+   "status": 200
+  },
+  "POST /api/v1/schedule/cost {\"household\":{\"adults\":2,\"child_factor_permille\":500,\"children\":2},\"period\":\"2026-11\",\"province\":\"nasional\",\"slots\":[{\"date\":\"2026-11-02\",\"meal\":\"siang\",\"portions\":14,\"recipe_id\":\"tumis_kangkung\"}],\"user_overrides\":{}}": {
+   "file": "0c01c20a41862ed1.json",
+   "request": {
+    "body": {
+     "household": {
+      "adults": 2,
+      "child_factor_permille": 500,
+      "children": 2
+     },
+     "period": "2026-11",
+     "province": "nasional",
+     "slots": [
+      {
+       "date": "2026-11-02",
+       "meal": "siang",
+       "portions": 14,
+       "recipe_id": "tumis_kangkung"
       }
      ],
      "user_overrides": {}
@@ -3998,6 +4552,32 @@
    },
    "status": 200
   },
+  "POST /api/v1/schedule/cost {\"household\":{\"adults\":2,\"child_factor_permille\":500,\"children\":2},\"period\":\"2026-11\",\"province\":\"nasional\",\"slots\":[{\"date\":\"2026-11-02\",\"meal\":\"siang\",\"portions\":15,\"recipe_id\":\"semur_daging\"}],\"user_overrides\":{}}": {
+   "file": "9ace6ea9dcf7dea1.json",
+   "request": {
+    "body": {
+     "household": {
+      "adults": 2,
+      "child_factor_permille": 500,
+      "children": 2
+     },
+     "period": "2026-11",
+     "province": "nasional",
+     "slots": [
+      {
+       "date": "2026-11-02",
+       "meal": "siang",
+       "portions": 15,
+       "recipe_id": "semur_daging"
+      }
+     ],
+     "user_overrides": {}
+    },
+    "method": "POST",
+    "path": "/api/v1/schedule/cost"
+   },
+   "status": 200
+  },
   "POST /api/v1/schedule/cost {\"household\":{\"adults\":2,\"child_factor_permille\":500,\"children\":2},\"period\":\"2026-11\",\"province\":\"nasional\",\"slots\":[{\"date\":\"2026-11-02\",\"meal\":\"siang\",\"portions\":15,\"recipe_id\":\"telur_balado\"}],\"user_overrides\":{}}": {
    "file": "1ad206951272506f.json",
    "request": {
@@ -4015,6 +4595,58 @@
        "meal": "siang",
        "portions": 15,
        "recipe_id": "telur_balado"
+      }
+     ],
+     "user_overrides": {}
+    },
+    "method": "POST",
+    "path": "/api/v1/schedule/cost"
+   },
+   "status": 200
+  },
+  "POST /api/v1/schedule/cost {\"household\":{\"adults\":2,\"child_factor_permille\":500,\"children\":2},\"period\":\"2026-11\",\"province\":\"nasional\",\"slots\":[{\"date\":\"2026-11-02\",\"meal\":\"siang\",\"portions\":15,\"recipe_id\":\"tempe_orek\"}],\"user_overrides\":{}}": {
+   "file": "3a1f7480074b6220.json",
+   "request": {
+    "body": {
+     "household": {
+      "adults": 2,
+      "child_factor_permille": 500,
+      "children": 2
+     },
+     "period": "2026-11",
+     "province": "nasional",
+     "slots": [
+      {
+       "date": "2026-11-02",
+       "meal": "siang",
+       "portions": 15,
+       "recipe_id": "tempe_orek"
+      }
+     ],
+     "user_overrides": {}
+    },
+    "method": "POST",
+    "path": "/api/v1/schedule/cost"
+   },
+   "status": 200
+  },
+  "POST /api/v1/schedule/cost {\"household\":{\"adults\":2,\"child_factor_permille\":500,\"children\":2},\"period\":\"2026-11\",\"province\":\"nasional\",\"slots\":[{\"date\":\"2026-11-02\",\"meal\":\"siang\",\"portions\":15,\"recipe_id\":\"tumis_kangkung\"}],\"user_overrides\":{}}": {
+   "file": "0685d64a7052bd6c.json",
+   "request": {
+    "body": {
+     "household": {
+      "adults": 2,
+      "child_factor_permille": 500,
+      "children": 2
+     },
+     "period": "2026-11",
+     "province": "nasional",
+     "slots": [
+      {
+       "date": "2026-11-02",
+       "meal": "siang",
+       "portions": 15,
+       "recipe_id": "tumis_kangkung"
       }
      ],
      "user_overrides": {}
@@ -4128,6 +4760,32 @@
    },
    "status": 200
   },
+  "POST /api/v1/schedule/cost {\"household\":{\"adults\":2,\"child_factor_permille\":500,\"children\":2},\"period\":\"2026-11\",\"province\":\"nasional\",\"slots\":[{\"date\":\"2026-11-02\",\"meal\":\"siang\",\"portions\":16,\"recipe_id\":\"semur_daging\"}],\"user_overrides\":{}}": {
+   "file": "a2dec8655c2a176d.json",
+   "request": {
+    "body": {
+     "household": {
+      "adults": 2,
+      "child_factor_permille": 500,
+      "children": 2
+     },
+     "period": "2026-11",
+     "province": "nasional",
+     "slots": [
+      {
+       "date": "2026-11-02",
+       "meal": "siang",
+       "portions": 16,
+       "recipe_id": "semur_daging"
+      }
+     ],
+     "user_overrides": {}
+    },
+    "method": "POST",
+    "path": "/api/v1/schedule/cost"
+   },
+   "status": 200
+  },
   "POST /api/v1/schedule/cost {\"household\":{\"adults\":2,\"child_factor_permille\":500,\"children\":2},\"period\":\"2026-11\",\"province\":\"nasional\",\"slots\":[{\"date\":\"2026-11-02\",\"meal\":\"siang\",\"portions\":16,\"recipe_id\":\"telur_balado\"}],\"user_overrides\":{}}": {
    "file": "33ec2f3a29fd6a65.json",
    "request": {
@@ -4145,6 +4803,58 @@
        "meal": "siang",
        "portions": 16,
        "recipe_id": "telur_balado"
+      }
+     ],
+     "user_overrides": {}
+    },
+    "method": "POST",
+    "path": "/api/v1/schedule/cost"
+   },
+   "status": 200
+  },
+  "POST /api/v1/schedule/cost {\"household\":{\"adults\":2,\"child_factor_permille\":500,\"children\":2},\"period\":\"2026-11\",\"province\":\"nasional\",\"slots\":[{\"date\":\"2026-11-02\",\"meal\":\"siang\",\"portions\":16,\"recipe_id\":\"tempe_orek\"}],\"user_overrides\":{}}": {
+   "file": "2f6707fb1f66f209.json",
+   "request": {
+    "body": {
+     "household": {
+      "adults": 2,
+      "child_factor_permille": 500,
+      "children": 2
+     },
+     "period": "2026-11",
+     "province": "nasional",
+     "slots": [
+      {
+       "date": "2026-11-02",
+       "meal": "siang",
+       "portions": 16,
+       "recipe_id": "tempe_orek"
+      }
+     ],
+     "user_overrides": {}
+    },
+    "method": "POST",
+    "path": "/api/v1/schedule/cost"
+   },
+   "status": 200
+  },
+  "POST /api/v1/schedule/cost {\"household\":{\"adults\":2,\"child_factor_permille\":500,\"children\":2},\"period\":\"2026-11\",\"province\":\"nasional\",\"slots\":[{\"date\":\"2026-11-02\",\"meal\":\"siang\",\"portions\":16,\"recipe_id\":\"tumis_kangkung\"}],\"user_overrides\":{}}": {
+   "file": "37cab173e9317e6b.json",
+   "request": {
+    "body": {
+     "household": {
+      "adults": 2,
+      "child_factor_permille": 500,
+      "children": 2
+     },
+     "period": "2026-11",
+     "province": "nasional",
+     "slots": [
+      {
+       "date": "2026-11-02",
+       "meal": "siang",
+       "portions": 16,
+       "recipe_id": "tumis_kangkung"
       }
      ],
      "user_overrides": {}
@@ -4258,6 +4968,32 @@
    },
    "status": 200
   },
+  "POST /api/v1/schedule/cost {\"household\":{\"adults\":2,\"child_factor_permille\":500,\"children\":2},\"period\":\"2026-11\",\"province\":\"nasional\",\"slots\":[{\"date\":\"2026-11-02\",\"meal\":\"siang\",\"portions\":17,\"recipe_id\":\"semur_daging\"}],\"user_overrides\":{}}": {
+   "file": "dc8d0dbff9b873d7.json",
+   "request": {
+    "body": {
+     "household": {
+      "adults": 2,
+      "child_factor_permille": 500,
+      "children": 2
+     },
+     "period": "2026-11",
+     "province": "nasional",
+     "slots": [
+      {
+       "date": "2026-11-02",
+       "meal": "siang",
+       "portions": 17,
+       "recipe_id": "semur_daging"
+      }
+     ],
+     "user_overrides": {}
+    },
+    "method": "POST",
+    "path": "/api/v1/schedule/cost"
+   },
+   "status": 200
+  },
   "POST /api/v1/schedule/cost {\"household\":{\"adults\":2,\"child_factor_permille\":500,\"children\":2},\"period\":\"2026-11\",\"province\":\"nasional\",\"slots\":[{\"date\":\"2026-11-02\",\"meal\":\"siang\",\"portions\":17,\"recipe_id\":\"telur_balado\"}],\"user_overrides\":{}}": {
    "file": "81e26285808119f2.json",
    "request": {
@@ -4275,6 +5011,58 @@
        "meal": "siang",
        "portions": 17,
        "recipe_id": "telur_balado"
+      }
+     ],
+     "user_overrides": {}
+    },
+    "method": "POST",
+    "path": "/api/v1/schedule/cost"
+   },
+   "status": 200
+  },
+  "POST /api/v1/schedule/cost {\"household\":{\"adults\":2,\"child_factor_permille\":500,\"children\":2},\"period\":\"2026-11\",\"province\":\"nasional\",\"slots\":[{\"date\":\"2026-11-02\",\"meal\":\"siang\",\"portions\":17,\"recipe_id\":\"tempe_orek\"}],\"user_overrides\":{}}": {
+   "file": "7edbf1d2b39c3882.json",
+   "request": {
+    "body": {
+     "household": {
+      "adults": 2,
+      "child_factor_permille": 500,
+      "children": 2
+     },
+     "period": "2026-11",
+     "province": "nasional",
+     "slots": [
+      {
+       "date": "2026-11-02",
+       "meal": "siang",
+       "portions": 17,
+       "recipe_id": "tempe_orek"
+      }
+     ],
+     "user_overrides": {}
+    },
+    "method": "POST",
+    "path": "/api/v1/schedule/cost"
+   },
+   "status": 200
+  },
+  "POST /api/v1/schedule/cost {\"household\":{\"adults\":2,\"child_factor_permille\":500,\"children\":2},\"period\":\"2026-11\",\"province\":\"nasional\",\"slots\":[{\"date\":\"2026-11-02\",\"meal\":\"siang\",\"portions\":17,\"recipe_id\":\"tumis_kangkung\"}],\"user_overrides\":{}}": {
+   "file": "25341ebab1f64ad9.json",
+   "request": {
+    "body": {
+     "household": {
+      "adults": 2,
+      "child_factor_permille": 500,
+      "children": 2
+     },
+     "period": "2026-11",
+     "province": "nasional",
+     "slots": [
+      {
+       "date": "2026-11-02",
+       "meal": "siang",
+       "portions": 17,
+       "recipe_id": "tumis_kangkung"
       }
      ],
      "user_overrides": {}
@@ -4388,6 +5176,32 @@
    },
    "status": 200
   },
+  "POST /api/v1/schedule/cost {\"household\":{\"adults\":2,\"child_factor_permille\":500,\"children\":2},\"period\":\"2026-11\",\"province\":\"nasional\",\"slots\":[{\"date\":\"2026-11-02\",\"meal\":\"siang\",\"portions\":18,\"recipe_id\":\"semur_daging\"}],\"user_overrides\":{}}": {
+   "file": "e837e42974b6e02e.json",
+   "request": {
+    "body": {
+     "household": {
+      "adults": 2,
+      "child_factor_permille": 500,
+      "children": 2
+     },
+     "period": "2026-11",
+     "province": "nasional",
+     "slots": [
+      {
+       "date": "2026-11-02",
+       "meal": "siang",
+       "portions": 18,
+       "recipe_id": "semur_daging"
+      }
+     ],
+     "user_overrides": {}
+    },
+    "method": "POST",
+    "path": "/api/v1/schedule/cost"
+   },
+   "status": 200
+  },
   "POST /api/v1/schedule/cost {\"household\":{\"adults\":2,\"child_factor_permille\":500,\"children\":2},\"period\":\"2026-11\",\"province\":\"nasional\",\"slots\":[{\"date\":\"2026-11-02\",\"meal\":\"siang\",\"portions\":18,\"recipe_id\":\"telur_balado\"}],\"user_overrides\":{}}": {
    "file": "5aef92647fb155bb.json",
    "request": {
@@ -4405,6 +5219,58 @@
        "meal": "siang",
        "portions": 18,
        "recipe_id": "telur_balado"
+      }
+     ],
+     "user_overrides": {}
+    },
+    "method": "POST",
+    "path": "/api/v1/schedule/cost"
+   },
+   "status": 200
+  },
+  "POST /api/v1/schedule/cost {\"household\":{\"adults\":2,\"child_factor_permille\":500,\"children\":2},\"period\":\"2026-11\",\"province\":\"nasional\",\"slots\":[{\"date\":\"2026-11-02\",\"meal\":\"siang\",\"portions\":18,\"recipe_id\":\"tempe_orek\"}],\"user_overrides\":{}}": {
+   "file": "92574b1182549fbf.json",
+   "request": {
+    "body": {
+     "household": {
+      "adults": 2,
+      "child_factor_permille": 500,
+      "children": 2
+     },
+     "period": "2026-11",
+     "province": "nasional",
+     "slots": [
+      {
+       "date": "2026-11-02",
+       "meal": "siang",
+       "portions": 18,
+       "recipe_id": "tempe_orek"
+      }
+     ],
+     "user_overrides": {}
+    },
+    "method": "POST",
+    "path": "/api/v1/schedule/cost"
+   },
+   "status": 200
+  },
+  "POST /api/v1/schedule/cost {\"household\":{\"adults\":2,\"child_factor_permille\":500,\"children\":2},\"period\":\"2026-11\",\"province\":\"nasional\",\"slots\":[{\"date\":\"2026-11-02\",\"meal\":\"siang\",\"portions\":18,\"recipe_id\":\"tumis_kangkung\"}],\"user_overrides\":{}}": {
+   "file": "e9ab01eecf9286c3.json",
+   "request": {
+    "body": {
+     "household": {
+      "adults": 2,
+      "child_factor_permille": 500,
+      "children": 2
+     },
+     "period": "2026-11",
+     "province": "nasional",
+     "slots": [
+      {
+       "date": "2026-11-02",
+       "meal": "siang",
+       "portions": 18,
+       "recipe_id": "tumis_kangkung"
       }
      ],
      "user_overrides": {}
@@ -4518,6 +5384,32 @@
    },
    "status": 200
   },
+  "POST /api/v1/schedule/cost {\"household\":{\"adults\":2,\"child_factor_permille\":500,\"children\":2},\"period\":\"2026-11\",\"province\":\"nasional\",\"slots\":[{\"date\":\"2026-11-02\",\"meal\":\"siang\",\"portions\":19,\"recipe_id\":\"semur_daging\"}],\"user_overrides\":{}}": {
+   "file": "9d5e19fa54be7072.json",
+   "request": {
+    "body": {
+     "household": {
+      "adults": 2,
+      "child_factor_permille": 500,
+      "children": 2
+     },
+     "period": "2026-11",
+     "province": "nasional",
+     "slots": [
+      {
+       "date": "2026-11-02",
+       "meal": "siang",
+       "portions": 19,
+       "recipe_id": "semur_daging"
+      }
+     ],
+     "user_overrides": {}
+    },
+    "method": "POST",
+    "path": "/api/v1/schedule/cost"
+   },
+   "status": 200
+  },
   "POST /api/v1/schedule/cost {\"household\":{\"adults\":2,\"child_factor_permille\":500,\"children\":2},\"period\":\"2026-11\",\"province\":\"nasional\",\"slots\":[{\"date\":\"2026-11-02\",\"meal\":\"siang\",\"portions\":19,\"recipe_id\":\"telur_balado\"}],\"user_overrides\":{}}": {
    "file": "88f8df323448154e.json",
    "request": {
@@ -4535,6 +5427,58 @@
        "meal": "siang",
        "portions": 19,
        "recipe_id": "telur_balado"
+      }
+     ],
+     "user_overrides": {}
+    },
+    "method": "POST",
+    "path": "/api/v1/schedule/cost"
+   },
+   "status": 200
+  },
+  "POST /api/v1/schedule/cost {\"household\":{\"adults\":2,\"child_factor_permille\":500,\"children\":2},\"period\":\"2026-11\",\"province\":\"nasional\",\"slots\":[{\"date\":\"2026-11-02\",\"meal\":\"siang\",\"portions\":19,\"recipe_id\":\"tempe_orek\"}],\"user_overrides\":{}}": {
+   "file": "7a5eeae84e8a0714.json",
+   "request": {
+    "body": {
+     "household": {
+      "adults": 2,
+      "child_factor_permille": 500,
+      "children": 2
+     },
+     "period": "2026-11",
+     "province": "nasional",
+     "slots": [
+      {
+       "date": "2026-11-02",
+       "meal": "siang",
+       "portions": 19,
+       "recipe_id": "tempe_orek"
+      }
+     ],
+     "user_overrides": {}
+    },
+    "method": "POST",
+    "path": "/api/v1/schedule/cost"
+   },
+   "status": 200
+  },
+  "POST /api/v1/schedule/cost {\"household\":{\"adults\":2,\"child_factor_permille\":500,\"children\":2},\"period\":\"2026-11\",\"province\":\"nasional\",\"slots\":[{\"date\":\"2026-11-02\",\"meal\":\"siang\",\"portions\":19,\"recipe_id\":\"tumis_kangkung\"}],\"user_overrides\":{}}": {
+   "file": "c7bf4f51d92f1918.json",
+   "request": {
+    "body": {
+     "household": {
+      "adults": 2,
+      "child_factor_permille": 500,
+      "children": 2
+     },
+     "period": "2026-11",
+     "province": "nasional",
+     "slots": [
+      {
+       "date": "2026-11-02",
+       "meal": "siang",
+       "portions": 19,
+       "recipe_id": "tumis_kangkung"
       }
      ],
      "user_overrides": {}
@@ -4648,6 +5592,32 @@
    },
    "status": 200
   },
+  "POST /api/v1/schedule/cost {\"household\":{\"adults\":2,\"child_factor_permille\":500,\"children\":2},\"period\":\"2026-11\",\"province\":\"nasional\",\"slots\":[{\"date\":\"2026-11-02\",\"meal\":\"siang\",\"portions\":2,\"recipe_id\":\"semur_daging\"}],\"user_overrides\":{}}": {
+   "file": "cf9b211b18fef483.json",
+   "request": {
+    "body": {
+     "household": {
+      "adults": 2,
+      "child_factor_permille": 500,
+      "children": 2
+     },
+     "period": "2026-11",
+     "province": "nasional",
+     "slots": [
+      {
+       "date": "2026-11-02",
+       "meal": "siang",
+       "portions": 2,
+       "recipe_id": "semur_daging"
+      }
+     ],
+     "user_overrides": {}
+    },
+    "method": "POST",
+    "path": "/api/v1/schedule/cost"
+   },
+   "status": 200
+  },
   "POST /api/v1/schedule/cost {\"household\":{\"adults\":2,\"child_factor_permille\":500,\"children\":2},\"period\":\"2026-11\",\"province\":\"nasional\",\"slots\":[{\"date\":\"2026-11-02\",\"meal\":\"siang\",\"portions\":2,\"recipe_id\":\"telur_balado\"},{\"date\":\"2026-11-02\",\"meal\":\"malam\",\"portions\":1,\"recipe_id\":\"sayur_lodeh\"},{\"date\":\"2026-11-03\",\"meal\":\"siang\",\"portions\":1,\"recipe_id\":\"sayur_asam\"},{\"date\":\"2026-11-03\",\"meal\":\"malam\",\"portions\":1,\"recipe_id\":\"ayam_goreng_bumbu_kuning\"},{\"date\":\"2026-11-04\",\"meal\":\"siang\",\"portions\":1,\"recipe_id\":\"telur_balado\"},{\"date\":\"2026-11-04\",\"meal\":\"malam\",\"portions\":1,\"recipe_id\":\"sambal_goreng_ayam\"},{\"date\":\"2026-11-05\",\"meal\":\"siang\",\"portions\":1,\"recipe_id\":\"sayur_lodeh\"},{\"date\":\"2026-11-05\",\"meal\":\"malam\",\"portions\":1,\"recipe_id\":\"ayam_goreng_bumbu_kuning\"},{\"date\":\"2026-11-06\",\"meal\":\"siang\",\"portions\":1,\"recipe_id\":\"sayur_asam\"},{\"date\":\"2026-11-06\",\"meal\":\"malam\",\"portions\":1,\"recipe_id\":\"telur_balado\"},{\"date\":\"2026-11-07\",\"meal\":\"siang\",\"portions\":1,\"recipe_id\":\"sambal_goreng_ayam\"},{\"date\":\"2026-11-07\",\"meal\":\"malam\",\"portions\":1,\"recipe_id\":\"sayur_lodeh\"},{\"date\":\"2026-11-08\",\"meal\":\"siang\",\"portions\":1,\"recipe_id\":\"ayam_goreng_bumbu_kuning\"},{\"date\":\"2026-11-08\",\"meal\":\"malam\",\"portions\":1,\"recipe_id\":\"sayur_asam\"}],\"user_overrides\":{}}": {
    "file": "1b363e170dc0d25c.json",
    "status": 200
@@ -4669,6 +5639,58 @@
        "meal": "siang",
        "portions": 2,
        "recipe_id": "telur_balado"
+      }
+     ],
+     "user_overrides": {}
+    },
+    "method": "POST",
+    "path": "/api/v1/schedule/cost"
+   },
+   "status": 200
+  },
+  "POST /api/v1/schedule/cost {\"household\":{\"adults\":2,\"child_factor_permille\":500,\"children\":2},\"period\":\"2026-11\",\"province\":\"nasional\",\"slots\":[{\"date\":\"2026-11-02\",\"meal\":\"siang\",\"portions\":2,\"recipe_id\":\"tempe_orek\"}],\"user_overrides\":{}}": {
+   "file": "1cfcfe5d03795ccc.json",
+   "request": {
+    "body": {
+     "household": {
+      "adults": 2,
+      "child_factor_permille": 500,
+      "children": 2
+     },
+     "period": "2026-11",
+     "province": "nasional",
+     "slots": [
+      {
+       "date": "2026-11-02",
+       "meal": "siang",
+       "portions": 2,
+       "recipe_id": "tempe_orek"
+      }
+     ],
+     "user_overrides": {}
+    },
+    "method": "POST",
+    "path": "/api/v1/schedule/cost"
+   },
+   "status": 200
+  },
+  "POST /api/v1/schedule/cost {\"household\":{\"adults\":2,\"child_factor_permille\":500,\"children\":2},\"period\":\"2026-11\",\"province\":\"nasional\",\"slots\":[{\"date\":\"2026-11-02\",\"meal\":\"siang\",\"portions\":2,\"recipe_id\":\"tumis_kangkung\"}],\"user_overrides\":{}}": {
+   "file": "027f9847e9765ff2.json",
+   "request": {
+    "body": {
+     "household": {
+      "adults": 2,
+      "child_factor_permille": 500,
+      "children": 2
+     },
+     "period": "2026-11",
+     "province": "nasional",
+     "slots": [
+      {
+       "date": "2026-11-02",
+       "meal": "siang",
+       "portions": 2,
+       "recipe_id": "tumis_kangkung"
       }
      ],
      "user_overrides": {}
@@ -4782,6 +5804,32 @@
    },
    "status": 200
   },
+  "POST /api/v1/schedule/cost {\"household\":{\"adults\":2,\"child_factor_permille\":500,\"children\":2},\"period\":\"2026-11\",\"province\":\"nasional\",\"slots\":[{\"date\":\"2026-11-02\",\"meal\":\"siang\",\"portions\":20,\"recipe_id\":\"semur_daging\"}],\"user_overrides\":{}}": {
+   "file": "22025246048d6f46.json",
+   "request": {
+    "body": {
+     "household": {
+      "adults": 2,
+      "child_factor_permille": 500,
+      "children": 2
+     },
+     "period": "2026-11",
+     "province": "nasional",
+     "slots": [
+      {
+       "date": "2026-11-02",
+       "meal": "siang",
+       "portions": 20,
+       "recipe_id": "semur_daging"
+      }
+     ],
+     "user_overrides": {}
+    },
+    "method": "POST",
+    "path": "/api/v1/schedule/cost"
+   },
+   "status": 200
+  },
   "POST /api/v1/schedule/cost {\"household\":{\"adults\":2,\"child_factor_permille\":500,\"children\":2},\"period\":\"2026-11\",\"province\":\"nasional\",\"slots\":[{\"date\":\"2026-11-02\",\"meal\":\"siang\",\"portions\":20,\"recipe_id\":\"telur_balado\"}],\"user_overrides\":{}}": {
    "file": "b20251e9fff85bec.json",
    "request": {
@@ -4799,6 +5847,58 @@
        "meal": "siang",
        "portions": 20,
        "recipe_id": "telur_balado"
+      }
+     ],
+     "user_overrides": {}
+    },
+    "method": "POST",
+    "path": "/api/v1/schedule/cost"
+   },
+   "status": 200
+  },
+  "POST /api/v1/schedule/cost {\"household\":{\"adults\":2,\"child_factor_permille\":500,\"children\":2},\"period\":\"2026-11\",\"province\":\"nasional\",\"slots\":[{\"date\":\"2026-11-02\",\"meal\":\"siang\",\"portions\":20,\"recipe_id\":\"tempe_orek\"}],\"user_overrides\":{}}": {
+   "file": "7153377ef669ef3f.json",
+   "request": {
+    "body": {
+     "household": {
+      "adults": 2,
+      "child_factor_permille": 500,
+      "children": 2
+     },
+     "period": "2026-11",
+     "province": "nasional",
+     "slots": [
+      {
+       "date": "2026-11-02",
+       "meal": "siang",
+       "portions": 20,
+       "recipe_id": "tempe_orek"
+      }
+     ],
+     "user_overrides": {}
+    },
+    "method": "POST",
+    "path": "/api/v1/schedule/cost"
+   },
+   "status": 200
+  },
+  "POST /api/v1/schedule/cost {\"household\":{\"adults\":2,\"child_factor_permille\":500,\"children\":2},\"period\":\"2026-11\",\"province\":\"nasional\",\"slots\":[{\"date\":\"2026-11-02\",\"meal\":\"siang\",\"portions\":20,\"recipe_id\":\"tumis_kangkung\"}],\"user_overrides\":{}}": {
+   "file": "9d1efb3a969ffd3a.json",
+   "request": {
+    "body": {
+     "household": {
+      "adults": 2,
+      "child_factor_permille": 500,
+      "children": 2
+     },
+     "period": "2026-11",
+     "province": "nasional",
+     "slots": [
+      {
+       "date": "2026-11-02",
+       "meal": "siang",
+       "portions": 20,
+       "recipe_id": "tumis_kangkung"
       }
      ],
      "user_overrides": {}
@@ -4912,6 +6012,32 @@
    },
    "status": 200
   },
+  "POST /api/v1/schedule/cost {\"household\":{\"adults\":2,\"child_factor_permille\":500,\"children\":2},\"period\":\"2026-11\",\"province\":\"nasional\",\"slots\":[{\"date\":\"2026-11-02\",\"meal\":\"siang\",\"portions\":3,\"recipe_id\":\"semur_daging\"}],\"user_overrides\":{}}": {
+   "file": "a7dd61efb20ba221.json",
+   "request": {
+    "body": {
+     "household": {
+      "adults": 2,
+      "child_factor_permille": 500,
+      "children": 2
+     },
+     "period": "2026-11",
+     "province": "nasional",
+     "slots": [
+      {
+       "date": "2026-11-02",
+       "meal": "siang",
+       "portions": 3,
+       "recipe_id": "semur_daging"
+      }
+     ],
+     "user_overrides": {}
+    },
+    "method": "POST",
+    "path": "/api/v1/schedule/cost"
+   },
+   "status": 200
+  },
   "POST /api/v1/schedule/cost {\"household\":{\"adults\":2,\"child_factor_permille\":500,\"children\":2},\"period\":\"2026-11\",\"province\":\"nasional\",\"slots\":[{\"date\":\"2026-11-02\",\"meal\":\"siang\",\"portions\":3,\"recipe_id\":\"telur_balado\"}],\"user_overrides\":{}}": {
    "file": "33485558b80951f8.json",
    "request": {
@@ -4929,6 +6055,58 @@
        "meal": "siang",
        "portions": 3,
        "recipe_id": "telur_balado"
+      }
+     ],
+     "user_overrides": {}
+    },
+    "method": "POST",
+    "path": "/api/v1/schedule/cost"
+   },
+   "status": 200
+  },
+  "POST /api/v1/schedule/cost {\"household\":{\"adults\":2,\"child_factor_permille\":500,\"children\":2},\"period\":\"2026-11\",\"province\":\"nasional\",\"slots\":[{\"date\":\"2026-11-02\",\"meal\":\"siang\",\"portions\":3,\"recipe_id\":\"tempe_orek\"}],\"user_overrides\":{}}": {
+   "file": "3b541fa12bbc9a8b.json",
+   "request": {
+    "body": {
+     "household": {
+      "adults": 2,
+      "child_factor_permille": 500,
+      "children": 2
+     },
+     "period": "2026-11",
+     "province": "nasional",
+     "slots": [
+      {
+       "date": "2026-11-02",
+       "meal": "siang",
+       "portions": 3,
+       "recipe_id": "tempe_orek"
+      }
+     ],
+     "user_overrides": {}
+    },
+    "method": "POST",
+    "path": "/api/v1/schedule/cost"
+   },
+   "status": 200
+  },
+  "POST /api/v1/schedule/cost {\"household\":{\"adults\":2,\"child_factor_permille\":500,\"children\":2},\"period\":\"2026-11\",\"province\":\"nasional\",\"slots\":[{\"date\":\"2026-11-02\",\"meal\":\"siang\",\"portions\":3,\"recipe_id\":\"tumis_kangkung\"}],\"user_overrides\":{}}": {
+   "file": "d4dcd64843195880.json",
+   "request": {
+    "body": {
+     "household": {
+      "adults": 2,
+      "child_factor_permille": 500,
+      "children": 2
+     },
+     "period": "2026-11",
+     "province": "nasional",
+     "slots": [
+      {
+       "date": "2026-11-02",
+       "meal": "siang",
+       "portions": 3,
+       "recipe_id": "tumis_kangkung"
       }
      ],
      "user_overrides": {}
@@ -5042,6 +6220,32 @@
    },
    "status": 200
   },
+  "POST /api/v1/schedule/cost {\"household\":{\"adults\":2,\"child_factor_permille\":500,\"children\":2},\"period\":\"2026-11\",\"province\":\"nasional\",\"slots\":[{\"date\":\"2026-11-02\",\"meal\":\"siang\",\"portions\":4,\"recipe_id\":\"semur_daging\"}],\"user_overrides\":{}}": {
+   "file": "b048fc96a1de195f.json",
+   "request": {
+    "body": {
+     "household": {
+      "adults": 2,
+      "child_factor_permille": 500,
+      "children": 2
+     },
+     "period": "2026-11",
+     "province": "nasional",
+     "slots": [
+      {
+       "date": "2026-11-02",
+       "meal": "siang",
+       "portions": 4,
+       "recipe_id": "semur_daging"
+      }
+     ],
+     "user_overrides": {}
+    },
+    "method": "POST",
+    "path": "/api/v1/schedule/cost"
+   },
+   "status": 200
+  },
   "POST /api/v1/schedule/cost {\"household\":{\"adults\":2,\"child_factor_permille\":500,\"children\":2},\"period\":\"2026-11\",\"province\":\"nasional\",\"slots\":[{\"date\":\"2026-11-02\",\"meal\":\"siang\",\"portions\":4,\"recipe_id\":\"telur_balado\"}],\"user_overrides\":{}}": {
    "file": "7fb97e3bb0ff94e5.json",
    "request": {
@@ -5059,6 +6263,58 @@
        "meal": "siang",
        "portions": 4,
        "recipe_id": "telur_balado"
+      }
+     ],
+     "user_overrides": {}
+    },
+    "method": "POST",
+    "path": "/api/v1/schedule/cost"
+   },
+   "status": 200
+  },
+  "POST /api/v1/schedule/cost {\"household\":{\"adults\":2,\"child_factor_permille\":500,\"children\":2},\"period\":\"2026-11\",\"province\":\"nasional\",\"slots\":[{\"date\":\"2026-11-02\",\"meal\":\"siang\",\"portions\":4,\"recipe_id\":\"tempe_orek\"}],\"user_overrides\":{}}": {
+   "file": "9202f8188629d7db.json",
+   "request": {
+    "body": {
+     "household": {
+      "adults": 2,
+      "child_factor_permille": 500,
+      "children": 2
+     },
+     "period": "2026-11",
+     "province": "nasional",
+     "slots": [
+      {
+       "date": "2026-11-02",
+       "meal": "siang",
+       "portions": 4,
+       "recipe_id": "tempe_orek"
+      }
+     ],
+     "user_overrides": {}
+    },
+    "method": "POST",
+    "path": "/api/v1/schedule/cost"
+   },
+   "status": 200
+  },
+  "POST /api/v1/schedule/cost {\"household\":{\"adults\":2,\"child_factor_permille\":500,\"children\":2},\"period\":\"2026-11\",\"province\":\"nasional\",\"slots\":[{\"date\":\"2026-11-02\",\"meal\":\"siang\",\"portions\":4,\"recipe_id\":\"tumis_kangkung\"}],\"user_overrides\":{}}": {
+   "file": "6478e76a66d7b411.json",
+   "request": {
+    "body": {
+     "household": {
+      "adults": 2,
+      "child_factor_permille": 500,
+      "children": 2
+     },
+     "period": "2026-11",
+     "province": "nasional",
+     "slots": [
+      {
+       "date": "2026-11-02",
+       "meal": "siang",
+       "portions": 4,
+       "recipe_id": "tumis_kangkung"
       }
      ],
      "user_overrides": {}
@@ -5172,6 +6428,32 @@
    },
    "status": 200
   },
+  "POST /api/v1/schedule/cost {\"household\":{\"adults\":2,\"child_factor_permille\":500,\"children\":2},\"period\":\"2026-11\",\"province\":\"nasional\",\"slots\":[{\"date\":\"2026-11-02\",\"meal\":\"siang\",\"portions\":5,\"recipe_id\":\"semur_daging\"}],\"user_overrides\":{}}": {
+   "file": "dc3e7b323771591c.json",
+   "request": {
+    "body": {
+     "household": {
+      "adults": 2,
+      "child_factor_permille": 500,
+      "children": 2
+     },
+     "period": "2026-11",
+     "province": "nasional",
+     "slots": [
+      {
+       "date": "2026-11-02",
+       "meal": "siang",
+       "portions": 5,
+       "recipe_id": "semur_daging"
+      }
+     ],
+     "user_overrides": {}
+    },
+    "method": "POST",
+    "path": "/api/v1/schedule/cost"
+   },
+   "status": 200
+  },
   "POST /api/v1/schedule/cost {\"household\":{\"adults\":2,\"child_factor_permille\":500,\"children\":2},\"period\":\"2026-11\",\"province\":\"nasional\",\"slots\":[{\"date\":\"2026-11-02\",\"meal\":\"siang\",\"portions\":5,\"recipe_id\":\"telur_balado\"}],\"user_overrides\":{}}": {
    "file": "719e8775c944e75e.json",
    "request": {
@@ -5189,6 +6471,58 @@
        "meal": "siang",
        "portions": 5,
        "recipe_id": "telur_balado"
+      }
+     ],
+     "user_overrides": {}
+    },
+    "method": "POST",
+    "path": "/api/v1/schedule/cost"
+   },
+   "status": 200
+  },
+  "POST /api/v1/schedule/cost {\"household\":{\"adults\":2,\"child_factor_permille\":500,\"children\":2},\"period\":\"2026-11\",\"province\":\"nasional\",\"slots\":[{\"date\":\"2026-11-02\",\"meal\":\"siang\",\"portions\":5,\"recipe_id\":\"tempe_orek\"}],\"user_overrides\":{}}": {
+   "file": "29e6f83597b2c228.json",
+   "request": {
+    "body": {
+     "household": {
+      "adults": 2,
+      "child_factor_permille": 500,
+      "children": 2
+     },
+     "period": "2026-11",
+     "province": "nasional",
+     "slots": [
+      {
+       "date": "2026-11-02",
+       "meal": "siang",
+       "portions": 5,
+       "recipe_id": "tempe_orek"
+      }
+     ],
+     "user_overrides": {}
+    },
+    "method": "POST",
+    "path": "/api/v1/schedule/cost"
+   },
+   "status": 200
+  },
+  "POST /api/v1/schedule/cost {\"household\":{\"adults\":2,\"child_factor_permille\":500,\"children\":2},\"period\":\"2026-11\",\"province\":\"nasional\",\"slots\":[{\"date\":\"2026-11-02\",\"meal\":\"siang\",\"portions\":5,\"recipe_id\":\"tumis_kangkung\"}],\"user_overrides\":{}}": {
+   "file": "d2e938dd4f47c90c.json",
+   "request": {
+    "body": {
+     "household": {
+      "adults": 2,
+      "child_factor_permille": 500,
+      "children": 2
+     },
+     "period": "2026-11",
+     "province": "nasional",
+     "slots": [
+      {
+       "date": "2026-11-02",
+       "meal": "siang",
+       "portions": 5,
+       "recipe_id": "tumis_kangkung"
       }
      ],
      "user_overrides": {}
@@ -5302,6 +6636,32 @@
    },
    "status": 200
   },
+  "POST /api/v1/schedule/cost {\"household\":{\"adults\":2,\"child_factor_permille\":500,\"children\":2},\"period\":\"2026-11\",\"province\":\"nasional\",\"slots\":[{\"date\":\"2026-11-02\",\"meal\":\"siang\",\"portions\":6,\"recipe_id\":\"semur_daging\"}],\"user_overrides\":{}}": {
+   "file": "21a435a4b3897140.json",
+   "request": {
+    "body": {
+     "household": {
+      "adults": 2,
+      "child_factor_permille": 500,
+      "children": 2
+     },
+     "period": "2026-11",
+     "province": "nasional",
+     "slots": [
+      {
+       "date": "2026-11-02",
+       "meal": "siang",
+       "portions": 6,
+       "recipe_id": "semur_daging"
+      }
+     ],
+     "user_overrides": {}
+    },
+    "method": "POST",
+    "path": "/api/v1/schedule/cost"
+   },
+   "status": 200
+  },
   "POST /api/v1/schedule/cost {\"household\":{\"adults\":2,\"child_factor_permille\":500,\"children\":2},\"period\":\"2026-11\",\"province\":\"nasional\",\"slots\":[{\"date\":\"2026-11-02\",\"meal\":\"siang\",\"portions\":6,\"recipe_id\":\"telur_balado\"}],\"user_overrides\":{}}": {
    "file": "2d9ebefb0b4c1485.json",
    "request": {
@@ -5319,6 +6679,58 @@
        "meal": "siang",
        "portions": 6,
        "recipe_id": "telur_balado"
+      }
+     ],
+     "user_overrides": {}
+    },
+    "method": "POST",
+    "path": "/api/v1/schedule/cost"
+   },
+   "status": 200
+  },
+  "POST /api/v1/schedule/cost {\"household\":{\"adults\":2,\"child_factor_permille\":500,\"children\":2},\"period\":\"2026-11\",\"province\":\"nasional\",\"slots\":[{\"date\":\"2026-11-02\",\"meal\":\"siang\",\"portions\":6,\"recipe_id\":\"tempe_orek\"}],\"user_overrides\":{}}": {
+   "file": "d83ccad963eee729.json",
+   "request": {
+    "body": {
+     "household": {
+      "adults": 2,
+      "child_factor_permille": 500,
+      "children": 2
+     },
+     "period": "2026-11",
+     "province": "nasional",
+     "slots": [
+      {
+       "date": "2026-11-02",
+       "meal": "siang",
+       "portions": 6,
+       "recipe_id": "tempe_orek"
+      }
+     ],
+     "user_overrides": {}
+    },
+    "method": "POST",
+    "path": "/api/v1/schedule/cost"
+   },
+   "status": 200
+  },
+  "POST /api/v1/schedule/cost {\"household\":{\"adults\":2,\"child_factor_permille\":500,\"children\":2},\"period\":\"2026-11\",\"province\":\"nasional\",\"slots\":[{\"date\":\"2026-11-02\",\"meal\":\"siang\",\"portions\":6,\"recipe_id\":\"tumis_kangkung\"}],\"user_overrides\":{}}": {
+   "file": "1917a975bf33e90b.json",
+   "request": {
+    "body": {
+     "household": {
+      "adults": 2,
+      "child_factor_permille": 500,
+      "children": 2
+     },
+     "period": "2026-11",
+     "province": "nasional",
+     "slots": [
+      {
+       "date": "2026-11-02",
+       "meal": "siang",
+       "portions": 6,
+       "recipe_id": "tumis_kangkung"
       }
      ],
      "user_overrides": {}
@@ -5432,6 +6844,32 @@
    },
    "status": 200
   },
+  "POST /api/v1/schedule/cost {\"household\":{\"adults\":2,\"child_factor_permille\":500,\"children\":2},\"period\":\"2026-11\",\"province\":\"nasional\",\"slots\":[{\"date\":\"2026-11-02\",\"meal\":\"siang\",\"portions\":7,\"recipe_id\":\"semur_daging\"}],\"user_overrides\":{}}": {
+   "file": "f21c8ea17e7d5b82.json",
+   "request": {
+    "body": {
+     "household": {
+      "adults": 2,
+      "child_factor_permille": 500,
+      "children": 2
+     },
+     "period": "2026-11",
+     "province": "nasional",
+     "slots": [
+      {
+       "date": "2026-11-02",
+       "meal": "siang",
+       "portions": 7,
+       "recipe_id": "semur_daging"
+      }
+     ],
+     "user_overrides": {}
+    },
+    "method": "POST",
+    "path": "/api/v1/schedule/cost"
+   },
+   "status": 200
+  },
   "POST /api/v1/schedule/cost {\"household\":{\"adults\":2,\"child_factor_permille\":500,\"children\":2},\"period\":\"2026-11\",\"province\":\"nasional\",\"slots\":[{\"date\":\"2026-11-02\",\"meal\":\"siang\",\"portions\":7,\"recipe_id\":\"telur_balado\"}],\"user_overrides\":{}}": {
    "file": "5dc99241363292f5.json",
    "request": {
@@ -5449,6 +6887,58 @@
        "meal": "siang",
        "portions": 7,
        "recipe_id": "telur_balado"
+      }
+     ],
+     "user_overrides": {}
+    },
+    "method": "POST",
+    "path": "/api/v1/schedule/cost"
+   },
+   "status": 200
+  },
+  "POST /api/v1/schedule/cost {\"household\":{\"adults\":2,\"child_factor_permille\":500,\"children\":2},\"period\":\"2026-11\",\"province\":\"nasional\",\"slots\":[{\"date\":\"2026-11-02\",\"meal\":\"siang\",\"portions\":7,\"recipe_id\":\"tempe_orek\"}],\"user_overrides\":{}}": {
+   "file": "658546f9b5e8189a.json",
+   "request": {
+    "body": {
+     "household": {
+      "adults": 2,
+      "child_factor_permille": 500,
+      "children": 2
+     },
+     "period": "2026-11",
+     "province": "nasional",
+     "slots": [
+      {
+       "date": "2026-11-02",
+       "meal": "siang",
+       "portions": 7,
+       "recipe_id": "tempe_orek"
+      }
+     ],
+     "user_overrides": {}
+    },
+    "method": "POST",
+    "path": "/api/v1/schedule/cost"
+   },
+   "status": 200
+  },
+  "POST /api/v1/schedule/cost {\"household\":{\"adults\":2,\"child_factor_permille\":500,\"children\":2},\"period\":\"2026-11\",\"province\":\"nasional\",\"slots\":[{\"date\":\"2026-11-02\",\"meal\":\"siang\",\"portions\":7,\"recipe_id\":\"tumis_kangkung\"}],\"user_overrides\":{}}": {
+   "file": "2105b7361c20bbda.json",
+   "request": {
+    "body": {
+     "household": {
+      "adults": 2,
+      "child_factor_permille": 500,
+      "children": 2
+     },
+     "period": "2026-11",
+     "province": "nasional",
+     "slots": [
+      {
+       "date": "2026-11-02",
+       "meal": "siang",
+       "portions": 7,
+       "recipe_id": "tumis_kangkung"
       }
      ],
      "user_overrides": {}
@@ -5562,6 +7052,32 @@
    },
    "status": 200
   },
+  "POST /api/v1/schedule/cost {\"household\":{\"adults\":2,\"child_factor_permille\":500,\"children\":2},\"period\":\"2026-11\",\"province\":\"nasional\",\"slots\":[{\"date\":\"2026-11-02\",\"meal\":\"siang\",\"portions\":8,\"recipe_id\":\"semur_daging\"}],\"user_overrides\":{}}": {
+   "file": "776a6bfd9abe1fdd.json",
+   "request": {
+    "body": {
+     "household": {
+      "adults": 2,
+      "child_factor_permille": 500,
+      "children": 2
+     },
+     "period": "2026-11",
+     "province": "nasional",
+     "slots": [
+      {
+       "date": "2026-11-02",
+       "meal": "siang",
+       "portions": 8,
+       "recipe_id": "semur_daging"
+      }
+     ],
+     "user_overrides": {}
+    },
+    "method": "POST",
+    "path": "/api/v1/schedule/cost"
+   },
+   "status": 200
+  },
   "POST /api/v1/schedule/cost {\"household\":{\"adults\":2,\"child_factor_permille\":500,\"children\":2},\"period\":\"2026-11\",\"province\":\"nasional\",\"slots\":[{\"date\":\"2026-11-02\",\"meal\":\"siang\",\"portions\":8,\"recipe_id\":\"telur_balado\"}],\"user_overrides\":{}}": {
    "file": "7ad6032ceb0de181.json",
    "request": {
@@ -5579,6 +7095,58 @@
        "meal": "siang",
        "portions": 8,
        "recipe_id": "telur_balado"
+      }
+     ],
+     "user_overrides": {}
+    },
+    "method": "POST",
+    "path": "/api/v1/schedule/cost"
+   },
+   "status": 200
+  },
+  "POST /api/v1/schedule/cost {\"household\":{\"adults\":2,\"child_factor_permille\":500,\"children\":2},\"period\":\"2026-11\",\"province\":\"nasional\",\"slots\":[{\"date\":\"2026-11-02\",\"meal\":\"siang\",\"portions\":8,\"recipe_id\":\"tempe_orek\"}],\"user_overrides\":{}}": {
+   "file": "25b5f33eeb854f64.json",
+   "request": {
+    "body": {
+     "household": {
+      "adults": 2,
+      "child_factor_permille": 500,
+      "children": 2
+     },
+     "period": "2026-11",
+     "province": "nasional",
+     "slots": [
+      {
+       "date": "2026-11-02",
+       "meal": "siang",
+       "portions": 8,
+       "recipe_id": "tempe_orek"
+      }
+     ],
+     "user_overrides": {}
+    },
+    "method": "POST",
+    "path": "/api/v1/schedule/cost"
+   },
+   "status": 200
+  },
+  "POST /api/v1/schedule/cost {\"household\":{\"adults\":2,\"child_factor_permille\":500,\"children\":2},\"period\":\"2026-11\",\"province\":\"nasional\",\"slots\":[{\"date\":\"2026-11-02\",\"meal\":\"siang\",\"portions\":8,\"recipe_id\":\"tumis_kangkung\"}],\"user_overrides\":{}}": {
+   "file": "e236853f2f1d9fc5.json",
+   "request": {
+    "body": {
+     "household": {
+      "adults": 2,
+      "child_factor_permille": 500,
+      "children": 2
+     },
+     "period": "2026-11",
+     "province": "nasional",
+     "slots": [
+      {
+       "date": "2026-11-02",
+       "meal": "siang",
+       "portions": 8,
+       "recipe_id": "tumis_kangkung"
       }
      ],
      "user_overrides": {}
@@ -5692,6 +7260,32 @@
    },
    "status": 200
   },
+  "POST /api/v1/schedule/cost {\"household\":{\"adults\":2,\"child_factor_permille\":500,\"children\":2},\"period\":\"2026-11\",\"province\":\"nasional\",\"slots\":[{\"date\":\"2026-11-02\",\"meal\":\"siang\",\"portions\":9,\"recipe_id\":\"semur_daging\"}],\"user_overrides\":{}}": {
+   "file": "3aa43d54c9051b8d.json",
+   "request": {
+    "body": {
+     "household": {
+      "adults": 2,
+      "child_factor_permille": 500,
+      "children": 2
+     },
+     "period": "2026-11",
+     "province": "nasional",
+     "slots": [
+      {
+       "date": "2026-11-02",
+       "meal": "siang",
+       "portions": 9,
+       "recipe_id": "semur_daging"
+      }
+     ],
+     "user_overrides": {}
+    },
+    "method": "POST",
+    "path": "/api/v1/schedule/cost"
+   },
+   "status": 200
+  },
   "POST /api/v1/schedule/cost {\"household\":{\"adults\":2,\"child_factor_permille\":500,\"children\":2},\"period\":\"2026-11\",\"province\":\"nasional\",\"slots\":[{\"date\":\"2026-11-02\",\"meal\":\"siang\",\"portions\":9,\"recipe_id\":\"telur_balado\"}],\"user_overrides\":{}}": {
    "file": "050ab683c46253b5.json",
    "request": {
@@ -5709,6 +7303,58 @@
        "meal": "siang",
        "portions": 9,
        "recipe_id": "telur_balado"
+      }
+     ],
+     "user_overrides": {}
+    },
+    "method": "POST",
+    "path": "/api/v1/schedule/cost"
+   },
+   "status": 200
+  },
+  "POST /api/v1/schedule/cost {\"household\":{\"adults\":2,\"child_factor_permille\":500,\"children\":2},\"period\":\"2026-11\",\"province\":\"nasional\",\"slots\":[{\"date\":\"2026-11-02\",\"meal\":\"siang\",\"portions\":9,\"recipe_id\":\"tempe_orek\"}],\"user_overrides\":{}}": {
+   "file": "a16ad864c06db37b.json",
+   "request": {
+    "body": {
+     "household": {
+      "adults": 2,
+      "child_factor_permille": 500,
+      "children": 2
+     },
+     "period": "2026-11",
+     "province": "nasional",
+     "slots": [
+      {
+       "date": "2026-11-02",
+       "meal": "siang",
+       "portions": 9,
+       "recipe_id": "tempe_orek"
+      }
+     ],
+     "user_overrides": {}
+    },
+    "method": "POST",
+    "path": "/api/v1/schedule/cost"
+   },
+   "status": 200
+  },
+  "POST /api/v1/schedule/cost {\"household\":{\"adults\":2,\"child_factor_permille\":500,\"children\":2},\"period\":\"2026-11\",\"province\":\"nasional\",\"slots\":[{\"date\":\"2026-11-02\",\"meal\":\"siang\",\"portions\":9,\"recipe_id\":\"tumis_kangkung\"}],\"user_overrides\":{}}": {
+   "file": "2ff8ceaca423c390.json",
+   "request": {
+    "body": {
+     "household": {
+      "adults": 2,
+      "child_factor_permille": 500,
+      "children": 2
+     },
+     "period": "2026-11",
+     "province": "nasional",
+     "slots": [
+      {
+       "date": "2026-11-02",
+       "meal": "siang",
+       "portions": 9,
+       "recipe_id": "tumis_kangkung"
       }
      ],
      "user_overrides": {}
@@ -6570,6 +8216,25 @@
    },
    "status": 200
   },
+  "POST /api/v1/swaps/evaluate {\"household\":{\"adults\":2,\"child_factor_permille\":500,\"children\":2},\"period\":\"2026-11\",\"province\":\"nasional\",\"recipe_id\":\"semur_daging\",\"user_overrides\":{}}": {
+   "file": "f5097ecee9f6a992.json",
+   "request": {
+    "body": {
+     "household": {
+      "adults": 2,
+      "child_factor_permille": 500,
+      "children": 2
+     },
+     "period": "2026-11",
+     "province": "nasional",
+     "recipe_id": "semur_daging",
+     "user_overrides": {}
+    },
+    "method": "POST",
+    "path": "/api/v1/swaps/evaluate"
+   },
+   "status": 409
+  },
   "POST /api/v1/swaps/evaluate {\"household\":{\"adults\":2,\"child_factor_permille\":500,\"children\":2},\"period\":\"2026-11\",\"province\":\"nasional\",\"recipe_id\":\"telur_balado\",\"user_overrides\":{}}": {
    "file": "138b636a5df9bde1.json",
    "request": {
@@ -6588,6 +8253,44 @@
     "path": "/api/v1/swaps/evaluate"
    },
    "status": 200
+  },
+  "POST /api/v1/swaps/evaluate {\"household\":{\"adults\":2,\"child_factor_permille\":500,\"children\":2},\"period\":\"2026-11\",\"province\":\"nasional\",\"recipe_id\":\"tempe_orek\",\"user_overrides\":{}}": {
+   "file": "ebd07a2af3013eb7.json",
+   "request": {
+    "body": {
+     "household": {
+      "adults": 2,
+      "child_factor_permille": 500,
+      "children": 2
+     },
+     "period": "2026-11",
+     "province": "nasional",
+     "recipe_id": "tempe_orek",
+     "user_overrides": {}
+    },
+    "method": "POST",
+    "path": "/api/v1/swaps/evaluate"
+   },
+   "status": 409
+  },
+  "POST /api/v1/swaps/evaluate {\"household\":{\"adults\":2,\"child_factor_permille\":500,\"children\":2},\"period\":\"2026-11\",\"province\":\"nasional\",\"recipe_id\":\"tumis_kangkung\",\"user_overrides\":{}}": {
+   "file": "ff34c8b5b9836310.json",
+   "request": {
+    "body": {
+     "household": {
+      "adults": 2,
+      "child_factor_permille": 500,
+      "children": 2
+     },
+     "period": "2026-11",
+     "province": "nasional",
+     "recipe_id": "tumis_kangkung",
+     "user_overrides": {}
+    },
+    "method": "POST",
+    "path": "/api/v1/swaps/evaluate"
+   },
+   "status": 409
   },
   "POST /api/v1/swaps/monthly-impact {\"plan\":{\"budget\":1300000,\"days\":30,\"favorite_recipe_ids\":[\"telur_balado\",\"ayam_goreng_bumbu_kuning\",\"sambal_goreng_ayam\",\"sayur_lodeh\",\"sayur_asam\"],\"household\":{\"adults\":2,\"child_factor_permille\":500,\"children\":2},\"max_per_week\":3,\"period\":\"2026-11\",\"province\":\"nasional\",\"slots_per_day\":2,\"staples\":[{\"commodity_id\":\"beras_medium_1\",\"qty_base_per_portion_per_day\":150}],\"user_overrides\":{}},\"recipe_id\":\"ayam_goreng_bumbu_kuning\",\"rule_id\":\"swap_ayam_to_tempe_plant\"}": {
    "file": "2f7b6f6b1bdbe95a.json",

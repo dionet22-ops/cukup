@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { z } from "zod";
 
-import { bundleIndex, bundleJson } from "../test/bundle";
+import { bundleIndex, bundleJson, favoritesRankingKey } from "../test/bundle";
 import { rawInt } from "./money";
 import * as S from "./schemas";
 
@@ -29,13 +29,15 @@ function schemaFor(path: string): z.ZodTypeAny {
 
 describe("schemas against real backend responses (demo bundle)", () => {
   it.each(Object.entries(bundleIndex.entries))("%s", (key, entry) => {
-    const result = schemaFor(entry.request.path).safeParse(bundleJson(key));
+    // buku-resep R2.2: stored Engine refusals are 409 `missing_price` bodies.
+    const schema = entry.status === 409 ? S.missingPriceBody : schemaFor(entry.request.path);
+    expect([200, 409]).toContain(entry.status);
+    const result = schema.safeParse(bundleJson(key));
     expect(result.success, result.success ? "" : result.error.message).toBe(true);
   });
 
   it("wraps money fields in opaque types", () => {
-    const [key] = Object.entries(bundleIndex.entries).find(([k]) => k.startsWith("POST /api/v1/dishes/ranking "))!;
-    const ranking = S.rankingResponse.parse(bundleJson(key));
+    const ranking = S.rankingResponse.parse(bundleJson(favoritesRankingKey()));
     const first = ranking.ranked[0]!;
     expect(typeof first.cost_now).toBe("object");
     expect(rawInt(first.cost_now)).toBe(14821);
