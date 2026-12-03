@@ -10,18 +10,18 @@ Artinya, sesi ini mempelajari konteks dan membuat handoff. Pengambilalihan berik
 
 ## 2. Lokasi kerja dan sumber
 
-- Workspace induk: `D:\Dion Folder\20_Ventures\Kiro`
-- Source repository: `D:\Dion Folder\20_Ventures\Kiro\cukup`
+- Workspace induk: `<workspace>`
+- Source repository: `<repo root>`
 - Laporan ini: `docs/handoff/2026-11-28_GEP_TO_CLAUDE.md`
 - Prompt kelanjutan: `docs/handoff/PROMPT_LANJUTKAN_KIRO.md`
-- Claude: https://claude.ai/chat/574bad7a-ef4b-81c6-ac74-630808491319
+- Claude: <private Claude chat>
 - Spec aktif: `.kiro/specs/superapp-v1/{requirements.md,design.md,tasks.md,tasks.meta.json}`
 - Prompt spec: `docs/spec-prompts/superapp-v1.md`
 - Brief terbaru: `docs/feedback/2026-11-27-superapp/`
 - Dokumen prioritas: `design/12_REVISI_DAPUR_TUNDA_BELANJA.md` di dalam folder brief terbaru.
 - Dokumen pendamping: `08_EXPERIENCE_PRD_CUKUP.md`, `design/09_PANDUAN_DESAIN_UX.md`, `design/10_FLOWCHART_UX.md`.
 - Brief sebelumnya: `docs/feedback/2026-11-26-gpt/00_START_HERE.md`.
-- Folder brief asal yang disebut Dion: `C:\Users\CSP001\Documents\Codex\2026-11-24\new-chat\cukup-claude-handoff-2026-11-26`; bukan lokasi repo. Sesi ini membaca salinan dalam repo, tidak memverifikasi folder asal.
+- Folder brief asal yang disebut Dion: `<local handoff folder>`; bukan lokasi repo. Sesi ini membaca salinan dalam repo, tidak memverifikasi folder asal.
 
 Urutan prioritas: instruksi terbaru Dion → masterprompt takeover yang dilampirkan di ChatGPT → revisi 12 → dokumen sebelumnya. Mockup adalah acuan visual, bukan sumber angka. Prototype HTML hanya acuan interaksi.
 

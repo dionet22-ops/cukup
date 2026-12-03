@@ -6,7 +6,7 @@ Salin teks di bawah ke sesi lanjutan. Prompt ini tidak dikirim otomatis.
 
 Lanjutkan pengembangan Cukup dari kondisi terakhir dengan mengoperasikan Kiro di laptop saya. Jangan membuat ulang aplikasi.
 
-Repo: `D:\Dion Folder\20_Ventures\Kiro\cukup`
+Repo: `<repo root>`
 
 Baca dahulu:
 1. `docs\handoff\2026-11-28_GEP_TO_CLAUDE.md`

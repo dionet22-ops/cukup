@@ -763,3 +763,6 @@ Results: Vitest on `src/app src/components src/i18n src/landing src/microapps sr
 
 ## 2026-12-03 - LinkedIn post (Best Startup bonus)
 - https://www.linkedin.com/feed/update/urn:li:share:7534274348694790144/ (posted on Dion's profile with his go-ahead; links the live demo and the video).
+
+## 2026-12-03 - Devpost submission
+- Submitted: https://devpost.com/software/cukup-make-your-family-s-money-enough (Frankenstein, Best Startup bonus). Video made Public (Devpost rejects unlisted). PR #5 merged into main. README rewritten with live demo, video, run and test instructions. Pending: repo visibility to public (GitHub sudo confirmation by Dion), README PR, About section.

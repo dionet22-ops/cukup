@@ -49,3 +49,11 @@ pytest_*.txt
 bundle_stats.txt
 guard_console.txt
 *_output.txt
+
+# local scratch kept out of the repo
+_scratch/
+*_out.txt
+*_output.txt
+vitest_*.txt
+vitest_report.json
+vt.json
