@@ -18,7 +18,8 @@ Shopping lists are emitted per week for three variants: `accepted_swaps` omitted
 accepted) and every swap action id of the plan (sorted). The offline demo can only answer
 combinations present in the bundle. With a single swap in the plan these cover all cases; if a
 plan holds more than one swap, accepting a subset needs single-swap variants (one request per
-swap id, and per combination the UI allows) added here before regenerating. Every number in the bundle is engine output; nothing is
+swap id, and per combination the UI allows) added here before regenerating. Dishes in plan slots, swap changes and swap candidates carry `display_name_id` / `display_name_en`
+(from the Engine; the script only checks they are present). Every number in the bundle is engine output; nothing is
 computed here. The demo household is fictional.
 """
 
@@ -295,6 +296,16 @@ def build_bundle(out_dir: Path = OUT_DIR) -> dict[str, Any]:
         "user_overrides": overrides,
     }
     plan = send("POST", f"{API}/plan", plan_body)["plan"]
+    # Batch C (money-first R1.3): dishes carry display names after swaps; fail loudly if absent.
+    for row in [*plan["slots"], *(c for c in plan["changes"] if c["kind"] == "swap")]:
+        if not (row.get("display_name_id") and row.get("display_name_en")):
+            raise BundleError("POST /plan", "plan slot/change is missing display_name_id/en")
+    for recipe_id, rows in swaps.items():
+        for swap in rows:
+            if not (swap.get("display_name_id") and swap.get("display_name_en")):
+                raise BundleError(
+                    f"POST swaps/evaluate {recipe_id}", "swap is missing display_name_id/en"
+                )
 
     weeks = (settings["days"] + 6) // 7
     # Swap action ids of the plan, sorted: the same shape the frontend sends (acceptedSwapIds).

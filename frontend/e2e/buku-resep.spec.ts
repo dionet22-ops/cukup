@@ -37,7 +37,7 @@ test("demo family: recipe book, cooking mode, add to schedule as a draft, save, 
   await page.goto("/app/daftar");
   const daftarBefore = await settledMoneyText(page, "daftar-total", null);
 
-  // Beranda -> Buka Dapur opens the Resep tab.
+  // Beranda (money first, money-first R2): the check-up row "Buka Dapur" opens the Resep tab.
   await page.goto("/app");
   await page.getByRole("link", { name: "Buka Dapur" }).click();
   await expect(page).toHaveURL(/\/app\/dapur$/);

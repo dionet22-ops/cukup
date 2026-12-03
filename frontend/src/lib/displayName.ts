@@ -4,9 +4,15 @@ import type { Lang } from "./format";
 
 export interface NamedItem {
   id?: string;
-  recipe_id?: string;
+  recipe_id?: string | null;
   name_id?: string | null;
   name_en?: string | null;
+}
+
+/** A dish-like API object; display names are present only after swaps (money-first R1.3). */
+export interface DishNamed extends NamedItem {
+  display_name_id?: string | null;
+  display_name_en?: string | null;
 }
 
 const warned = new Set<string>();
@@ -37,4 +43,17 @@ export function displayNameOrFallback(item: NamedItem, lang: Lang): string {
     }
   }
   return humanizeKey(key);
+}
+
+/** Name of a dish for `lang`: the engine's display name when sent, else the original name. */
+export function dishName(item: DishNamed, lang: Lang): string {
+  const display = lang === "en" ? item.display_name_en : item.display_name_id;
+  return display ? display : displayNameOrFallback(item, lang);
+}
+
+/** The original (pre-swap) name when the display name differs from it, else null. */
+export function originalDishName(item: DishNamed, lang: Lang): string | null {
+  const original = lang === "en" ? item.name_en : item.name_id;
+  const shown = dishName(item, lang);
+  return original && original !== shown ? original : null;
 }

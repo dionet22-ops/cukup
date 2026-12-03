@@ -727,3 +727,28 @@ Results: Vitest on `src/app src/components src/i18n src/landing src/microapps sr
 - Backend `uv run pytest` 462 passed; `ruff check` rc 0.
 - Playwright on the static demo build: 28 passed, rc 0.
 - Screens at 390 px: Beranda hero with today's meal photo, Dapur Jadwal with photo slot cards and the dashed "Pilih dari Buku Resep" slot, Harga & tukar with impact bars and the swap card, Daftar green total card, Uang proportion bar and shortfall card, Tunda counters and dark form, Barangku cards, Jual stepper. Tasks 9-17 marked done on this evidence.
+
+## 2026-12-03 — money-first 1.1 (data + engine display_name)
+
+- Spec: `.kiro/specs/money-first`, task 1.1 (R1.1-R1.5).
+- Added `main_commodity_id`, `name_pattern_id/en` to 5 recipes; `dish_label_id/en` to daging_ayam_ras, daging_sapi_1/2, telur_ayam_ras, tempe. Loaded in `db/seed.py`; new defaulted fields on `Commodity` and `Recipe`; `swaps.py` keeps them on the modified recipe.
+- New pure `engine/naming.py::display_name(recipe, swaps, lang, commodities)`; tests in `tests/unit/test_naming.py` and `tests/property/test_naming_property.py`.
+- NOT VERIFIED: the shell stopped responding on `python scripts/hooks/engine_guard.py tests/unit/test_naming.py` (garbled echo, exit code -1). `test_output.txt` is stale (older full run). Stopped per the brief; the orchestrator should run the tests.
+
+## 2026-12-03 - Batch C: Money first (money-first tasks 1-5)
+- Spec: `.kiro/specs/money-first`, tasks 1-5 (R1-R3); log entry is task 6 (R4.3).
+- Context-aware dish display names: seed data gained `main_commodity_id`, `name_pattern_id/en` (recipes) and `dish_label_id/en` (commodities). The pure engine function `display_name` (`engine/naming.py`) builds names such as "Tempe Goreng Bumbu Kuning" after a swap, with unit and property tests. The API returns `display_name_id` and `display_name_en` wherever a dish appears after swaps (plan, rencana, swaps, schedule, dish cost/delta), and `scripts/make_demo_bundle.py` was updated.
+- Frontend: one `dishName(item, lang)` helper; display names on the swap card ("Ayam Goreng Bumbu Kuning -> Tempe Goreng Bumbu Kuning"), Jadwal, Daftar, Beranda and the detail header (with a "dari <original>" note).
+- Beranda reorganised money first: greeting line, money hero "Sisa uang bulan ini" with a proportion bar, "Cek kesehatan uang" rows (fact + existing action, missing-data state, Tagihan marked "Segera"), compact "Hemat dari dapur" card, the app grid, and a Jual teaser. Vitest and e2e specs updated.
+- Landing hero and manifest copy rewritten; landing test updated.
+- Verification: pending orchestrator. Task 1 evidence from the cloud copy: pytest 473 passed, ruff clean. Tests, lint, build and demo bundle regeneration for tasks 2-5 are pending orchestrator (no suites were run in the agent shell).
+
+## 2026-12-03 - Batch C independent verification (orchestrator, cloud copy)
+- Kiro ran spec `money-first` as six tasks started from the task list (agent shell skipped, as instructed). Elapsed about 35 minutes.
+- Demo bundle regenerated with `scripts/make_demo_bundle.py` (729 responses); swap answers now carry display names, e.g. "Tempe Goreng Bumbu Kuning", "Sambal Goreng Tempe".
+- Fixes made during verification:
+  - `CekKesehatan.tsx`: a wish whose 7 days are over ("evaluate") still counts as waiting in the Tunda row (the vitest fixture caught it).
+  - `engine/planner.py`: swap descriptions used raw commodity ids ("Ganti daging_ayam_ras dengan tempe"); they now use names ("Ganti daging ayam ras dengan tempe"). Pre-existing, visible on the new Beranda swap card.
+  - Check-up rows stack the action under the fact so "Kurang Rp91.358" no longer wraps at 390 px; action pills get a thin ring.
+- Results: backend `pytest` 479 passed, `ruff` clean; frontend `vitest run` 102 files / 1,413 tests passed; `npm run lint` 0; `build` 0; `build:demo` 0; Playwright 28/28 on `vite preview --mode demo`.
+- Screens at 390 px: Beranda opens on "Sisa uang bulan ini" Rp12.908.642 with the split bar, then "Cek kesehatan uang" (Kurang Rp91.358 → tukar pintar potensi Rp148.956; Estimasi jadwal Rp261.053; Tunda; Tagihan Segera), then "Hemat dari dapur". Landing: "Make your family's money enough."

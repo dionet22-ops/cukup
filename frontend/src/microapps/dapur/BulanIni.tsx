@@ -22,6 +22,7 @@ import { Card, SectionTitle } from "../../components/ui";
 import { nameOf, periodLabel, useT } from "../../i18n";
 import { getCommodities, getRecipes, postMarketMovers, postPlan, postRanking } from "../../lib/api";
 import { driversNet, offsetDrivers, sortedDrivers, topDrivers } from "../../lib/driverSelection";
+import { dishName } from "../../lib/displayName";
 import { envelopeBar } from "../../lib/envelopeBar";
 import { formatRupiah } from "../../lib/format";
 import { direction, type Rupiah } from "../../lib/money";
@@ -56,7 +57,7 @@ function DishRow({ dish, tags }: { dish: RankedDish; tags: string[] }) {
   const dir = direction(dish.delta_rupiah);
   const Icon = ICON[dir];
   const dirWord = t(dir === "up" ? "home.up" : dir === "down" ? "home.down" : "home.flat");
-  const name = nameOf(lang, dish);
+  const name = dishName(dish, lang);
   return (
     <li>
       <Link
@@ -181,6 +182,12 @@ function BulanIniFor({ profile }: { profile: Profile }) {
   const suggestionDish = change?.recipe_id
     ? recipes.data?.data.recipes.find((r) => r.id === change.recipe_id)
     : undefined;
+  // money-first R1.6: "Ayam Goreng Bumbu Kuning → Tempe Goreng Bumbu Kuning" (engine display names).
+  const suggestionOriginal = suggestionDish ? nameOf(lang, suggestionDish) : "";
+  const suggestionRenamed =
+    change && suggestionDish
+      ? dishName({ ...change, recipe_id: change.recipe_id ?? undefined, id: change.recipe_id ?? undefined, name_id: suggestionOriginal, name_en: suggestionOriginal }, lang)
+      : "";
   const cooksThisWeek = planData
     ? groupSlotsByDay(planData.slots, profile.plan.slotsPerDay, 0).reduce((n, g) => n + g.slots.length, 0)
     : null;
@@ -288,6 +295,11 @@ function BulanIniFor({ profile }: { profile: Profile }) {
                   : t("bulanini.suggestFrom", { name: nameOf(lang, suggestionDish) })
                 : t("bulanini.suggestTitle")}
             </h2>
+            {suggestionRenamed && suggestionRenamed !== suggestionOriginal ? (
+              <p className="text-sm font-bold" data-testid="bulanini-dish-rename">
+                {suggestionOriginal} {"\u2192"} {suggestionRenamed}
+              </p>
+            ) : null}
             {change.from_commodity && change.to_commodity ? (
               <div className="grid grid-cols-[minmax(0,1fr)_24px_minmax(0,1fr)] items-center gap-2">
                 <span className="rounded-[14px] bg-page p-2.5 text-center font-bold">{refName(change.from_commodity)}</span>

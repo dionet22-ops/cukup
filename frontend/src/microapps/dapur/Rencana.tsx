@@ -20,6 +20,7 @@ import { EngineLabel, MoneyText } from "../../components/money";
 import { SourceScope } from "../../components/SourceScope";
 import { nameOf, useT } from "../../i18n";
 import { getCommodities, getRecipes, postPlan } from "../../lib/api";
+import { dishName } from "../../lib/displayName";
 import { envelopeBar } from "../../lib/envelopeBar";
 import type { Lang } from "../../lib/format";
 import { direction } from "../../lib/money";
@@ -128,7 +129,11 @@ function RencanaFor({ profile }: { profile: Profile }) {
 
   const fromName = change ? nameFor(commodities.data?.data.commodities, change.from_commodity) : "";
   const toName = change ? nameFor(commodities.data?.data.commodities, change.to_commodity) : "";
-  const dishName = change ? nameFor(recipes.data?.data.recipes, change.recipe_id) : "";
+  const originalDish = change ? nameFor(recipes.data?.data.recipes, change.recipe_id) : "";
+  // money-first R1.6: "A → B" when the accepted swap renames the dish (names come from the engine).
+  const swappedDish = change ? dishName({ ...change, recipe_id: change.recipe_id ?? undefined, id: change.recipe_id ?? undefined, name_id: originalDish, name_en: originalDish }, lang) : "";
+  const hasNewName = change !== undefined && swappedDish !== originalDish;
+  const dishLabel = hasNewName ? `${originalDish} \u2192 ${swappedDish}` : originalDish;
 
   const unavailable = <span className="text-ink-muted">{t("rencana.unavailable")}</span>;
   const actionClass =
@@ -207,7 +212,7 @@ function RencanaFor({ profile }: { profile: Profile }) {
               ) : null}
 
               <h2 className="text-xl font-bold" data-testid="suggestion-text">
-                {t("rencana.decisionTitle", { dish: dishName })}
+                {t("rencana.decisionTitle", { dish: originalDish })}
               </h2>
 
               <dl className="space-y-2 text-sm" data-testid="decision-swap">
@@ -229,7 +234,7 @@ function RencanaFor({ profile }: { profile: Profile }) {
                 <div className="flex flex-wrap justify-between gap-x-3">
                   <dt className="text-ink-muted">{t("rencana.dish")}</dt>
                   <dd className="font-semibold" data-testid="decision-dish">
-                    {dishName}
+                    {dishLabel}
                   </dd>
                 </div>
                 <div className="flex flex-wrap justify-between gap-x-3">

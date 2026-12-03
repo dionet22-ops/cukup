@@ -24,6 +24,7 @@ import { Badge } from "../../components/SourceBadge";
 import { SourceScope } from "../../components/SourceScope";
 import { dictionaries, type MessageKey, nameOf, translate, useT } from "../../i18n";
 import { getCommodities, getPrices, getRecipes, MissingPriceApiError, postDelta, postExplain, postSwaps } from "../../lib/api";
+import { dishName } from "../../lib/displayName";
 import { barWidths } from "../../lib/driverBars";
 import { formatRupiah } from "../../lib/format";
 import { direction } from "../../lib/money";
@@ -98,13 +99,19 @@ function DetailFor({ profile, recipeId }: { profile: Profile; recipeId: string }
   const rawDelta = (result?.raw as { delta?: { drivers?: RawDriver[] } } | undefined)?.delta;
   const rawDrivers = rawDelta?.drivers ?? [];
   const widths = barWidths(rawDrivers.map((r) => r.contribution));
-  const recipeName = result
+  const originalName = result
     ? lang === "en"
       ? result.data.recipe_name_en
       : result.data.recipe_name_id
     : recipeInfo
       ? nameOf(lang, recipeInfo)
       : "";
+  // money-first R1.6: engine display name in the header, "dari <original>" when it differs.
+  const recipeName = result
+    ? dishName({ ...result.data, id: recipeId, name_id: result.data.recipe_name_id, name_en: result.data.recipe_name_en }, lang)
+    : originalName;
+  const renamedFrom = recipeName && originalName && recipeName !== originalName ? originalName : null;
+
 
   // Facts for the explainer are the engine's own JSON plus display names (strings only).
   const facts = rawDelta
@@ -124,6 +131,7 @@ function DetailFor({ profile, recipeId }: { profile: Profile; recipeId: string }
   const tagChips = (recipeInfo?.tags ?? []).filter((tag) => `resep.tag.${tag}` in dictionaries.id);
   const scopeMeta = result?.data ?? null;
   const topSwap = swaps.data?.data.swaps[0];
+  const swapDishName = topSwap ? dishName({ ...topSwap, id: recipeId, name_id: originalName, name_en: originalName }, lang) : null;
   const sheetPrice = sheetFor ? priceRows.find((p) => p.commodity_id === sheetFor) : undefined;
   const topDriverId = d?.drivers[0]?.commodity_id ?? null;
   const dir = d ? direction(d.delta_rupiah) : "flat";
@@ -173,6 +181,11 @@ function DetailFor({ profile, recipeId }: { profile: Profile; recipeId: string }
       <div className="relative -mx-4 -mt-6 space-y-3.5 rounded-t-[24px] bg-paper px-4 pt-5">
         <div className="space-y-1.5">
           <h1 className="text-[28px] font-extrabold leading-tight tracking-tight">{recipeName || t("detail.title")}</h1>
+          {renamedFrom ? (
+            <p className="text-sm text-ink-muted" data-testid="detail-from">
+              {t("dish.from", { name: renamedFrom })}
+            </p>
+          ) : null}
           <ul className="m-0 flex list-none flex-wrap gap-1.5 p-0" aria-label={t("detail.view.label")}>
             {tagChips.map((tag) => (
               <li key={tag} className="rounded-full bg-brand-soft px-2.5 py-1 text-xs font-bold text-green-deep">
@@ -237,6 +250,11 @@ function DetailFor({ profile, recipeId }: { profile: Profile; recipeId: string }
                 <p className="text-xs font-bold uppercase text-green-deep">{t("detail.swap.label")}</p>
                 <p className="text-[15px] font-extrabold">
                   {commodityName(topSwap.from_commodity)} {"\u2192"} {commodityName(topSwap.to_commodity)}
+                  {swapDishName && swapDishName !== originalName ? (
+                    <span className="block text-sm font-bold" data-testid="detail-swap-dish">
+                      {originalName} {"\u2192"} {swapDishName}
+                    </span>
+                  ) : null}
                 </p>
                 <p className="text-sm text-ink-soft" data-money="rupiah">
                   {t("detail.swap.body", { amount: formatRupiah(topSwap.savings, "magnitude") })}{" "}

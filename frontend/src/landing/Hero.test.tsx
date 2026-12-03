@@ -21,12 +21,13 @@ function renderHero() {
 describe("Hero (polish-v2 8.1)", () => {
   it("shows the headline, subheadline and both CTAs", () => {
     renderHero();
-    expect(screen.getByRole("heading", { level: 1, name: "Downgrade the bill, not your life." })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "Make your family's money enough." })).toBeInTheDocument();
     expect(
       screen.getByText(
-        "One family app for living on enough: plan meals, keep one needs list, wait before you buy, pass on what you no longer use.",
+        "Cukup is a money check-up and home assistant: it finds where the month leaks — food prices, impulse buys, things you no longer use — and fixes it at home.",
       ),
     ).toBeInTheDocument();
+    expect(screen.getByTestId("hero-tagline")).toHaveTextContent("Downgrade the bill, not your life.");
     expect(screen.getByRole("button", { name: "Try the demo family" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "See how it works" })).toHaveAttribute("href", "#steps");
   });
@@ -73,7 +74,7 @@ describe("Hero CTAs (polish-v2 8.6)", () => {
 
     expect(await screen.findByRole("alert")).toHaveTextContent("could not be opened");
     expect(isDemoActiveStore.get()).toBe(false);
-    expect(screen.getByRole("heading", { level: 1, name: "Downgrade the bill, not your life." })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "Make your family's money enough." })).toBeInTheDocument();
   });
 
   it("points 'See how it works' at the existing steps line", async () => {

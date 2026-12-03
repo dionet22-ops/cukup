@@ -1,6 +1,7 @@
 // Feature: superapp-v1, Property 13: Greeting bands
 // Validates: Requirements 1.5
 
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { createElement } from "react";
 import { render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
@@ -46,7 +47,11 @@ describe("Feature: superapp-v1, Property 13: Greeting bands", () => {
           createElement(
             ClockContext.Provider,
             { value: () => new Date(2026, 10, 27, hour, 30, 0) },
-            createElement(MemoryRouter, null, createElement(Beranda)),
+            createElement(
+              QueryClientProvider,
+              { client: new QueryClient({ defaultOptions: { queries: { retry: false } } }) },
+              createElement(MemoryRouter, null, createElement(Beranda)),
+            ),
           ),
         );
         const heading = screen.getByRole("heading", { level: 1 });

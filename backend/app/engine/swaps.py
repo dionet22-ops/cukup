@@ -105,6 +105,9 @@ def evaluate(
         tags=recipe.tags,
         protein_tag=recipe.protein_tag,
         lines=tuple(new_lines),
+        main_commodity_id=recipe.main_commodity_id,
+        name_pattern_id=recipe.name_pattern_id,
+        name_pattern_en=recipe.name_pattern_en,
     )
 
     # Build modified_commodities ensuring to_commodity is present

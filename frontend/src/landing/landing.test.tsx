@@ -14,7 +14,8 @@ describe("routing", () => {
     configureApi({ fetch: liveFetch(), offlineOnly: false });
     renderApp("/");
 
-    expect(await screen.findByRole("heading", { level: 1, name: "Downgrade the bill, not your life." })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { level: 1, name: "Make your family's money enough." })).toBeInTheDocument();
+    expect(screen.getByTestId("hero-tagline")).toHaveTextContent("Downgrade the bill, not your life.");
     expect(document.documentElement.lang).toBe("en");
   });
 
@@ -24,7 +25,7 @@ describe("routing", () => {
     renderApp("/app");
 
     expect(await screen.findByRole("navigation", { name: "Navigasi utama" })).toBeInTheDocument();
-    expect(screen.queryByRole("heading", { name: "Downgrade the bill, not your life." })).toBeNull();
+    expect(screen.queryByRole("heading", { name: "Make your family's money enough." })).toBeNull();
   });
 
   it("links 'Open the app' to /app", async () => {
@@ -37,7 +38,7 @@ describe("routing", () => {
   it("has exactly one h1 and mounts the hero, the four cards and the steps line", async () => {
     configureApi({ fetch: liveFetch(), offlineOnly: false });
     renderApp("/");
-    await screen.findByRole("heading", { level: 1, name: "Downgrade the bill, not your life." });
+    await screen.findByRole("heading", { level: 1, name: "Make your family's money enough." });
 
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
     expect(screen.getByTestId("hero")).toBeInTheDocument();
@@ -51,13 +52,21 @@ describe("routing", () => {
     };
     expect(manifest.start_url).toBe("/app");
   });
+
+  it("keeps the manifest description in line with the hero and names no domain", () => {
+    const raw = readFileSync(resolve(process.cwd(), "public/manifest.webmanifest"), "utf8");
+    const manifest = JSON.parse(raw) as { description: string };
+    expect(manifest.description).toContain("Make your family's money enough.");
+    expect(manifest.description).toContain("Downgrade the bill, not your life.");
+    expect(raw).not.toMatch(/https?:\/\/|www\.|\.(com|id|app|co)\b/i);
+  });
 });
 
 describe("landing content", () => {
   it("shows ten tiles, six why points, eleven micro-app tiles and the fictional-household footer", async () => {
     configureApi({ fetch: liveFetch(), offlineOnly: false });
     const { container } = renderApp("/");
-    await screen.findByRole("heading", { level: 1, name: "Downgrade the bill, not your life." });
+    await screen.findByRole("heading", { level: 1, name: "Make your family's money enough." });
 
     const overview = container.querySelector("#overview") as HTMLElement;
     expect(overview.querySelectorAll(".rounded-tile")).toHaveLength(10);

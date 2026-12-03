@@ -7,9 +7,10 @@ import { getDemoHousehold } from "../lib/api";
 import { demoExtrasFromHousehold, enterDemo } from "../state/demoSlot";
 import { profileFromDemo } from "../state/profile";
 
-export const HERO_HEADLINE = "Downgrade the bill, not your life.";
+export const HERO_HEADLINE = "Make your family's money enough.";
 export const HERO_SUBHEADLINE =
-  "One family app for living on enough: plan meals, keep one needs list, wait before you buy, pass on what you no longer use.";
+  "Cukup is a money check-up and home assistant: it finds where the month leaks — food prices, impulse buys, things you no longer use — and fixes it at home.";
+export const HERO_TAGLINE = "Downgrade the bill, not your life.";
 export const HERO_PRIMARY_CTA = "Try the demo family";
 export const HERO_SECONDARY_CTA = "See how it works";
 
@@ -45,6 +46,9 @@ export function Hero() {
         {HERO_HEADLINE}
       </h1>
       <p className="max-w-xl text-lg text-ink-soft">{HERO_SUBHEADLINE}</p>
+      <p data-testid="hero-tagline" className="text-base font-semibold text-ink">
+        {HERO_TAGLINE}
+      </p>
       <div className="flex flex-wrap items-center gap-3">
         <button
           type="button"

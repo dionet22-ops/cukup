@@ -49,11 +49,20 @@ test("demo family: Beranda, Dapur, Daftar and the Rencana swap with undo", async
   await expect(page.getByTestId("beranda")).toBeVisible();
   await expect(page.getByRole("heading", { level: 1, name: /^Selamat/ }).first()).toBeVisible();
 
-  // Menu hari ini on the fixed demo day.
+  // money-first R2: Beranda leads with money. Tagline, money hero, then the check-up rows.
+  await expect(page.getByText("Cukup-in uang keluarga bulan ini.")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Sisa uang bulan ini" })).toBeVisible();
+  await expect(page.getByTestId("money-hero-figure")).toContainText(/Rp/);
+  await expect(page.getByRole("heading", { name: "Cek kesehatan uang" })).toBeVisible();
+  await expect(page.getByTestId("cek-fact-envelope")).toContainText(/Rp/);
+  await expect(page.getByTestId("cek-fact-tagihan")).toContainText("Segera");
+  await expect(page.getByRole("heading", { name: "Hemat dari dapur" })).toBeVisible();
+
+  // Menu hari ini on the fixed demo day (inside "Hemat dari dapur").
   await expect(page.getByRole("heading", { name: "Menu hari ini" })).toBeVisible();
   await expect(page.getByTestId("demo-day-label")).toContainText("2 November 2026");
 
-  // Hero -> Dapur opens on Resep (buku-resep R3.3); the schedule is the Jadwal tab.
+  // Check-up row "Jadwal masak" -> Dapur opens on Resep (buku-resep R3.3); the schedule is the Jadwal tab.
   await page.getByRole("link", { name: "Buka Dapur" }).click();
   await expect(page).toHaveURL(/\/app\/dapur$/);
   await expect(page.getByRole("heading", { name: "Masak apa hari ini?" })).toBeVisible();

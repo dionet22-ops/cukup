@@ -34,7 +34,7 @@ describe("Audit_View and badges", () => {
 
   it("the landing page does not show the snapshot hash", async () => {
     const { container } = renderApp("/");
-    await screen.findByRole("heading", { name: "Downgrade the bill, not your life." });
+    await screen.findByRole("heading", { name: "Make your family's money enough." });
     expect(container).not.toHaveTextContent(bundleIndex.price_snapshot_now);
   });
 

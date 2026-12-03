@@ -11,6 +11,7 @@ import { useQuery } from "@tanstack/react-query";
 
 import { nameOf } from "../i18n";
 import { getRecipes, postPlan, postScheduleCost } from "../lib/api";
+import { type DishNamed, dishName } from "../lib/displayName";
 import { direction, type Rupiah } from "../lib/money";
 import { useDishRanking } from "../microapps/dapur/BulanIni";
 import { useActiveSchedule } from "../state/activeSlot";
@@ -59,8 +60,12 @@ export function useTodayMeals(profile: Profile): TodayMealsState {
   const recipes = useQuery({ queryKey: ["recipes"], queryFn: getRecipes });
   const ranking = useDishRanking(profile, !hasSaved);
 
-  const nameFor = (id: string) => {
+  const nameFor = (id: string, names?: DishNamed) => {
     const info = recipes.data?.data.recipes.find((r) => r.id === id);
+    // money-first R1.6: the Engine display name (after a swap) wins over the recipe's original name.
+    if (names && (lang === "en" ? names.display_name_en : names.display_name_id)) {
+      return dishName({ ...names, id, name_id: info?.name_id, name_en: info?.name_en }, lang);
+    }
     return info ? nameOf(lang, info) : id;
   };
 
@@ -73,7 +78,7 @@ export function useTodayMeals(profile: Profile): TodayMealsState {
       .map<TodayMeal>((m) => ({
         key: `${m.date}-${m.meal}`,
         recipeId: m.recipe_id,
-        name: nameFor(m.recipe_id),
+        name: nameFor(m.recipe_id, m),
         meal: { kind: "meal", id: m.meal },
         portions: m.portions,
         cost: m.complete ? m.cost : null,

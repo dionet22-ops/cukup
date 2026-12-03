@@ -82,13 +82,13 @@ describe("polish-v2 copy audit (Requirements 7.2, 7.6-7.9)", () => {
     expect(id["onb.youTyped"]).toMatch(/^Kamu\b/);
   });
 
-  it("the approved phrase appears only in the two approved keys", () => {
+  it("the approved phrases appear only in the approved keys", () => {
     const keys = Object.entries(id)
       .filter(([, text]) => /hemat/i.test(text))
       .map(([key]) => key)
       .sort();
     expect(keys).toEqual(Object.keys(APPROVED_PHRASES).sort());
-    expect(Object.keys(APPROVED_PHRASES)).toHaveLength(2);
+    expect(Object.keys(APPROVED_PHRASES)).toHaveLength(3);
   });
 
   it('titles the Dompet screen "Uang" in nav and heading', () => {

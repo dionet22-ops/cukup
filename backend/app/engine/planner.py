@@ -364,13 +364,16 @@ def _build_swap_candidates(
                     savings=total_savings,
                     disruption=disruption,
                     sort_key=sort_key,
+                    # Human names, never raw ids (they reach the UI as-is).
                     description_id=(
-                        f"Ganti {swap_result.from_commodity} dengan "
-                        f"{swap_result.to_commodity} dalam {recipe.name_id}"
+                        f"Ganti {_commodity_name(request, swap_result.from_commodity, 'id')} "
+                        f"dengan {_commodity_name(request, swap_result.to_commodity, 'id')} "
+                        f"dalam {recipe.name_id}"
                     ),
                     description_en=(
-                        f"Swap {swap_result.from_commodity} with "
-                        f"{swap_result.to_commodity} in {recipe.name_en}"
+                        f"Swap {_commodity_name(request, swap_result.from_commodity, 'en')} "
+                        f"with {_commodity_name(request, swap_result.to_commodity, 'en')} "
+                        f"in {recipe.name_en}"
                     ),
                     extra={
                         "recipe_id": recipe_id,
@@ -468,6 +471,15 @@ def _build_replace_candidates(
 # Main function
 # ---------------------------------------------------------------------------
 
+
+
+def _commodity_name(request: PlanRequest, commodity_id: str, lang: str) -> str:
+    """Lower-case display name of a commodity for descriptions; falls back to the id."""
+    commodity = request.commodities.get(commodity_id)
+    if commodity is None:
+        return commodity_id
+    name = commodity.name_en if lang == "en" else commodity.name_id
+    return name.lower() if name else commodity_id
 
 def plan(request: PlanRequest) -> MonthPlan:
     """Build a monthly meal plan within budget using deterministic greedy changes.

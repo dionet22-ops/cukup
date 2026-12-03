@@ -35,6 +35,8 @@ export function findHealthClaims(text: string): string[] {
 export const APPROVED_PHRASES: Readonly<Record<string, string>> = {
   "rencana.potentialSavings": "Potensi hemat",
   "bulanini.potential": "Potensi hemat",
+  // money-first R2.1: the mandated Beranda section title.
+  "beranda.kitchen.title": "Hemat dari dapur",
 };
 
 /** Banned words in an i18n entry, after removing the approved phrase scoped to that key. */

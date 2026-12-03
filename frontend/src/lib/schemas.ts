@@ -66,6 +66,12 @@ export const commoditiesResponse = z.object({
 });
 export type CommodityInfo = z.infer<typeof commoditiesResponse>["commodities"][number];
 
+/** Optional dish names after swaps (money-first R1.3). Absent means the original name applies. */
+const displayNames = {
+  display_name_id: z.string().optional(),
+  display_name_en: z.string().optional(),
+};
+
 const range = z.object({ low: int, high: int });
 
 export const demoHouseholdResponse = z.object({
@@ -126,6 +132,7 @@ export const rankingResponse = z.object({
       name_id: z.string(),
       name_en: z.string(),
       cost_prev: zRupiah,
+      ...displayNames,
       cost_now: zRupiah,
       delta_rupiah: zRupiah,
       delta_bps: zBps.nullable(),
@@ -147,6 +154,7 @@ export const deltaResponse = z.object({
   ...metaPrev,
   recipe_name_id: z.string(),
   recipe_name_en: z.string(),
+  ...displayNames,
   delta: z.object({
     recipe_id: z.string(),
     cost_prev: zRupiah,
@@ -171,6 +179,7 @@ export const swapsResponse = z.object({
     z.object({
       rule_id: z.string(),
       recipe_id: z.string(),
+      ...displayNames,
       from_commodity: z.string(),
       to_commodity: z.string(),
       cost_before: zRupiah,
@@ -198,7 +207,9 @@ export const monthlyImpactResponse = z.object({
 export const planResponse = z.object({
   ...meta,
   plan: z.object({
-    slots: z.array(z.object({ slot_index: int, day: int, recipe_id: z.string(), cost: zRupiah })),
+    slots: z.array(
+      z.object({ slot_index: int, day: int, recipe_id: z.string(), cost: zRupiah, ...displayNames }),
+    ),
     changes: z.array(
       z.object({
         action_id: z.string(),
@@ -208,6 +219,7 @@ export const planResponse = z.object({
         description_id: z.string(),
         description_en: z.string(),
         recipe_id: z.string().nullable(),
+        ...displayNames,
         from_commodity: z.string().nullable(),
         to_commodity: z.string().nullable(),
         rule_id: z.string().nullable(),
@@ -264,6 +276,7 @@ export const scheduleCostResponse = z.object({
       meal,
       recipe_id: z.string(),
       portions: int,
+      ...displayNames,
       cost: zRupiah,
       complete: z.boolean(),
       missing_commodity_ids: z.array(z.string()),

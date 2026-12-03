@@ -25,6 +25,7 @@ import { MoneyText } from "../../components/money";
 import { Card, Tabs } from "../../components/ui";
 import { type MessageKey, nameOf, periodLabel, translate, useT } from "../../i18n";
 import { getRecipes, OfflineMiss, postBudgetRemaining, postScheduleCost } from "../../lib/api";
+import { type DishNamed, dishName } from "../../lib/displayName";
 import { groupDigits } from "../../lib/format";
 import type { ScheduleCostResult } from "../../lib/schemas";
 import { addDays, isIsoDate, shiftWeek, weekOf, weekStartOf } from "../../lib/week";
@@ -610,11 +611,15 @@ function MonthGrid({
 // --------------------------------------------------------------------------- day view and slots
 
 /** Display name of a recipe id in the active language, or undefined while recipes load. */
-function useDishNames(): (recipeId: string) => string | undefined {
+function useDishNames(): (recipeId: string, names?: DishNamed) => string | undefined {
   const lang = useLanguage();
   const recipes = useQuery({ queryKey: ["recipes"], queryFn: getRecipes });
-  return (recipeId) => {
+  return (recipeId, names) => {
     const r = recipes.data?.data.recipes.find((x) => x.id === recipeId);
+    // money-first R1.6: engine display names (cost slots) win over the recipe's original name.
+    if (names && (lang === "en" ? names.display_name_en : names.display_name_id)) {
+      return dishName({ ...names, id: recipeId, name_id: r?.name_id, name_en: r?.name_en }, lang);
+    }
     return r ? nameOf(lang, r) : undefined;
   };
 }
@@ -694,7 +699,11 @@ function DayView({
               slot={slot}
               cost={cost?.slots.find((c) => c.date === selected && c.meal === meal)}
               costPending={costPending}
-              dishName={slot ? nameFor(slot.recipeId) : undefined}
+              dishName={
+                slot
+                  ? nameFor(slot.recipeId, cost?.slots.find((c) => c.date === selected && c.meal === meal))
+                  : undefined
+              }
               onPick={() => setPicking(meal)}
               onPortions={(n) => update((s) => setPortions(s, selected, meal, n))}
             />

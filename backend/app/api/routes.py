@@ -38,6 +38,7 @@ from app.engine.delta import compare, rank_deltas
 from app.engine.dompet import breathing_room_from_ranges, food_envelopes
 from app.engine.market import market_movers
 from app.engine.money import EngineValidationError
+from app.engine.naming import display_name
 from app.engine.planner import PlanRequest, StapleSetting, plan
 from app.engine.prices import MissingPriceError, PriceResolver
 from app.engine.schedule import (
@@ -130,6 +131,32 @@ def _ensure_prices(resolver: PriceResolver, commodity_ids: set[str]) -> None:
 
 def _recipe_commodities(recipes: list[Recipe]) -> set[str]:
     return {line.commodity_id for r in recipes for line in r.lines}
+
+
+def _names(catalog: Catalog, recipe_id: str | None, rule_id: str | None) -> dict[str, str]:
+    """Display names (id/en) of a dish after one swap rule, from the engine's `display_name`.
+
+    Without a rule (or an unknown recipe/rule) the names are the original ones. No arithmetic.
+    """
+    recipe = catalog.recipes.get(recipe_id) if recipe_id else None
+    if recipe is None:
+        return {}
+    rules = [r for r in catalog.swap_rules if r.id == rule_id] if rule_id else []
+    return {
+        "display_name_id": display_name(recipe, rules, "id", catalog.commodities),
+        "display_name_en": display_name(recipe, rules, "en", catalog.commodities),
+    }
+
+
+def _plan_payload(month: Any, catalog: Catalog) -> dict[str, Any]:
+    """Plain month plan with display names on every slot and on every swap change."""
+    plain = to_plain(month)
+    for slot in plain["slots"]:
+        slot.update(_names(catalog, slot["recipe_id"], slot.get("swap_rule_id")))
+    for change in plain["changes"]:
+        if change.get("kind") == "swap":
+            change.update(_names(catalog, change.get("recipe_id"), change.get("rule_id")))
+    return plain
 
 
 class _PlanBundle:
@@ -260,6 +287,7 @@ def dish_cost(req: DishCostRequest) -> Response:
     for recipe in recipes:
         row = to_plain(recipe_cost(recipe, household, catalog.commodities, resolver))
         row.update(name_id=recipe.name_id, name_en=recipe.name_en)
+        row.update(_names(catalog, recipe.id, None))
         dishes.append(row)
     return _json(_badges({**_meta(ctx), "dishes": dishes}))
 
@@ -289,6 +317,7 @@ def dish_delta(recipe_id: str, req: DeltaRequest) -> Response:
             "price_snapshot_id_prev": ctx_prev.snapshot_id,
             "recipe_name_id": recipe.name_id,
             "recipe_name_en": recipe.name_en,
+            **_names(catalog, recipe.id, None),
             "delta": delta,
         }
     )
@@ -384,7 +413,12 @@ def swaps_evaluate(req: SwapRequest) -> Response:
         recipe, list(catalog.swap_rules), _household(req.household), catalog.commodities, resolver
     )
     results.sort(key=lambda r: (-r.savings, r.rule_id))
-    return _json({**_meta(ctx), "recipe_id": recipe.id, "swaps": results})
+    rows = []
+    for result in results:
+        row = to_plain(result)
+        row.update(_names(catalog, recipe.id, result.rule_id))
+        rows.append(row)
+    return _json({**_meta(ctx), "recipe_id": recipe.id, "swaps": rows})
 
 
 @router.post("/swaps/monthly-impact")
@@ -424,7 +458,9 @@ def swaps_monthly_impact(req: MonthlyImpactRequest) -> Response:
 def month_plan(req: PlanIn) -> Response:
     """Monthly plan within budget (deterministic; recomputed on every call)."""
     bundle = _PlanBundle(req)
-    return _json(_badges({**_meta(bundle.ctx), "plan": bundle.month}))
+    return _json(
+        _badges({**_meta(bundle.ctx), "plan": _plan_payload(bundle.month, bundle.catalog)})
+    )
 
 
 @router.post("/plan/shopping-list")
@@ -576,7 +612,11 @@ def schedule_cost_route(req: ScheduleCostRequest) -> Response:
         body["compare_to_total"] = other.total
         body["compare_to_complete"] = other.complete
         body["delta"] = schedule_delta(result, other)
-    return _json(_badges(to_plain(body)))
+    plain = to_plain(body)
+    for slot in plain["slots"]:
+        # The schedule engine costs the dish as scheduled (no swap applied): original names.
+        slot.update(_names(catalog, slot["recipe_id"], None))
+    return _json(_badges(plain))
 
 
 def _needs_body(needs: NeedsList) -> dict[str, Any]:

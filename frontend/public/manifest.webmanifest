@@ -1,7 +1,7 @@
 {
   "name": "Cukup",
   "short_name": "cukup.",
-  "description": "Turun harga, bukan turun kelas.",
+  "description": "Make your family's money enough. A money check-up and home assistant. Downgrade the bill, not your life.",
   "lang": "id",
   "start_url": "/app",
   "scope": "/",

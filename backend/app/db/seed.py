@@ -123,6 +123,8 @@ def _load_catalog(directory: str) -> Catalog:
             name_en=c["name_en"],
             base_unit=c["base_unit"],
             category=c["category"],
+            dish_label_id=c.get("dish_label_id", ""),
+            dish_label_en=c.get("dish_label_en", ""),
         )
         for c in _read_json(seed / "commodities.json")
     }
@@ -142,6 +144,9 @@ def _load_catalog(directory: str) -> Catalog:
             tags=tuple(r.get("tags", ())),
             protein_tag=r.get("protein_tag", "none"),
             lines=tuple(RecipeLine(ln["commodity_id"], ln["qty_base"]) for ln in r["lines"]),
+            main_commodity_id=r.get("main_commodity_id"),
+            name_pattern_id=r.get("name_pattern_id", ""),
+            name_pattern_en=r.get("name_pattern_en", ""),
         )
         validate_recipe(recipe, commodities)
         recipes[recipe.id] = recipe

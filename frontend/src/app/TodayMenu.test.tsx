@@ -1,7 +1,10 @@
-/** superapp-v1 task 1.6: "Menu hari ini", the sell card and section isolation (Requirements 3.1-3.7). */
+/**
+ * superapp-v1 task 1.6: "Menu hari ini", the sell card and section isolation (Requirements 3.1-3.7).
+ * money-first task 4: the photo hero is gone; Menu hari ini now sits inside "Hemat dari dapur".
+ */
 
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -57,6 +60,14 @@ describe("Menu hari ini", () => {
     expect(section.getAllByText(/porsi/).length).toBe(day0.length);
   });
 
+  it("sits inside the 'Hemat dari dapur' section", async () => {
+    configureApi({ fetch: liveFetch(), offlineOnly: false });
+    profileStore.set(demoProfile());
+    renderBeranda();
+    const kitchen = within(screen.getByRole("region", { name: "Hemat dari dapur" }));
+    expect(await kitchen.findByRole("region", { name: "Menu hari ini" })).toBeInTheDocument();
+  });
+
   it("shows 'Estimasi belum lengkap' instead of zero for an unpriced dish", async () => {
     const recipeId = day0[0]?.recipe_id ?? "";
     const rankingKey = favoritesRankingKey();
@@ -78,47 +89,6 @@ describe("Menu hari ini", () => {
   });
 });
 
-describe("Hero card (buku-resep batch B)", () => {
-  it("shows today's first meal with its name and the Engine cost, and the same meal leads the list", async () => {
-    configureApi({ fetch: liveFetch(), offlineOnly: false });
-    profileStore.set(demoProfile());
-    renderBeranda();
-    const hero = within(await screen.findByTestId("beranda-hero-meal", {}, { timeout: 5000 }));
-    expect(hero.getByTestId("hero-cost")).toHaveTextContent(formatRupiah(rupiahFromApi(day0[0]?.cost ?? 0)));
-    expect(hero.getByText("Menu hari ini · Masak ke-1")).toBeInTheDocument();
-    expect(hero.getByRole("link", { name: "Buka Dapur" })).toHaveAttribute("href", "/app/dapur");
-
-    const dish = hero.getByTestId("hero-dish");
-    await waitFor(() => expect(dish.textContent).not.toBe(day0[0]?.recipe_id));
-    const list = within(screen.getByRole("region", { name: "Menu hari ini" }));
-    expect(list.getAllByRole("article")[0]).toHaveTextContent(dish.textContent ?? "");
-  });
-
-  it("an unpriced first meal shows 'Estimasi belum lengkap' on the hero, never zero", async () => {
-    const rankingKey = favoritesRankingKey();
-    const ranking = bundleJson(rankingKey) as { unpriced: unknown[] };
-    const withUnpriced = {
-      ...ranking,
-      unpriced: [{ recipe_id: day0[0]?.recipe_id ?? "", name_id: "X", name_en: "X", commodity_ids: ["kecap_manis"] }],
-    };
-    configureApi({
-      fetch: liveFetch((key) => (key === rankingKey ? jsonResponse(JSON.stringify(withUnpriced)) : undefined)),
-      offlineOnly: false,
-    });
-    profileStore.set(demoProfile());
-    renderBeranda();
-    const hero = within(await screen.findByTestId("beranda-hero-meal", {}, { timeout: 5000 }));
-    expect(await hero.findByText("Estimasi belum lengkap")).toBeInTheDocument();
-    expect(hero.queryByText(/Rp\s?0(?!\d)/)).toBeNull();
-  });
-
-  it("without a profile it keeps the generic hero with the one action", () => {
-    renderBeranda();
-    expect(screen.queryByTestId("beranda-hero-meal")).toBeNull();
-    expect(screen.getByRole("link", { name: "Buka Dapur" })).toHaveAttribute("href", "/app/dapur");
-  });
-});
-
 describe("Sell card", () => {
   it("links to /app/jual", () => {
     renderBeranda();
@@ -136,12 +106,14 @@ describe("Section isolation", () => {
     });
     profileStore.set(demoProfile());
     renderBeranda();
-    expect(await screen.findByRole("alert")).toHaveTextContent("Bagian ini belum bisa ditampilkan");
-    expect(screen.getAllByRole("listitem")).toHaveLength(8);
+    expect((await screen.findAllByRole("alert"))[0]).toHaveTextContent("Bagian ini belum bisa ditampilkan");
+    expect(within(screen.getByTestId("modules-available")).getAllByRole("listitem")).toHaveLength(5);
+    expect(within(screen.getByTestId("modules-soon")).getAllByRole("listitem")).toHaveLength(3);
     // The module tile (available since task 7.4) and the sell card both lead to /app/jual.
     const jualLinks = screen.getAllByRole("link", { name: "Jual & Berbagi" });
     expect(jualLinks).toHaveLength(2);
     for (const link of jualLinks) expect(link).toHaveAttribute("href", "/app/jual");
-    expect(screen.getByRole("link", { name: "Buka Dapur" })).toBeInTheDocument();
+    // The money sections do not depend on Menu hari ini: the check-up still lists its rows.
+    expect(screen.getByTestId("cek-row-tagihan")).toBeInTheDocument();
   });
 });

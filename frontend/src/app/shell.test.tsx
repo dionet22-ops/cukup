@@ -16,7 +16,7 @@ describe("app shell", () => {
 
   it("serves the landing page at / in English", async () => {
     renderApp("/");
-    expect(await screen.findByRole("heading", { name: "Downgrade the bill, not your life." })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Make your family's money enough." })).toBeInTheDocument();
     expect(document.documentElement.lang).toBe("en");
   });
 
@@ -61,7 +61,7 @@ describe("app shell", () => {
 
   it("shows no Bottom_Nav on the landing page", async () => {
     renderApp("/");
-    await screen.findByRole("heading", { name: "Downgrade the bill, not your life." });
+    await screen.findByRole("heading", { name: "Make your family's money enough." });
     expect(screen.queryByRole("link", { name: "Daftar" })).toBeNull();
   });
 
