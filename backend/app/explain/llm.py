@@ -39,8 +39,8 @@ class LLMExplainer:
         """Fill the versioned prompt with canonical facts JSON (no PII, no computed values)."""
         template = _PROMPT_PATH.read_text(encoding="utf-8")
         facts_json = json.dumps(facts, sort_keys=True, separators=(",", ":"), ensure_ascii=True)
-        return template.replace("{kind}", kind).replace("{lang}", lang).replace(
-            "{facts}", facts_json
+        return (
+            template.replace("{kind}", kind).replace("{lang}", lang).replace("{facts}", facts_json)
         )
 
     def explain(self, kind: str, facts: dict[str, Any], lang: str = "id") -> str:

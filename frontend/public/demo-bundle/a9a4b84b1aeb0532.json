@@ -1,1 +1,1 @@
-{"breathing_room":{"basis":"exact","envelopes":[{"amount":1242402,"id":"lauk_sayur"},{"amount":1700000,"id":"makan_lainnya"}],"envelopes_total":2942402,"fixed_installments":4000000,"income":20000000,"over_by":0,"remaining":13057598},"currency":"IDR"}
+{"breathing_room":{"basis":"exact","envelopes":[{"amount":1242402,"id":"lauk_sayur"},{"amount":1700000,"id":"makan_lainnya"}],"envelopes_total":2942402,"fixed_installments":4000000,"income":20000000,"over_by":0,"remaining":13057598},"currency":"IDR","metric":"household_balance"}

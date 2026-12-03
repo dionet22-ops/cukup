@@ -13,10 +13,6 @@ Recipe telur_balado tags: ("egg", "spicy")
 
 from __future__ import annotations
 
-import pytest
-
-from app.engine.costing import recipe_cost
-from app.engine.money import div_round_half_up
 from app.engine.prices import PriceResolver
 from app.engine.swaps import SwapResult, evaluate, evaluate_all
 from app.engine.units import Commodity, Household, Recipe, RecipeLine, SwapRule
@@ -132,7 +128,9 @@ def make_resolver(snapshot: dict[str, int] | None = None) -> PriceResolver:
 def test_swap_applies_all_tags_empty() -> None:
     """swap_cabai_keriting_to_besar applies to telur_balado (empty applies_to_tags),
     returns SwapResult with savings > 0."""
-    result = evaluate(TELUR_BALADO, SWAP_CABAI_KERITING_TO_BESAR, HOUSEHOLD_1_ADULT, COMMODITIES, make_resolver())
+    result = evaluate(
+        TELUR_BALADO, SWAP_CABAI_KERITING_TO_BESAR, HOUSEHOLD_1_ADULT, COMMODITIES, make_resolver()
+    )
     assert result is not None
     assert isinstance(result, SwapResult)
     assert result.savings > 0
@@ -144,7 +142,9 @@ def test_swap_applies_all_tags_empty() -> None:
 
 def test_swap_savings_equals_before_minus_after() -> None:
     """result.savings == result.cost_before - result.cost_after exactly."""
-    result = evaluate(TELUR_BALADO, SWAP_CABAI_KERITING_TO_BESAR, HOUSEHOLD_1_ADULT, COMMODITIES, make_resolver())
+    result = evaluate(
+        TELUR_BALADO, SWAP_CABAI_KERITING_TO_BESAR, HOUSEHOLD_1_ADULT, COMMODITIES, make_resolver()
+    )
     assert result is not None
     assert result.savings == result.cost_before - result.cost_after
 
@@ -236,7 +236,6 @@ def test_swap_to_commodity_not_in_catalogue_returns_none() -> None:
 def test_evaluate_all_returns_only_positive_savings() -> None:
     """All results from evaluate_all have savings > 0."""
     # Build a mix of rules: one that saves, one that doesn't (same price), one absent
-    no_savings_snapshot = {**SNAPSHOT_2026_11, "cabai_merah_besar": 99200}
     rules = [
         SWAP_CABAI_KERITING_TO_BESAR,  # cabai_besar cheaper → savings > 0
         SwapRule(

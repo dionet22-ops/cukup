@@ -1,25 +1,97 @@
 @import "tailwindcss";
 
+/* Self-hosted Plus Jakarta Sans, weights 400 to 800, woff2 files bundled by Vite (works offline). */
+@import "@fontsource/plus-jakarta-sans/latin-400.css";
+@import "@fontsource/plus-jakarta-sans/latin-500.css";
+@import "@fontsource/plus-jakarta-sans/latin-600.css";
+@import "@fontsource/plus-jakarta-sans/latin-700.css";
+@import "@fontsource/plus-jakarta-sans/latin-800.css";
+@import "@fontsource/plus-jakarta-sans/latin-ext-400.css";
+@import "@fontsource/plus-jakarta-sans/latin-ext-600.css";
+@import "@fontsource/plus-jakarta-sans/latin-ext-800.css";
+
 /*
- * Design tokens (dapur-app design: warm, dignified, WCAG 2.2 AA).
- * Approximate text contrast on --color-paper (#fbf7f0), WCAG relative luminance:
- * ink 13.9:1, ink-soft 7.1:1, brand 7.1:1, up 7.2:1. White (brand-ink) on brand: 7.6:1.
- * Task 26.1 re-checks these with a tool and records them in docs/KIRO_USAGE.md.
+ * Design tokens (specs bento-ui R4, polish-v2 R12).
+ * Palette: warm off-white page, white cards, ONE green (action, savings), coral only for
+ * increases and warnings, graphite neutral, no extra accent.
+ * White text on every colored tile is at least 4.5:1 (green 7.1, coral 5.2, graphite 14.6); verified by the token test in components/bento/bento.test.tsx.
  */
 @theme {
-  --color-paper: #fbf7f0;
-  --color-card: #ffffff;
-  --color-ink: #1f2a24;
-  --color-ink-soft: #4a5750;
-  --color-line: #ddd3c2;
-  --color-brand: #1f5f45;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  /* Surfaces and text */
+  --color-page: #f4f3f1;
+  --color-tile: #ffffff;
+  --color-ink: #0b0c10;
+  --color-ink-soft: #3a3f4b;
+  --color-ink-muted: #4a4f5c;
+  --color-island: #0a0a0c;
+
+  /* Colored tiles (white text on each) */
+  --color-tile-green: #166534;
+  --color-tile-coral: #c8381f;
+  --color-tile-graphite: #22252c;
+
+  /* Semantic */
+  --color-up: #8f2a12;
+  --color-up-on-dark: #ffb4a3;
+  --color-down: #166534;
+  --color-save-on-dark: #7cf0b0;
+
+  /* Badges */
+  --color-badge-official-bg: #eef0f2;
+  --color-badge-official-fg: #2d3340;
+  --color-badge-reference-bg: #fff1d6;
+  --color-badge-reference-fg: #6b4300;
+  --color-badge-yours-bg: #d6f7e5;
+  --color-badge-yours-fg: #0e5a34;
+
+  /* superapp-v1 warm palette (R5.1). Body text on cream/sage/peach uses --color-ink (at least 4.5:1). */
+  --color-cream: #fbf6ec;
+  --color-green-deep: #14532d;
+  --color-sage: #dfe9dc;
+  --color-sage-soft: #eef4ec;
+  --color-sage-strong: #9bb89f;
+  --color-peach: #fde3cf;
+  --color-yellow-soft: #fdf0c4;
+
+  /* Shape */
+  --radius-card: 22px;
+  --radius-card-lg: 24px;
+  --radius-card-sm: 20px;
+  --radius-tile: 24px;
+  --radius-pill: 999px;
+  --spacing-tile-gap: 9px;
+
+  /* Aliases kept so existing components keep working (text-up, text-down, border-line,
+     bg-card, text-ink-soft, bg-paper, ...). Remove once every screen uses the new names. */
+  --color-paper: var(--color-page);
+  --color-card: var(--color-tile);
+  --color-line: #d5d6dc;
+  /* Border of interactive controls: at least 3:1 against white and the page (R12.8). */
+  --color-edge: #6f7482;
+  --color-brand: #166534;
   --color-brand-ink: #ffffff;
-  --color-brand-soft: #e3efe8;
-  --color-up: #8a3b12;
+  --color-brand-soft: #e6f1ea;
   --color-up-soft: #fbeadf;
-  --color-down: #1f5f45;
   --color-note: #fdf0d8;
-  --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+}
+
+:root {
+  --gradient-brand: linear-gradient(140deg, #22a05a 0%, #166534 55%, #0f4a26 100%);
+  --gradient-brand-sheen: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, 0.28) 48%, transparent 62%);
+  --gradient-gloss: linear-gradient(135deg, rgba(255, 255, 255, 0.22), transparent 55%);
+}
+
+/* Brand gradient with diagonal white sheen: hero and brand tiles only. */
+.bg-brand-gradient {
+  background-image: var(--gradient-brand-sheen), var(--gradient-brand);
+}
+
+/* Gloss overlay: colored tiles. */
+.tile-gloss {
+  background-image: var(--gradient-gloss);
+  background-blend-mode: normal;
 }
 
 html {
@@ -29,10 +101,19 @@ html {
 
 body {
   margin: 0;
-  background: var(--color-paper);
+  background: var(--color-page);
   color: var(--color-ink);
   font-family: var(--font-sans);
   line-height: 1.45;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  letter-spacing: -0.04em;
 }
 
 :focus-visible {

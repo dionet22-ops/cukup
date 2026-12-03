@@ -30,4 +30,3 @@ def test_negative_rejected(args: tuple[int, int]) -> None:
 def test_non_int_rejected() -> None:
     with pytest.raises(EngineValidationError):
         budget_impact(10.5, 10)  # type: ignore[arg-type]
-

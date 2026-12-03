@@ -28,7 +28,7 @@ describe("money display", () => {
 
   it("labels engine numbers", () => {
     render(<EngineLabel />);
-    expect(screen.getByText("dihitung mesin")).toHaveAttribute("title", expect.stringContaining("mesin Cukup"));
+    expect(screen.getByText("dihitung Cukup")).toHaveAttribute("title", expect.stringContaining("mesin Cukup"));
   });
 });
 
@@ -36,7 +36,7 @@ describe("SourceBadge", () => {
   it.each([
     ["official", "resmi"],
     ["reference_estimate", "perkiraan"],
-    ["yours", "harga Anda"],
+    ["yours", "Punyamu"],
   ] as const)("%s", (badge, text) => {
     render(<SourceBadge badge={badge} />);
     expect(screen.getByText(text)).toBeInTheDocument();

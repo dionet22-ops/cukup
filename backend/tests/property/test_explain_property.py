@@ -51,7 +51,11 @@ def _facts(draw):
             "movers": draw(
                 st.lists(
                     st.fixed_dictionaries(
-                        {"commodity_id": ids, "delta_bps": st.one_of(st.none(), bps), "impact": signed}
+                        {
+                            "commodity_id": ids,
+                            "delta_bps": st.one_of(st.none(), bps),
+                            "impact": signed,
+                        }
                     ),
                     max_size=4,
                 )
@@ -76,7 +80,12 @@ def test_p10_template_always_passes_guard(case, lang) -> None:
     assert result.ok, (text, result)
 
 
-@given(_facts(), st.sampled_from(["id", "en"]), st.integers(32, 10**10), st.sampled_from(["rp", "pct", "bare"]))
+@given(
+    _facts(),
+    st.sampled_from(["id", "en"]),
+    st.integers(32, 10**10),
+    st.sampled_from(["rp", "pct", "bare"]),
+)
 @settings(max_examples=200)
 def test_p10_injected_foreign_number_fails(case, lang, n, style) -> None:
     kind, facts = case

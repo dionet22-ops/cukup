@@ -7,12 +7,14 @@ import { useNavigate } from "react-router";
 import { DishIcon } from "../../components/DishIcon";
 import { ErrorState, Skeleton } from "../../components/layout";
 import { MissingPriceSheet } from "../../components/MissingPriceSheet";
+import { SourceScope } from "../../components/SourceScope";
 import { type MessageKey, nameOf, useT } from "../../i18n";
 import { getCommodities, getDemoHousehold, getPrices, getRecipes } from "../../lib/api";
 import { useLanguage } from "../../state/language";
-import { periodOfSnapshot, profileStore } from "../../state/profile";
+import { activeProfileStore } from "../../state/activeSlot";
+import { type Profile, periodOfSnapshot } from "../../state/profile";
 import { LangToggle } from "../Shell";
-import { type Draft, draftFromDemo, draftFromProfile, emptyDraft, MAX_PEOPLE, PROVINCES, STEP_COUNT, toProfile, validateStep } from "./draft";
+import { changedAreas, type Draft, draftFromDemo, draftFromProfile, emptyDraft, MAX_PEOPLE, PROVINCES, STEP_COUNT, toProfile, validateStep } from "./draft";
 import { AmountField, Stepper, Toggle } from "./fields";
 
 const QUESTIONS: MessageKey[] = [
@@ -27,9 +29,12 @@ export function Onboarding() {
   const t = useT();
   const navigate = useNavigate();
   const [draft, setDraft] = useState<Draft>(() => {
-    const existing = profileStore.get();
+    const existing = activeProfileStore().get();
     return existing ? draftFromProfile(existing) : emptyDraft();
   });
+  // The profile being edited (null on first onboarding). Captured once so the list below compares
+  // against what is stored now, not against the draft.
+  const [existing] = useState<Profile | null>(() => activeProfileStore().get());
   const [step, setStep] = useState(0);
   const [error, setError] = useState<MessageKey | null>(null);
 
@@ -55,8 +60,8 @@ export function Onboarding() {
         return;
       }
     }
-    profileStore.set(toProfile(draft, periods, skipMoney));
-    navigate("/", { replace: true });
+    activeProfileStore().set(toProfile(draft, periods, skipMoney));
+    navigate("/app", { replace: true });
   };
 
   const next = () => {
@@ -120,6 +125,7 @@ export function Onboarding() {
           {step === 3 ? <DishesStep draft={draft} update={update} period={periods?.now ?? null} /> : null}
           {step === 4 ? <MoneyStep draft={draft} update={update} onSkip={() => finish(true)} /> : null}
         </div>
+        {existing && step === STEP_COUNT - 1 ? <RecalcList existing={existing} draft={draft} /> : null}
         {error ? (
           <p role="alert" className="mt-4 rounded-xl bg-up-soft p-3 text-up">
             {t(error)}
@@ -158,6 +164,27 @@ export function Onboarding() {
 interface StepProps {
   draft: Draft;
   update: (patch: Partial<Draft>) => void;
+}
+
+/** Before saving an edit: which values will be recalculated, and what stays. */
+function RecalcList({ existing, draft }: { existing: Profile; draft: Draft }) {
+  const t = useT();
+  const areas = changedAreas(existing, draft);
+  return (
+    <div className="mt-6 rounded-2xl border border-line bg-card p-3 text-sm" aria-live="polite">
+      <p className="font-semibold">{t("settings.recalc.title")}</p>
+      {areas.length > 0 ? (
+        <ul className="mt-1 list-disc pl-5">
+          {areas.map((area) => (
+            <li key={area}>{t(`settings.recalc.${area}` as MessageKey)}</li>
+          ))}
+        </ul>
+      ) : (
+        <p className="mt-1">{t("settings.recalc.none")}</p>
+      )}
+      <p className="mt-2 text-ink-soft">{t("settings.recalc.kept")}</p>
+    </div>
+  );
 }
 
 function ProvinceStep({ draft, update }: StepProps) {
@@ -234,7 +261,7 @@ function DishesStep({ draft, update, period }: StepProps & { period: string | nu
   const commodityList = commodities.data?.data.commodities ?? [];
   const nameOfCommodity = (id: string) => {
     const c = commodityList.find((x) => x.id === id);
-    return c ? nameOf(lang, c) : id;
+    return nameOf(lang, c ?? { id });
   };
 
   const toggle = (id: string) =>
@@ -245,6 +272,13 @@ function DishesStep({ draft, update, period }: StepProps & { period: string | nu
   return (
     <div>
       <p className="mb-3 text-sm text-ink-soft">{t("onb.dishes.note")}</p>
+      {prices.data || period ? (
+        <SourceScope
+          scope={prices.data?.data.province ?? province}
+          period={prices.data?.data.period ?? (period as string)}
+          className="mb-3"
+        />
+      ) : null}
       <ul className="grid grid-cols-2 gap-3">
         {recipes.data.data.recipes.map((recipe) => {
           const selected = draft.favorites.includes(recipe.id);

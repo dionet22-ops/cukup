@@ -1,0 +1,17 @@
+{
+  "name": "Cukup",
+  "short_name": "cukup.",
+  "description": "Make your family's money enough. A money check-up and home assistant. Downgrade the bill, not your life.",
+  "lang": "id",
+  "start_url": "/app",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ECECEF",
+  "theme_color": "#0A0A0C",
+  "icons": [
+    { "src": "/icons/cukup.svg", "sizes": "any", "type": "image/svg+xml" },
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { z } from "zod";
 
-import { bundleIndex, bundleJson } from "../test/bundle";
+import { bundleIndex, bundleJson, favoritesRankingKey } from "../test/bundle";
 import { rawInt } from "./money";
 import * as S from "./schemas";
 
@@ -18,20 +18,26 @@ function schemaFor(path: string): z.ZodTypeAny {
   if (path === "/api/v1/plan/shopping-list") return S.shoppingResponse;
   if (path === "/api/v1/market/movers") return S.moversResponse;
   if (path === "/api/v1/dompet/breathing-room") return S.breathingRoomResponse;
+  if (path === "/api/v1/budget/impact") return S.budgetImpactResponse;
   if (path === "/api/v1/tunda/hours-of-work") return S.hoursResponse;
   if (path === "/api/v1/explain") return S.explainResponse;
+  if (path === "/api/v1/schedule/cost") return S.scheduleCostResponse;
+  if (path === "/api/v1/schedule/needs") return S.scheduleNeedsResponse;
+  if (path === "/api/v1/budget/remaining") return S.budgetRemainingResponse;
   throw new Error(`no schema for ${path}`);
 }
 
 describe("schemas against real backend responses (demo bundle)", () => {
   it.each(Object.entries(bundleIndex.entries))("%s", (key, entry) => {
-    const result = schemaFor(entry.request.path).safeParse(bundleJson(key));
+    // buku-resep R2.2: stored Engine refusals are 409 `missing_price` bodies.
+    const schema = entry.status === 409 ? S.missingPriceBody : schemaFor(entry.request.path);
+    expect([200, 409]).toContain(entry.status);
+    const result = schema.safeParse(bundleJson(key));
     expect(result.success, result.success ? "" : result.error.message).toBe(true);
   });
 
   it("wraps money fields in opaque types", () => {
-    const [key] = Object.entries(bundleIndex.entries).find(([k]) => k.startsWith("POST /api/v1/dishes/ranking "))!;
-    const ranking = S.rankingResponse.parse(bundleJson(key));
+    const ranking = S.rankingResponse.parse(bundleJson(favoritesRankingKey()));
     const first = ranking.ranked[0]!;
     expect(typeof first.cost_now).toBe("object");
     expect(rawInt(first.cost_now)).toBe(14821);

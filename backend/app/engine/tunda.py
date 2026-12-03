@@ -31,9 +31,7 @@ class HoursOfWork:
     hours_rounded: int
 
 
-def hours_of_work(
-    price: Rupiah, monthly_income: Rupiah, work_hours_per_month: int
-) -> HoursOfWork:
+def hours_of_work(price: Rupiah, monthly_income: Rupiah, work_hours_per_month: int) -> HoursOfWork:
     """Convert a price to hours of work at the given income.
 
     Args:

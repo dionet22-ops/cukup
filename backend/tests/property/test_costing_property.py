@@ -15,7 +15,7 @@ from __future__ import annotations
 from hypothesis import given, settings
 from hypothesis import strategies as st
 
-from app.engine.costing import LineCost, line_cost, recipe_cost
+from app.engine.costing import line_cost, recipe_cost
 from app.engine.prices import PriceResolver, ResolvedPrice
 from app.engine.units import Commodity, Household, Recipe, RecipeLine
 
@@ -28,6 +28,7 @@ positive_int = st.integers(min_value=1, max_value=999_999)
 
 # Valid base units
 base_unit_st = st.sampled_from(["g", "ml", "pcs"])
+
 
 # A minimal Commodity with a given base_unit
 def make_commodity(base_unit: str) -> Commodity:
@@ -56,6 +57,7 @@ def make_resolved_price(commodity_id: str, price: int) -> ResolvedPrice:
 # ---------------------------------------------------------------------------
 # P2: recipe_cost total == sum of line costs
 # ---------------------------------------------------------------------------
+
 
 @given(
     # 1–5 lines, each with its own commodity id, qty, and price
@@ -92,7 +94,11 @@ def test_p2_recipe_cost_equals_sum_of_line_costs(
 
     for cid, (qty, price, unit) in seen.items():
         commodities[cid] = Commodity(
-            id=cid, name_id=cid, name_en=cid, base_unit=unit, category="test"  # type: ignore[arg-type]
+            id=cid,
+            name_id=cid,
+            name_en=cid,
+            base_unit=unit,
+            category="test",  # type: ignore[arg-type]
         )
         snapshot_prices[cid] = price
         recipe_lines.append(RecipeLine(commodity_id=cid, qty_base=qty))
@@ -133,6 +139,7 @@ def test_p2_recipe_cost_equals_sum_of_line_costs(
 # ---------------------------------------------------------------------------
 # P3: line_cost is monotone non-decreasing
 # ---------------------------------------------------------------------------
+
 
 @given(
     base_unit=base_unit_st,

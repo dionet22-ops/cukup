@@ -1,44 +1,56 @@
-# Cukup — Devpost write-up (draft)
+# Cukup — Devpost write-up
 
 > Category: **Frankenstein** · Bonus: **Best Startup** · Built with **Kiro IDE**
-> Figures marked `{…}` are filled from the final demo run. Do not hand-type numbers.
+> Every rupiah figure below was read from the running demo build (Engine output, demo family, November 2026 snapshot). Do not hand-type new numbers.
 
 ## Inspiration
-In November 2026 Indonesian food prices moved fast and unevenly: shallots +17.6% and curly red chili +12.3% in a month, while large red chili fell 14% (Bank Indonesia PIHPS national averages). Families cook the same dishes out of habit, so one dish can quietly break the monthly budget while a near-identical one gets cheaper. Social media was full of "downgrade lifestyle" stories — and of backlash against preachy frugal-living advice. We wanted a tool that adapts the menu, not the family's dignity.
+In November 2026 Indonesian food prices moved fast and unevenly: shallots +17.6% and curly red chili +12.3% in a month, while large red chili fell 14% (Bank Indonesia PIHPS national averages). Families cook the same dishes out of habit, so one dish can quietly break the budget while a near-identical one gets cheaper. Social media was full of "downgrade lifestyle" stories, and of backlash against preachy frugal-living advice. We wanted a tool that adapts the household, not the family's dignity.
 
 ## What it does
-Cukup ("enough" in Indonesian) re-prices a family's actual meals every month at the ingredient level and finds equivalent swaps that keep taste and nutrition while bringing the month back under budget.
-- **Dapur (Kitchen):** cost per dish for *your* household, month-over-month change, the exact ingredients that drove it, curated swaps, and a month plan inside the budget with the fewest changes.
-- **Radar Pasar:** weekly movers for the ingredients you actually use.
-- **Dompet:** income, fixed installments and "Breathing Room".
-- **Tunda Dulu:** a 7-day pause for impulse buys, priced in hours of work.
-No bank connection and no daily logging; onboarding is five questions.
+Cukup ("enough" in Indonesian) makes a family's money enough. It is a money check-up and home assistant: it finds where the month leaks (food prices, impulse buys, things the family no longer uses) and fixes it at home. Every number is computed by a deterministic engine from official market prices and the family's own budget; nothing is estimated by AI, and Cukup never gives investment or credit advice.
+
+- **Beranda (home) leads with money.** "Sisa uang bulan ini" (money left this month, Rp12,908,642 for the demo family) with the split between installments, the food envelope and other meals; then **Cek kesehatan uang**, a check-up where each row is one engine fact plus one action: the food envelope is short by Rp91,358, so a tempe swap that saves Rp148,956; this week's schedule estimate vs budget; wishes waiting in Tunda. Bills say **Segera** (soon) instead of pretending. Food comes after money, as "Hemat dari dapur" (save from the kitchen).
+- **Dapur (kitchen) as a recipe book.** Dapur opens on a photo grid of the family's dishes, each with the engine's cost per cook for this household (telur balado Rp14,821, sayur lodeh Rp18,421) and its change since last month. A recipe page shows ingredients with price-source badges and step-by-step cooking, a cooking mode shows one step per screen, and "Tambah ke jadwal" puts the dish into the week as a **draft** with its impact shown before "Simpan jadwal". The Jadwal tab keeps three numbers strictly apart: **budget** (Rp1,300,000), **plan estimate** of the saved schedule and **actual spend** (only what the user records). Dishes whose ingredients have no price (kecap manis) honestly say "Estimasi belum lengkap" and invite the user's own market price.
+- **Daftar (needs list).** One list aggregated from the saved schedule, grouped by aisle. It is a checklist, not a cart: ticking an item never counts as spending.
+- **Harga & tukar (prices and swaps).** Why the menu costs more this month, a monthly estimate from the family's favourite dishes (kept separate from the saved schedule) vs the budget, and one swap the engine found: tempe instead of chicken, potential saving Rp148,956, with accept and undo. Dish names follow the swap from data, not AI: *Ayam Goreng Bumbu Kuning* becomes *Tempe Goreng Bumbu Kuning*.
+- **Tunda (wait).** Save a wish (optional https link), wait 7 days, then decide: keep, wait again, or drop. A dropped wish is never shown as money saved.
+- **Barangku and Jual & Berbagi.** List household items and offer them for sale or giveaway. In this version it is a clearly labelled simulation on the device: a listing price is "not money received".
+
+No bank login, no daily logging, onboarding in five questions, and a fictional demo family that never touches personal data.
 
 ## How we built it (the Frankenstein)
-We stitched together pieces that don't normally meet: a **manufacturing bill-of-materials costing engine**, **government commodity price feeds** (PIHPS), a **deterministic budget optimizer**, and an **AI explainer that is not allowed to compute numbers** — in one mobile household app. Stack: FastAPI + SQLModel + Hypothesis (Python), React + Tailwind PWA.
+We stitched together parts that normally never meet: a **manufacturing bill-of-materials costing engine**, **government commodity price feeds** (PIHPS), a **deterministic budget planner**, a **meal scheduler**, a **wishlist with a cooling-off state machine** and a **device-only resale prototype**, inside one mobile web app. Stack: Python (FastAPI, Hypothesis) for the engine and API; React, TypeScript, Tailwind, TanStack Query and Vitest for the app; Playwright for end-to-end tests. The public demo is a static build: every API answer the demo needs was generated by the engine ahead of time (729 small files), including every single-slot menu change and every way to fill an empty slot, so judges get exact engine numbers with no server.
 
 ## How we used Kiro
-- **Steering as a contract.** `rules.md` makes money rules non-negotiable (integer rupiah, engine-only math, sandbox only, no secrets). `money-engine.md` uses `fileMatch` so engine-specific rules load only when Kiro edits engine files. `product.md` carries the market strategy (Indonesia → SEA → anywhere prices are published), so the engine stays market-agnostic.
-- **Spec-driven, then challenged.** We wrote `cukup-engine` requirements in EARS form, then asked Kiro to review them against product and rules *before* design. It found 10 gaps (missing shopping list and market-movers functions, undefined planner tie-break, snapshot-ID stability, number-guard normalization…). We accepted 8, partially accepted 1, and rejected one proposal (a 1-rupiah minimum) because it would invent money. Kiro then updated requirements, design and tasks with a change log.
-- **Task execution.** Each engine task ran from the spec task list ("Start task"), with progress tracked in `tasks.md`.
-- **Hooks that cost nothing.** Engine Guard (PostFileSave → unit tests) and Secret Sentry (PostFileSave → secret scan) are shell-command hooks, so they spend zero credits while running constantly. A Hackathon Logger records progress.
-- **Property-based testing as the safety net.** Hypothesis properties cover rounding error bounds (P1), totals equal sum of lines (P2), monotonic portion scaling (P3), exact driver decomposition (P4), positive-only swaps (P5), budget feasibility (P6/P7) and **prefix monotonicity of the planner** (P8: a bigger budget always yields a prefix of the smaller budget's change list).
-- **The moment that proved the approach.** Writing the costing fixture, Kiro hand-computed telur balado for our demo household as **Rp14,823**; the engine returned **Rp14,821**. Kiro had rounded per adult portion and multiplied by three; the spec applies the portion factor inside each line before rounding. The test failed, the spec decided, and the test — not the money — was fixed and documented.
-- **Spec-driven vs vibe coding.** Engine: spec-first, because money must be exact and auditable. UI: `{fill: generated from a one-paragraph prompt → Kiro spec}` to move fast on layout.
-- **Adapting Kiro to a real Windows machine.** PowerShell 5 garbled chained commands in the agent shell, so we added a steering rule (one command per call) and a single test-runner entry point that writes UTF-8 results to a file Kiro reads back.
+- **Seven specs, spec-first.** `cukup-engine`, `dapur-app`, `bento-ui`, `polish-v2`, `superapp-v1`, `buku-resep` and `money-first`, each with EARS requirements, a design with correctness properties, and a task list. Kiro reviewed the first spec against our rules before design and found 10 gaps; we accepted 8, partly accepted 1, and rejected one that would have invented money.
+- **Steering as a contract.** `rules.md` (always on): money is integer rupiah computed only by the engine; the AI never calculates; no secrets; no deploys without the owner's yes. `money-engine.md` loads only when Kiro edits engine files. `product.md`, `tech.md` and `structure.md` carry strategy and conventions.
+- **Hooks that cost no credits.** Engine Guard runs the unit tests whenever Kiro saves an engine or test file and sends failures back to the agent; Secret Sentry scans every saved file for keys and tokens. Both are shell-command hooks, so they run constantly for free.
+- **Property-based testing as the safety net.** Hypothesis and fast-check properties cover rounding bounds, totals equal the sum of lines, monotone portion scaling, exact price-driver decomposition, planner feasibility and prefix monotonicity, and in `superapp-v1` seventeen more: schedule totals reconcile, missing prices are never zero, drafts never leak into the saved schedule, stock is subtracted only after confirmation, a dropped wish is never savings, a listing never becomes money, and demo data never mixes with personal data.
+- **The moment that proved the approach.** Writing a costing fixture, Kiro hand-computed telur balado as Rp14,823; the engine returned Rp14,821. Kiro had rounded per portion and multiplied; the spec rounds after scaling each line. The test failed, the spec decided, and the test was fixed, not the money.
+- **Agent plus orchestrator.** Kiro executed the tasks; a second agent verified every task group independently in a clean copy (full test suites, lint, builds, Playwright against the static demo) and sent concrete failures back. That loop caught a portion double-count in the demo data, a stale demo date, and the offline gap that led to precomputing menu changes.
+- **Adapting Kiro to a real Windows laptop.** PowerShell garbled chained commands in the agent shell, so steering says one command per call, and tests write UTF-8 results to files that Kiro reads back.
 
 ## Challenges
-- Official monthly price datasets exist but are access-restricted and lag ~4 months; we pinned two publicly reported PIHPS snapshots and labeled every price with its source.
-- Ingredients without official prices (tempe, vegetables, coconut milk) are entered from the user's own market and badged as such — never estimated by the AI.
-- Credit budgeting: shell-command hooks and fast per-file test runs kept Kiro usage low.
+- Official monthly price datasets are access-restricted and lag months; we pinned publicly reported PIHPS snapshots and badge every price with its source.
+- Ingredients without official prices (tempe, vegetables, coconut milk) use labelled estimates or the user's own market price, never AI guesses.
+- Making a static demo honest: the engine pre-computes every answer the demo can ask for; anything outside that (for example two unsaved menu changes at once) says it needs a connection instead of guessing.
 
 ## Accomplishments
-- A deterministic engine where every rupiah on screen is reproducible from a pinned snapshot ID.
-- `{n_tests}` tests and properties, all green.
-- An honest demo built on real November 2026 market data.
+- Every rupiah on screen is reproducible from a pinned price snapshot.
+- 479 backend tests and 1,413 frontend tests, all green; 28 Playwright end-to-end tests pass on the static demo build at phone, tablet and desktop sizes with 44 px touch targets.
+- An honest super app: unfinished modules say "Segera", simulations say "Contoh", checklists are not purchases, and listing prices are not income.
 
 ## What we learned
-Spec-first + property tests turn an AI coding agent into a careful accountant: the agent writes the code, the spec and the tests decide what is true.
+Spec-first plus property tests turn an AI coding agent into a careful accountant: the agent writes the code, the spec and the tests decide what is true.
+
+## Known limitations
+- Belanja (shopping), Stok Rumah (home stock) and Tagihan (bills) are announced, not built.
+- Jual & Berbagi has no marketplace backend, payments or chat yet; it is a device-only simulation.
+- No service worker yet, so the app is not installable for offline use.
 
 ## What's next
-Malaysia (same word, same kitchen) and the Philippines; household goods per unit of use; "cook vs buy"; preloved hand-me-downs between neighbors; employer and cooperative plans.
+A real marketplace for hand-me-downs between neighbours, home stock that subtracts from the needs list after confirmation, a credit-card bill check (cost of paying the minimum), then Malaysia and the Philippines: any country that publishes food prices.
+
+## Try it
+- Demo: `https://cukup.bydion.id` → "Try the demo family" (fictional data, no login).
+- Code: `{REPO_URL}` (Apache-2.0 license, `/.kiro` included).

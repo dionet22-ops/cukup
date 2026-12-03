@@ -12,6 +12,9 @@ import type { z } from "zod";
 
 import type { Profile } from "../state/profile";
 import { offlineStore } from "../state/offline";
+import { activeSwapsStore } from "../state/activeSlot";
+import type { ScheduleSlot } from "../state/schedule";
+import type { SwapChoices } from "../state/swaps";
 import { keyFor, withQuery } from "./canonical";
 import type { Lang } from "./format";
 import { type Rupiah, rawInt } from "./money";
@@ -63,6 +66,11 @@ export class ParseError extends ApiError {}
 /** No connection and the offline demo bundle has no answer for this request. */
 export class OfflineMiss extends ApiError {}
 
+/** The request did not complete within the timeout (polish-v2 Requirement 13.2). */
+export class TimeoutApiError extends ApiError {}
+
+export const REQUEST_TIMEOUT_MS = 10_000;
+
 // --------------------------------------------------------------------------- transport
 
 type FetchLike = (input: string, init?: RequestInit) => Promise<Response>;
@@ -71,9 +79,11 @@ interface ApiConfig {
   fetch: FetchLike;
   bundleBase: string;
   offlineOnly: boolean;
+  timeoutMs: number;
 }
 
 const defaultConfig = (): ApiConfig => ({
+  timeoutMs: REQUEST_TIMEOUT_MS,
   fetch: (input, init) => fetch(input, init),
   bundleBase: `${import.meta.env.BASE_URL}demo-bundle/`,
   offlineOnly: import.meta.env.MODE === "demo" || import.meta.env.VITE_OFFLINE_DEMO === "1",
@@ -126,6 +136,13 @@ async function fromBundle(key: string): Promise<unknown> {
   }
   if (!res.ok) throw new OfflineMiss(key);
   offlineStore.set(true);
+  if (entry.status === 409) {
+    // The Engine's real `missing_price` refusal, stored by the bundle generator (buku-resep 2).
+    const parsed = S.missingPriceBody.safeParse(await res.json());
+    if (parsed.success) throw new MissingPriceApiError(parsed.data.detail.commodity_ids);
+    throw new OfflineMiss(key);
+  }
+  if (entry.status !== 200) throw new OfflineMiss(key);
   return res.json();
 }
 
@@ -178,14 +195,29 @@ async function call<T extends z.ZodTypeAny>(
     raw = await fromBundle(key);
   } else {
     let res: Response | null;
+    const controller = new AbortController();
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const timeout = new Promise<never>((_, reject) => {
+      timer = setTimeout(() => {
+        controller.abort();
+        reject(new TimeoutApiError(`timeout after ${config.timeoutMs} ms`));
+      }, config.timeoutMs);
+    });
     try {
-      res = await config.fetch(path, {
-        method,
-        headers: body === undefined ? undefined : { "Content-Type": "application/json" },
-        body: body === undefined ? undefined : JSON.stringify(body),
-      });
-    } catch {
+      res = await Promise.race([
+        config.fetch(path, {
+          method,
+          headers: body === undefined ? undefined : { "Content-Type": "application/json" },
+          body: body === undefined ? undefined : JSON.stringify(body),
+          signal: controller.signal,
+        }),
+        timeout,
+      ]);
+    } catch (error) {
+      if (error instanceof TimeoutApiError) throw error;
       res = null;
+    } finally {
+      clearTimeout(timer);
     }
     if (res === null) {
       raw = await fromBundle(key);
@@ -283,6 +315,12 @@ export const getPrices = (province: string, period: string) =>
 
 export const postRanking = (p: Profile) =>
   call(S.rankingResponse, "POST", `${API}/dishes/ranking`, rankingBody(p));
+/**
+ * Buku Resep grid: Engine cost now/prev of every recipe (ids in `GET /recipes` order, which the
+ * demo bundle holds). Unpriced dishes come back in `unpriced`, never as an error.
+ */
+export const postRecipeBook = (p: Profile, recipeIds: readonly string[]) =>
+  call(S.rankingResponse, "POST", `${API}/dishes/ranking`, { ...rankingBody(p), recipe_ids: [...recipeIds] });
 export const postDelta = (p: Profile, recipeId: string) =>
   call(S.deltaResponse, "POST", `${API}/dishes/${encodeURIComponent(recipeId)}/delta`, deltaBody(p));
 export const postSwaps = (p: Profile, recipeId: string) =>
@@ -294,10 +332,24 @@ export const postMonthlyImpact = (p: Profile, recipeId: string, ruleId: string) 
     rule_id: ruleId,
   });
 export const postPlan = (p: Profile) => call(S.planResponse, "POST", `${API}/plan`, planBody(p));
-export const postShoppingList = (p: Profile, weekIndex: number) =>
+/** Sorted swap action ids ("swap:<recipe>:<rule>") from the swaps store; the shopping-list key part. */
+export function acceptedSwapIds(choices: SwapChoices = activeSwapsStore().get()): string[] {
+  return choices.accepted.map((a) => `swap:${a.recipeId}:${a.ruleId}`).sort();
+}
+
+/**
+ * `accepted` is always an explicit sorted list (default: from the swaps store; [] means none),
+ * matching the demo-bundle generator. Pass `null` to omit the field (backend: all planner swaps).
+ */
+export const postShoppingList = (
+  p: Profile,
+  weekIndex: number,
+  accepted: readonly string[] | null = acceptedSwapIds(),
+) =>
   call(S.shoppingResponse, "POST", `${API}/plan/shopping-list`, {
     plan: planBody(p),
     week_index: weekIndex,
+    ...(accepted === null ? {} : { accepted_swaps: [...accepted].sort() }),
   });
 export const postMarketMovers = (p: Profile) =>
   call(S.moversResponse, "POST", `${API}/market/movers`, {
@@ -306,6 +358,12 @@ export const postMarketMovers = (p: Profile) =>
   });
 export const postBreathingRoom = (p: Profile, spend: Rupiah) =>
   call(S.breathingRoomResponse, "POST", `${API}/dompet/breathing-room`, breathingRoomBody(p, spend));
+/** Cooking_Budget_Balance: plan total (from the engine) against the lauk & sayur envelope. */
+export const postBudgetImpact = (p: Profile, planTotal: Rupiah) =>
+  call(S.budgetImpactResponse, "POST", `${API}/budget/impact`, {
+    plan_total: rawInt(planTotal),
+    food_envelope: p.laukSayurEnvelope,
+  });
 export const postHoursOfWork = (
   monthlyIncome: number,
   workHoursPerMonth: number,
@@ -315,6 +373,48 @@ export const postHoursOfWork = (
     monthly_income: monthlyIncome,
     work_hours_per_month: workHoursPerMonth,
     items,
+  });
+const slotsBody = (slots: readonly ScheduleSlot[]) =>
+  slots.map((s) => ({ date: s.date, meal: s.meal, recipe_id: s.recipeId, portions: s.portions }));
+
+/** Request body of `/schedule/cost`; `compare_to` is omitted unless given. */
+export function scheduleCostBody(p: Profile, slots: readonly ScheduleSlot[], compareTo?: readonly ScheduleSlot[]) {
+  return {
+    household: householdBody(p),
+    province: p.province,
+    period: p.periodNow,
+    slots: slotsBody(slots),
+    ...(compareTo === undefined ? {} : { compare_to: slotsBody(compareTo) }),
+    user_overrides: p.overrides,
+  };
+}
+
+/** Request body of `/schedule/needs`; `owned` is omitted unless the user confirmed the subtraction. */
+export function scheduleNeedsBody(p: Profile, slots: readonly ScheduleSlot[], owned?: readonly string[]) {
+  return {
+    household: householdBody(p),
+    province: p.province,
+    period: p.periodNow,
+    slots: slotsBody(slots),
+    ...(owned === undefined ? {} : { owned: [...owned].sort() }),
+    user_overrides: p.overrides,
+  };
+}
+
+/** Engine cost of a schedule; with `compareTo` the response carries the Engine `delta`. */
+export const postScheduleCost = (p: Profile, slots: readonly ScheduleSlot[], compareTo?: readonly ScheduleSlot[]) =>
+  call(S.scheduleCostResponse, "POST", `${API}/schedule/cost`, scheduleCostBody(p, slots, compareTo));
+/** Needs list of a schedule. Pass `owned` only after the user confirmed the stock subtraction. */
+export const postScheduleNeeds = (p: Profile, slots: readonly ScheduleSlot[], owned?: readonly string[]) =>
+  call(S.scheduleNeedsResponse, "POST", `${API}/schedule/needs`, scheduleNeedsBody(p, slots, owned));
+/**
+ * Kitchen budget minus actual spend. `purchases` are the recorded amounts (whole rupiah as entered);
+ * the Engine adds them up and returns `actual_spend`, so the frontend never sums money.
+ */
+export const postBudgetRemaining = (budget: number, purchases: readonly number[] = []) =>
+  call(S.budgetRemainingResponse, "POST", `${API}/budget/remaining`, {
+    budget,
+    purchases: [...purchases],
   });
 export const postExplain = (kind: "dish_delta" | "plan" | "market_movers" | "budget_impact", facts: unknown, lang: Lang) =>
   call(S.explainResponse, "POST", `${API}/explain`, { kind, facts, lang });

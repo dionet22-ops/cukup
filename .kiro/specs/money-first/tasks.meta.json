@@ -1,0 +1,79 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1. Execute the whole Batch C brief (R1-R4): data fields, engine display-name function + tests,": [
+      {
+        "executionId": "92010551-c76b-48e3-9877-379ed7eb0bd7",
+        "chatSessionId": "sess_d23de540-2e3d-495c-970a-8f3b09650d73",
+        "timestamp": 1796302104254
+      }
+    ],
+    "1.1 Data + engine `display_name` with unit and property tests (R1.1-R1.5)": [
+      {
+        "executionId": "92010551-c76b-48e3-9877-379ed7eb0bd7",
+        "chatSessionId": "sess_d23de540-2e3d-495c-970a-8f3b09650d73",
+        "timestamp": 1796302110938
+      }
+    ],
+    "2. API fields `display_name_id` / `display_name_en` wherever a dish is returned after swaps": [
+      {
+        "executionId": "8600b882-0018-47f6-a837-ca58da9cdb01",
+        "chatSessionId": "sess_19400f20-768b-42bd-a9a3-0c0b36acc10d",
+        "timestamp": 1796302978062
+      },
+      {
+        "executionId": "8600b882-0018-47f6-a837-ca58da9cdb01",
+        "chatSessionId": "sess_19400f20-768b-42bd-a9a3-0c0b36acc10d",
+        "timestamp": 1796303159767
+      }
+    ],
+    "3. Frontend: types/zod accept the optional fields, one `dishName(item, lang)` helper, display": [
+      {
+        "executionId": "9444954d-3a4f-44b3-81be-51d5fd165e17",
+        "chatSessionId": "sess_0bfe49a0-0300-49c6-a484-600f4e9a73e9",
+        "timestamp": 1796303175477
+      },
+      {
+        "executionId": "9444954d-3a4f-44b3-81be-51d5fd165e17",
+        "chatSessionId": "sess_0bfe49a0-0300-49c6-a484-600f4e9a73e9",
+        "timestamp": 1796303433226
+      }
+    ],
+    "4. Beranda money first: greeting line, money hero \"Sisa uang bulan ini\" with proportion bar,": [
+      {
+        "executionId": "d2208cc2-c15e-4e1d-8292-f0552f2a644b",
+        "chatSessionId": "sess_4a2882a6-5925-4198-8e42-035a0f149c71",
+        "timestamp": 1796303453920
+      },
+      {
+        "executionId": "d2208cc2-c15e-4e1d-8292-f0552f2a644b",
+        "chatSessionId": "sess_4a2882a6-5925-4198-8e42-035a0f149c71",
+        "timestamp": 1796304086806
+      }
+    ],
+    "5. Landing hero + manifest copy; landing test (R3)": [
+      {
+        "executionId": "19dc187a-593e-424d-8268-f71e00b6e521",
+        "chatSessionId": "sess_bbe927fd-83cf-4ced-876a-0804e17d06d6",
+        "timestamp": 1796304106664
+      },
+      {
+        "executionId": "19dc187a-593e-424d-8268-f71e00b6e521",
+        "chatSessionId": "sess_bbe927fd-83cf-4ced-876a-0804e17d06d6",
+        "timestamp": 1796304212014
+      }
+    ],
+    "6. HACKATHON_LOG 2026-12-03 entry for Batch C (what changed; tests \"pending orchestrator\") (R4.3)": [
+      {
+        "executionId": "a31d4308-588d-4e34-a7a7-c4bf8bb3e860",
+        "chatSessionId": "sess_265aa623-b563-4054-b73b-d7cd6f28d49f",
+        "timestamp": 1796304226853
+      },
+      {
+        "executionId": "a31d4308-588d-4e34-a7a7-c4bf8bb3e860",
+        "chatSessionId": "sess_265aa623-b563-4054-b73b-d7cd6f28d49f",
+        "timestamp": 1796304285341
+      }
+    ]
+  }
+}

@@ -2,6 +2,7 @@
 
 import { useCallback } from "react";
 
+import { displayNameOrFallback, type NamedItem } from "../lib/displayName";
 import type { Lang } from "../lib/format";
 import { useLanguage } from "../state/language";
 import en from "./en.json";
@@ -32,6 +33,6 @@ export function periodLabel(lang: Lang, period: string): string {
 }
 
 /** Display name for an API object with name_id / name_en. */
-export function nameOf(lang: Lang, item: { name_id: string; name_en: string }): string {
-  return lang === "en" ? item.name_en : item.name_id;
+export function nameOf(lang: Lang, item: NamedItem): string {
+  return displayNameOrFallback(item, lang);
 }

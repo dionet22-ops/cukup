@@ -17,9 +17,7 @@ from app.engine.prices import PriceResolver
 from app.engine.units import Commodity, Household, Recipe, RecipeLine
 
 IDS = ["a", "b", "c", "d", "e", "f"]
-COMMODITIES = {
-    c: Commodity(id=c, name_id=c, name_en=c, base_unit="g", category="t") for c in IDS
-}
+COMMODITIES = {c: Commodity(id=c, name_id=c, name_en=c, base_unit="g", category="t") for c in IDS}
 
 
 @st.composite
@@ -38,11 +36,14 @@ def _scenario(draw):
 def test_p13_sorted_and_reconciled(s) -> None:
     qtys, prev, now, n_slots, adults, children = s
     recipe = Recipe(
-        id="r", name_id="r", name_en="r",
+        id="r",
+        name_id="r",
+        name_en="r",
         lines=tuple(RecipeLine(c, q) for c, q in zip(IDS, qtys)),
     )
     result = market_movers(
-        "p", "n",
+        "p",
+        "n",
         PriceResolver(prev, {}, {}, "2026-10"),
         PriceResolver(now, {}, {}, "2026-11"),
         (recipe,),

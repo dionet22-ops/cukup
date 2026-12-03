@@ -30,6 +30,9 @@ export type BaseUnit = z.infer<typeof baseUnit>;
 
 // --------------------------------------------------------------------------- reference data
 
+const recipeStep = z.object({ title: z.string(), text: z.string() });
+export type RecipeStep = z.infer<typeof recipeStep>;
+
 export const recipesResponse = z.object({
   recipes: z.array(
     z.object({
@@ -39,6 +42,11 @@ export const recipesResponse = z.object({
       tags: z.array(z.string()),
       protein_tag: z.enum(["animal", "plant", "none"]),
       commodity_ids: z.array(z.string()),
+      /** Recipe line order (buku-resep): first three are the card teaser. */
+      ingredient_ids: z.array(z.string()).default([]),
+      /** Cooking steps (display text only, never money). */
+      steps_id: z.array(recipeStep).default([]),
+      steps_en: z.array(recipeStep).default([]),
     }),
   ),
 });
@@ -46,10 +54,23 @@ export type RecipeInfo = z.infer<typeof recipesResponse>["recipes"][number];
 
 export const commoditiesResponse = z.object({
   commodities: z.array(
-    z.object({ id: z.string(), name_id: z.string(), name_en: z.string(), base_unit: baseUnit }),
+    z.object({
+      id: z.string(),
+      name_id: z.string(),
+      name_en: z.string(),
+      base_unit: baseUnit,
+      /** Catalogue category (superapp-v1 4.1 groups the Needs_List by it). */
+      category: z.string().optional(),
+    }),
   ),
 });
 export type CommodityInfo = z.infer<typeof commoditiesResponse>["commodities"][number];
+
+/** Optional dish names after swaps (money-first R1.3). Absent means the original name applies. */
+const displayNames = {
+  display_name_id: z.string().optional(),
+  display_name_en: z.string().optional(),
+};
 
 const range = z.object({ low: int, high: int });
 
@@ -73,6 +94,11 @@ export const demoHouseholdResponse = z.object({
       staples: z.array(z.object({ commodity_id: z.string(), qty_base_per_portion_per_day: int })),
     }),
     favorite_recipe_ids: z.array(z.string()),
+    /** Fictional Kitchen_Budget and 7-day Saved_Schedule loaded into the Demo_Slot (superapp-v1 2.9). */
+    demo_kitchen_budget: z.object({ period_start: z.string(), amount_rp: int }).optional(),
+    demo_schedule: z
+      .array(z.object({ date: z.string(), meal: z.enum(["pagi", "siang", "malam"]), recipe_id: z.string(), portions: int }))
+      .optional(),
     demo_snapshot_prev: z.string(),
     demo_snapshot_now: z.string(),
   }),
@@ -106,6 +132,7 @@ export const rankingResponse = z.object({
       name_id: z.string(),
       name_en: z.string(),
       cost_prev: zRupiah,
+      ...displayNames,
       cost_now: zRupiah,
       delta_rupiah: zRupiah,
       delta_bps: zBps.nullable(),
@@ -127,6 +154,7 @@ export const deltaResponse = z.object({
   ...metaPrev,
   recipe_name_id: z.string(),
   recipe_name_en: z.string(),
+  ...displayNames,
   delta: z.object({
     recipe_id: z.string(),
     cost_prev: zRupiah,
@@ -151,6 +179,7 @@ export const swapsResponse = z.object({
     z.object({
       rule_id: z.string(),
       recipe_id: z.string(),
+      ...displayNames,
       from_commodity: z.string(),
       to_commodity: z.string(),
       cost_before: zRupiah,
@@ -178,7 +207,9 @@ export const monthlyImpactResponse = z.object({
 export const planResponse = z.object({
   ...meta,
   plan: z.object({
-    slots: z.array(z.object({ slot_index: int, day: int, recipe_id: z.string(), cost: zRupiah })),
+    slots: z.array(
+      z.object({ slot_index: int, day: int, recipe_id: z.string(), cost: zRupiah, ...displayNames }),
+    ),
     changes: z.array(
       z.object({
         action_id: z.string(),
@@ -188,11 +219,16 @@ export const planResponse = z.object({
         description_id: z.string(),
         description_en: z.string(),
         recipe_id: z.string().nullable(),
+        ...displayNames,
         from_commodity: z.string().nullable(),
         to_commodity: z.string().nullable(),
         rule_id: z.string().nullable(),
         slot_index: int.nullable(),
         replacement_recipe_id: z.string().nullable(),
+        /** polish-v2 6.4: meal slots the change touches and their 0-based plan-day range (engine). */
+        affected_meals: int.optional(),
+        first_day: int.nullable().optional(),
+        last_day: int.nullable().optional(),
       }),
     ),
     total: zRupiah,
@@ -200,6 +236,7 @@ export const planResponse = z.object({
     shortfall: zRupiah,
     budget: zRupiah,
     baseline_total: zRupiah,
+    total_savings: zRupiah,
   }),
 });
 
@@ -211,7 +248,10 @@ export const shoppingResponse = z.object({
     lines: z.array(
       z.object({
         commodity_id: z.string(),
+        /** One-adult-portion quantity (unchanged by the portion factor). */
         total_qty_base: int,
+        /** Household-scaled quantity, same basis as `cost`. */
+        qty_family_base: int,
         price_per_ref_unit: zRupiah,
         cost: zRupiah,
         source_tag: z.string(),
@@ -222,6 +262,92 @@ export const shoppingResponse = z.object({
     total: zRupiah,
   }),
 });
+
+// --------------------------------------------------------------------------- schedule and budget
+
+const meal = z.enum(["pagi", "siang", "malam"]);
+
+/** POST /schedule/cost. `delta` (signed, Engine) is present only when `compare_to` was sent. */
+export const scheduleCostResponse = z.object({
+  ...meta,
+  slots: z.array(
+    z.object({
+      date: z.string(),
+      meal,
+      recipe_id: z.string(),
+      portions: int,
+      ...displayNames,
+      cost: zRupiah,
+      complete: z.boolean(),
+      missing_commodity_ids: z.array(z.string()),
+      /** Per-ingredient lines (task 3.1). `cost`/`price_per_ref_unit` are null when unpriced. */
+      lines: z
+        .array(
+          z.object({
+            commodity_id: z.string(),
+            unit: z.string(),
+            qty_family_base: int,
+            price_per_ref_unit: zRupiah.nullable(),
+            cost: zRupiah.nullable(),
+            source_tag: z.string().nullable(),
+            is_stale: z.boolean(),
+            badge: badge.optional(),
+          }),
+        )
+        .default([]),
+    }),
+  ),
+  total: zRupiah,
+  complete: z.boolean(),
+  missing_commodity_ids: z.array(z.string()),
+  compare_to_total: zRupiah.optional(),
+  compare_to_complete: z.boolean().optional(),
+  delta: zRupiah.optional(),
+});
+export type ScheduleCostResult = z.infer<typeof scheduleCostResponse>;
+
+const needsLine = z.object({
+  commodity_id: z.string(),
+  unit: z.string(),
+  total_qty_base: int,
+  qty_family_base: int,
+  /** Null (with `cost` null) when the commodity has no price: never shown as zero. */
+  price_per_ref_unit: zRupiah.nullable(),
+  cost: zRupiah.nullable(),
+  source_tag: z.string().nullable(),
+  is_stale: z.boolean(),
+  badge,
+});
+
+const needsList = z.object({
+  lines: z.array(needsLine),
+  total: zRupiah,
+  complete: z.boolean(),
+  missing_commodity_ids: z.array(z.string()),
+});
+
+/** POST /schedule/needs. `shopping_list` is the list merged across weeks. */
+export const scheduleNeedsResponse = z.object({
+  ...meta,
+  weeks: z.array(needsList.extend({ week_start: z.string() })),
+  shopping_list: needsList,
+  total: zRupiah,
+  complete: z.boolean(),
+  missing_commodity_ids: z.array(z.string()),
+  subtracted: z.array(needsLine),
+});
+export type ScheduleNeedsResult = z.infer<typeof scheduleNeedsResponse>;
+export type NeedsLine = z.infer<typeof needsLine>;
+
+/** POST /budget/remaining: budget minus actual spend only. `remaining` may be negative. */
+export const budgetRemainingResponse = z.object({
+  currency: z.literal("IDR"),
+  price_snapshot_id: z.string().nullable(),
+  budget: zRupiah,
+  actual_spend: zRupiah,
+  remaining: zRupiah,
+});
+export type BudgetRemainingResult = z.infer<typeof budgetRemainingResponse>;
 
 export const moversResponse = z.object({
   ...metaPrev,
@@ -251,8 +377,22 @@ export const moversResponse = z.object({
 
 // --------------------------------------------------------------------------- dompet, tunda, explain
 
+/** Cooking_Budget_Balance (POST /budget/impact). */
+export const budgetImpactResponse = z.object({
+  currency: z.literal("IDR"),
+  metric: z.literal("cooking_budget_balance"),
+  impact: z.object({
+    plan_total: zRupiah,
+    food_envelope: zRupiah,
+    remaining: zRupiah,
+    over_by: zRupiah,
+  }),
+});
+
+/** Household_Balance (POST /dompet/breathing-room). */
 export const breathingRoomResponse = z.object({
   currency: z.literal("IDR"),
+  metric: z.literal("household_balance"),
   breathing_room: z.object({
     income: zRupiah,
     fixed_installments: zRupiah,

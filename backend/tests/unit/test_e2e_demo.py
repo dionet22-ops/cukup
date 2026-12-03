@@ -1,4 +1,4 @@
-"""The demo story end to end through the HTTP API (engine spec task 16.2, extended by dapur-app 8.4).
+"""The demo story end to end through the HTTP API (engine task 16.2, extended by dapur-app 8.4).
 
 onboarding -> cost change per dish -> cost drivers -> swaps -> plan against the lauk & sayur
 envelope (needs one change) -> weekly shopping list -> market movers -> budget impact -> Dompet
@@ -98,7 +98,9 @@ def _run_flow() -> tuple[dict, list[bytes]]:
     )
 
     # 6. Shopping list for week 1.
-    out["shopping"] = post("/plan/shopping-list", {"plan": plan_body, "week_index": 0})["shopping_list"]
+    out["shopping"] = post("/plan/shopping-list", {"plan": plan_body, "week_index": 0})[
+        "shopping_list"
+    ]
 
     # 7. Market movers.
     out["market"] = post("/market/movers", {"plan": plan_body, "period_prev": prev})["market"]
@@ -169,7 +171,9 @@ def test_demo_story_matches_pinned_engine_output() -> None:
         ("ayam_goreng_bumbu_kuning", 24908, 24826, -33),
     ]
     rows = out["ranking"]["ranked"]
-    assert [(r["recipe_id"], r["cost_prev"], r["cost_now"], r["delta_bps"]) for r in rows] == expected
+    assert [
+        (r["recipe_id"], r["cost_prev"], r["cost_now"], r["delta_bps"]) for r in rows
+    ] == expected
     assert out["ranking"]["unpriced"] == []
 
     # Biggest riser and its cost drivers.
@@ -204,11 +208,16 @@ def test_demo_story_matches_pinned_engine_output() -> None:
 
     # Shopping list reconciles.
     shopping = out["shopping"]
-    assert shopping["total"] == sum(line["cost"] for line in shopping["lines"]) == 329_073
+    assert (
+        shopping["total"] == sum(line["cost"] for line in shopping["lines"]) == 291_835
+    )  # swaps applied (ayam -> tempe)
 
     # Market movers: sorted, biggest rupiah impact first.
     market = out["market"]
-    assert [m["commodity_id"] for m in market["movers"][:2]] == ["cabai_merah_keriting", "bawang_merah"]
+    assert [m["commodity_id"] for m in market["movers"][:2]] == [
+        "cabai_merah_keriting",
+        "bawang_merah",
+    ]
     assert market["total_impact"] == sum(m["impact"] for m in market["movers"])
 
     # Budget impact against the envelope: over before, under after.

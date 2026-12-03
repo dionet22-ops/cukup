@@ -20,14 +20,14 @@ export function writeJson(key: string, value: unknown): void {
   }
 }
 
-/** Remove every Cukup key from this device. */
-export function clearAll(): void {
+/** Remove every Cukup key from this device, except keys starting with `keepPrefix` (if given). */
+export function clearAll(keepPrefix?: string): void {
   const storage = globalThis.localStorage;
   if (!storage) return;
   const keys: string[] = [];
   for (let i = 0; i < storage.length; i += 1) {
     const key = storage.key(i);
-    if (key?.startsWith(STORAGE_PREFIX)) keys.push(key);
+    if (key?.startsWith(STORAGE_PREFIX) && !(keepPrefix && key.startsWith(keepPrefix))) keys.push(key);
   }
   keys.forEach((key) => storage.removeItem(key));
 }

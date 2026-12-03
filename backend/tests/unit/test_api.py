@@ -80,11 +80,17 @@ def test_unknown_province_falls_back_to_national_snapshot() -> None:
 
 def test_dish_cost_hand_checked() -> None:
     # telur_balado, factor 3000 (2 adults + 2 children x 500), snapshot 2026-11:
-    # telur 28900*60 -> 5202, cabai keriting 99200*20 -> 5952, bawang merah 43500*15 -> 1957.5 -> 1958,
+    # telur 28900*60 -> 5202, cabai keriting 99200*20 -> 5952,
+    # bawang merah 43500*15 -> 1957.5 -> 1958,
     # bawang putih 40100*8 -> 962.4 -> 962, minyak 24900*10 -> 747   => 14821
     data = _post(
         "/dishes/cost",
-        {"household": SARI, "recipe_ids": ["telur_balado"], "province": "nasional", "period": "2026-11"},
+        {
+            "household": SARI,
+            "recipe_ids": ["telur_balado"],
+            "province": "nasional",
+            "period": "2026-11",
+        },
     )
     dish = data["dishes"][0]
     assert dish["total"] == 14821
@@ -95,7 +101,12 @@ def test_dish_cost_hand_checked() -> None:
 
 
 def test_dish_cost_missing_price_is_409_with_all_ids() -> None:
-    body = {"household": SARI, "recipe_ids": ["tumis_kangkung"], "province": "nasional", "period": "2026-11"}
+    body = {
+        "household": SARI,
+        "recipe_ids": ["tumis_kangkung"],
+        "province": "nasional",
+        "period": "2026-11",
+    }
     response = client.post("/api/v1/dishes/cost", json=body)
     assert response.status_code == 409
     detail = response.json()["detail"]
@@ -113,7 +124,11 @@ def test_user_override_resolves_missing_price_and_is_badged() -> None:
     }
     lines = _post("/dishes/cost", body)["dishes"][0]["lines"]
     kecap = next(line for line in lines if line["commodity_id"] == "kecap_manis")
-    assert (kecap["badge"], kecap["price_per_ref_unit"], kecap["source_tag"]) == ("yours", 12000, "user_override")
+    assert (kecap["badge"], kecap["price_per_ref_unit"], kecap["source_tag"]) == (
+        "yours",
+        12000,
+        "user_override",
+    )
 
 
 def test_dish_cost_unknown_recipe_is_422() -> None:
@@ -128,7 +143,12 @@ def test_dish_delta_sayur_asam_hand_checked() -> None:
     # prev total 10269, now 10467, delta +198 => div_round_half_up(198*10000, 10269) = 193 bps.
     data = _post(
         "/dishes/sayur_asam/delta",
-        {"household": SARI, "province": "nasional", "period_prev": "2026-10", "period_now": "2026-11"},
+        {
+            "household": SARI,
+            "province": "nasional",
+            "period_prev": "2026-10",
+            "period_now": "2026-11",
+        },
     )
     delta = data["delta"]
     assert (delta["cost_prev"], delta["cost_now"], delta["delta_rupiah"], delta["delta_bps"]) == (
@@ -151,7 +171,12 @@ def test_dish_delta_sayur_asam_hand_checked() -> None:
 def test_swaps_for_telur_balado() -> None:
     data = _post(
         "/swaps/evaluate",
-        {"household": SARI, "recipe_id": "telur_balado", "province": "nasional", "period": "2026-11"},
+        {
+            "household": SARI,
+            "recipe_id": "telur_balado",
+            "province": "nasional",
+            "period": "2026-11",
+        },
     )
     swaps = data["swaps"]
     assert swaps, "keriting->besar and kemasan->curah should both save money"
@@ -212,7 +237,9 @@ def test_plan_invalid_body_is_422(patch: dict) -> None:
 
 
 def test_plan_unknown_recipe_and_unknown_staple_are_422() -> None:
-    assert client.post("/api/v1/plan", json={**PLAN, "favorite_recipe_ids": ["x"]}).status_code == 422
+    assert (
+        client.post("/api/v1/plan", json={**PLAN, "favorite_recipe_ids": ["x"]}).status_code == 422
+    )
     bad_staple = {**PLAN, "staples": [{"commodity_id": "nope", "qty_base_per_portion_per_day": 1}]}
     assert client.post("/api/v1/plan", json=bad_staple).status_code == 422
 
@@ -241,9 +268,14 @@ def test_shopping_list_week_reconciles() -> None:
 def test_shopping_list_last_partial_week_and_out_of_range() -> None:
     last = _post("/plan/shopping-list", {"plan": PLAN, "week_index": 4})
     assert last["days_in_week"] == 2
-    rice = next(l for l in last["shopping_list"]["lines"] if l["commodity_id"] == "beras_medium_1")
+    rice = next(
+        ln for ln in last["shopping_list"]["lines"] if ln["commodity_id"] == "beras_medium_1"
+    )
     assert rice["total_qty_base"] == 150 * 2
-    assert client.post("/api/v1/plan/shopping-list", json={"plan": PLAN, "week_index": 5}).status_code == 422
+    assert (
+        client.post("/api/v1/plan/shopping-list", json={"plan": PLAN, "week_index": 5}).status_code
+        == 422
+    )
 
 
 # --------------------------------------------------------------------------- market movers
@@ -263,7 +295,12 @@ def test_market_movers_sorted_and_reconciled() -> None:
 
 
 def test_market_movers_missing_previous_snapshot_is_422() -> None:
-    assert client.post("/api/v1/market/movers", json={"plan": PLAN, "period_prev": "2026-09"}).status_code == 422
+    assert (
+        client.post(
+            "/api/v1/market/movers", json={"plan": PLAN, "period_prev": "2026-09"}
+        ).status_code
+        == 422
+    )
 
 
 # --------------------------------------------------------------------------- budget / explain
@@ -280,13 +317,22 @@ def test_budget_impact_endpoint() -> None:
     assert data["currency"] == "IDR"
 
 
-@pytest.mark.parametrize("body", [{"plan_total": -1, "food_envelope": 1}, {"plan_total": "1", "food_envelope": 1}, {"plan_total": 1}])
+@pytest.mark.parametrize(
+    "body",
+    [
+        {"plan_total": -1, "food_envelope": 1},
+        {"plan_total": "1", "food_envelope": 1},
+        {"plan_total": 1},
+    ],
+)
 def test_budget_impact_invalid_is_422(body: dict) -> None:
     assert client.post("/api/v1/budget/impact", json=body).status_code == 422
 
 
 def test_explain_budget_impact_uses_template() -> None:
-    impact = _post("/budget/impact", {"plan_total": 2_400_000, "food_envelope": 3_000_000})["impact"]
+    impact = _post("/budget/impact", {"plan_total": 2_400_000, "food_envelope": 3_000_000})[
+        "impact"
+    ]
     data = _post("/explain", {"kind": "budget_impact", "facts": impact, "lang": "id"})
     assert data["provider"] == "template"
     assert "Rp 600.000" in data["text"]
@@ -295,7 +341,12 @@ def test_explain_budget_impact_uses_template() -> None:
 def test_explain_dish_delta_from_engine_output() -> None:
     delta = _post(
         "/dishes/sayur_asam/delta",
-        {"household": SARI, "province": "nasional", "period_prev": "2026-10", "period_now": "2026-11"},
+        {
+            "household": SARI,
+            "province": "nasional",
+            "period_prev": "2026-10",
+            "period_now": "2026-11",
+        },
     )["delta"]
     data = _post("/explain", {"kind": "dish_delta", "facts": delta, "lang": "en"})
     assert "Rp 10.467" in data["text"] and "1.93%" in data["text"]

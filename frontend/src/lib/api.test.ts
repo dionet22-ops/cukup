@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { demoProfile, findEntry, jsonResponse, liveFetch, offlineFetch } from "../test/bundle";
+import { bundleIndex, demoProfile, favoritesRankingKey, jsonResponse, liveFetch, offlineFetch } from "../test/bundle";
 import { offlineStore } from "../state/offline";
 import {
   configureApi,
@@ -9,7 +9,10 @@ import {
   MissingPriceApiError,
   OfflineMiss,
   ParseError,
+  postDelta,
   postRanking,
+  postRecipeBook,
+  postSwaps,
   rankingBody,
   ValidationApiError,
 } from "./api";
@@ -18,8 +21,14 @@ import { rawInt } from "./money";
 
 describe("request bodies match the demo bundle", () => {
   it("ranking body for the demo profile is a bundle key", () => {
-    const [key] = findEntry("POST /api/v1/dishes/ranking ");
-    expect(keyFor("POST", "/api/v1/dishes/ranking", rankingBody(demoProfile()))).toBe(key);
+    expect(bundleIndex.entries[keyFor("POST", "/api/v1/dishes/ranking", rankingBody(demoProfile()))]).toBeDefined();
+  });
+
+  it("the Buku Resep grid request (all recipes, GET /recipes order) is a bundle key", async () => {
+    configureApi({ fetch: offlineFetch(), offlineOnly: true });
+    const ids = (await getRecipes()).data.recipes.map((r) => r.id);
+    const result = await postRecipeBook(demoProfile(), ids);
+    expect(result.data.ranked.length + result.data.unpriced.length).toBe(ids.length);
   });
 });
 
@@ -60,7 +69,7 @@ describe("live mode", () => {
   });
 
   it("rejects a float money value as ParseError", async () => {
-    const [key] = findEntry("POST /api/v1/dishes/ranking ");
+    const key = favoritesRankingKey();
     configureApi({
       fetch: liveFetch((k) => {
         if (k !== key) return undefined;
@@ -98,6 +107,15 @@ describe("offline", () => {
     configureApi({ fetch: fetchImpl, offlineOnly: true });
     await postRanking(demoProfile());
     expect(fetchImpl.calls).toEqual([]);
+  });
+
+  it("maps a bundled 409 missing_price answer to MissingPriceApiError, not OfflineMiss (buku-resep R2.3)", async () => {
+    configureApi({ fetch: offlineFetch(), offlineOnly: true });
+    const error = await postDelta(demoProfile(), "tumis_kangkung").catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(MissingPriceApiError);
+    expect((error as MissingPriceApiError).commodityIds).toContain("kecap_manis");
+    const swaps = await postSwaps(demoProfile(), "semur_daging").catch((e: unknown) => e);
+    expect(swaps).toBeInstanceOf(MissingPriceApiError);
   });
 
   it("raises OfflineMiss for input the bundle does not contain", async () => {

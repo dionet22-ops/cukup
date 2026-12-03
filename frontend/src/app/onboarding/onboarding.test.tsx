@@ -11,19 +11,19 @@ import { draftFromDemo, emptyDraft, toProfile, validateStep } from "./draft";
 const next = () => userEvent.click(screen.getByRole("button", { name: "Lanjut" }));
 
 describe("onboarding flow", () => {
-  it("demo household prefill finishes with the demo profile and opens Bulan ini", async () => {
+  it("demo household prefill finishes with the demo profile and opens Beranda", async () => {
     configureApi({ fetch: liveFetch(), offlineOnly: false });
-    renderApp("/mulai");
+    renderApp("/app/mulai");
     await userEvent.click(await screen.findByRole("button", { name: "Pakai keluarga demo" }));
     expect(screen.getByText("Langkah 5 dari 5")).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Selesai" }));
     expect(profileStore.get()).toEqual(demoProfile());
-    expect(await screen.findByTestId("dish-telur_balado")).toBeInTheDocument();
+    expect(await screen.findByTestId("beranda")).toBeInTheDocument();
   });
 
   it("requires steps 1 to 4 and allows skipping step 5", async () => {
     configureApi({ fetch: liveFetch(), offlineOnly: false });
-    renderApp("/mulai");
+    renderApp("/app/mulai");
     await screen.findByRole("button", { name: "Pakai keluarga demo" });
 
     await next();
@@ -42,7 +42,7 @@ describe("onboarding flow", () => {
     const envelope = screen.getByLabelText("Amplop lauk & sayur per bulan (Rp)");
     await userEvent.clear(envelope);
     await userEvent.type(envelope, "1.300.000");
-    expect(screen.getByText("Anda isi: Rp 1.300.000")).toBeInTheDocument();
+    expect(screen.getByText("Kamu isi: Rp 1.300.000")).toBeInTheDocument();
     await next();
 
     await screen.findByRole("button", { name: "Telur Balado" });
@@ -70,7 +70,7 @@ describe("onboarding flow", () => {
 
   it("marks dishes that need a price and stores the user's price", async () => {
     configureApi({ fetch: liveFetch(), offlineOnly: false });
-    renderApp("/mulai");
+    renderApp("/app/mulai");
     await userEvent.click(await screen.findByRole("button", { name: "Pakai keluarga demo" }));
     await userEvent.click(screen.getByRole("button", { name: "Kembali" }));
     expect((await screen.findAllByText("perlu harga: Kecap Manis")).length).toBeGreaterThan(0);
@@ -82,7 +82,7 @@ describe("onboarding flow", () => {
 
   it("asks for no bank details or passwords", async () => {
     configureApi({ fetch: liveFetch(), offlineOnly: false });
-    const { container } = renderApp("/mulai");
+    const { container } = renderApp("/app/mulai");
     await userEvent.click(await screen.findByRole("button", { name: "Pakai keluarga demo" }));
     expect(container.querySelectorAll('input[type="password"]')).toHaveLength(0);
     const labels = [...container.querySelectorAll("label")].map((l) => l.textContent ?? "");

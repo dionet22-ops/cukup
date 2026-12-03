@@ -13,7 +13,7 @@ import hashlib
 import json
 import os
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
@@ -71,6 +71,7 @@ class Catalog:
     swap_rules: tuple[SwapRule, ...]
     reference_prices: dict[str, dict[str, Any]]
     demo: dict[str, Any]
+    recipe_steps: dict[str, dict[str, list[dict[str, str]]]] = field(default_factory=dict)
 
 
 def data_dir() -> Path:
@@ -122,11 +123,19 @@ def _load_catalog(directory: str) -> Catalog:
             name_en=c["name_en"],
             base_unit=c["base_unit"],
             category=c["category"],
+            dish_label_id=c.get("dish_label_id", ""),
+            dish_label_en=c.get("dish_label_en", ""),
         )
         for c in _read_json(seed / "commodities.json")
     }
     recipes: dict[str, Recipe] = {}
+    recipe_steps: dict[str, dict[str, list[dict[str, str]]]] = {}
     for r in _read_json(seed / "recipes.json"):
+        # Cooking steps are display text only; the Engine never reads them.
+        recipe_steps[r["id"]] = {
+            "steps_id": [dict(s) for s in r.get("steps_id", [])],
+            "steps_en": [dict(s) for s in r.get("steps_en", [])],
+        }
         recipe = Recipe(
             id=r["id"],
             name_id=r["name_id"],
@@ -134,7 +143,10 @@ def _load_catalog(directory: str) -> Catalog:
             servings_ref=r.get("servings_ref", 1),
             tags=tuple(r.get("tags", ())),
             protein_tag=r.get("protein_tag", "none"),
-            lines=tuple(RecipeLine(l["commodity_id"], l["qty_base"]) for l in r["lines"]),
+            lines=tuple(RecipeLine(ln["commodity_id"], ln["qty_base"]) for ln in r["lines"]),
+            main_commodity_id=r.get("main_commodity_id"),
+            name_pattern_id=r.get("name_pattern_id", ""),
+            name_pattern_en=r.get("name_pattern_en", ""),
         )
         validate_recipe(recipe, commodities)
         recipes[recipe.id] = recipe
@@ -164,6 +176,7 @@ def _load_catalog(directory: str) -> Catalog:
         swap_rules=swap_rules,
         reference_prices=reference,
         demo=_read_json(seed / "demo_household.json"),
+        recipe_steps=recipe_steps,
     )
 
 

@@ -30,10 +30,7 @@ import pytest
 
 from app.engine.money import div_round_half_up
 from app.engine.planner import (
-    AppliedChange,
-    MonthPlan,
     PlanRequest,
-    SlotAssignment,
     StapleSetting,
     plan,
 )
@@ -131,7 +128,7 @@ RECIPE_B = Recipe(
 )
 # Cost for 1 adult:
 #   bawang_merah:  div_round_half_up(43500*30*1000, 1_000_000) = 1305
-#   bawang_putih:  div_round_half_up(40100*15*1000, 1_000_000) = 602 (40100*15=601500 → 602 rounding)
+#   bawang_putih:  div_round_half_up(40100*15*1000, 1_000_000) = 602 (601500 → 602 rounding)
 #   minyak:        div_round_half_up(24900*20*1000, 1_000_000) = 498
 #   total = 2405
 
@@ -245,7 +242,8 @@ def test_changes_have_positive_savings() -> None:
         flavor_note_id="Kurang pedas",
         flavor_note_en="Less spicy",
     )
-    # cabai cost: 1984; after swap: gula cost = div_round_half_up(17200 * 10 * 1000, 1_000_000) = 172
+    # cabai cost: 1984
+    # after swap: gula cost = div_round_half_up(17200 * 10 * 1000, 1_000_000) = 172
     # savings per slot = 1984 - 172 = 1812
     # 7 slots: recipe_a appears ~half the slots; set low budget to force action
     result = plan(
@@ -258,6 +256,39 @@ def test_changes_have_positive_savings() -> None:
     )
     for change in result.changes:
         assert change.savings > 0, f"Change {change.action_id} has non-positive savings"
+
+
+def test_swap_change_reports_affected_meals_and_days() -> None:
+    """polish-v2 6.4: a swap's affected meal count and day range match the slots it changed."""
+    swap = SwapRule(
+        id="test_swap",
+        from_commodity="cabai_merah_keriting",
+        to_commodity="gula_pasir_lokal",
+        ratio_permille=500,
+        applies_to_tags=(),
+        flavor_note_id="Kurang pedas",
+        flavor_note_en="Less spicy",
+    )
+    result = plan(base_request(budget=1, days=7, slots_per_day=1, swap_rules=(swap,)))
+    swaps = [c for c in result.changes if c.kind == "swap"]
+    assert swaps
+    for change in swaps:
+        # Counted when the swap was applied; a later replace may have reassigned some slots.
+        assert 1 <= change.affected_meals <= 7
+        assert change.first_day is not None and change.last_day is not None
+        assert 0 <= change.first_day <= change.last_day <= 6
+        # The swap still sits on every slot that kept the swapped recipe.
+        kept = [
+            s.day
+            for s in result.slots
+            if s.recipe_id == change.recipe_id and s.swap_rule_id == change.rule_id
+        ]
+        assert len(kept) <= change.affected_meals
+        assert all(change.first_day <= d <= change.last_day for d in kept)
+    for change in result.changes:
+        if change.kind == "replace":
+            assert change.affected_meals == 1
+            assert change.first_day == change.last_day
 
 
 # ---------------------------------------------------------------------------

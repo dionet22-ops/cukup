@@ -28,12 +28,30 @@ def _build(prices: dict[str, int], budget: int, adults: int, children: int, reve
     }
     snapshot = {c: prices[c] for c in order}
     recipes = (
-        Recipe("r1", "r1", "r1", tags=("chicken",), protein_tag="animal",
-               lines=(RecipeLine("ayam", 150), RecipeLine("bawang", 20))),
-        Recipe("r2", "r2", "r2", tags=("veg",), protein_tag="none",
-               lines=(RecipeLine("cabai", 30), RecipeLine("bawang", 10))),
-        Recipe("r3", "r3", "r3", tags=("tempeh",), protein_tag="plant",
-               lines=(RecipeLine("tempe", 100), RecipeLine("cabai", 10))),
+        Recipe(
+            "r1",
+            "r1",
+            "r1",
+            tags=("chicken",),
+            protein_tag="animal",
+            lines=(RecipeLine("ayam", 150), RecipeLine("bawang", 20)),
+        ),
+        Recipe(
+            "r2",
+            "r2",
+            "r2",
+            tags=("veg",),
+            protein_tag="none",
+            lines=(RecipeLine("cabai", 30), RecipeLine("bawang", 10)),
+        ),
+        Recipe(
+            "r3",
+            "r3",
+            "r3",
+            tags=("tempeh",),
+            protein_tag="plant",
+            lines=(RecipeLine("tempe", 100), RecipeLine("cabai", 10)),
+        ),
     )
     if reverse:
         recipes = tuple(reversed(recipes))
@@ -42,8 +60,15 @@ def _build(prices: dict[str, int], budget: int, adults: int, children: int, reve
     resolver = PriceResolver(snapshot, {}, {}, "2026-11")
     staples = (StapleSetting("beras", 150),)
     request = PlanRequest(
-        household=household, favorites=recipes, swap_rules=rules, commodities=commodities,
-        resolver=resolver, budget=budget, days=14, slots_per_day=2, max_per_week=4,
+        household=household,
+        favorites=recipes,
+        swap_rules=rules,
+        commodities=commodities,
+        resolver=resolver,
+        budget=budget,
+        days=14,
+        slots_per_day=2,
+        max_per_week=4,
         staples=staples,
     )
     month = plan(request)
@@ -51,7 +76,9 @@ def _build(prices: dict[str, int], budget: int, adults: int, children: int, reve
     shop = shopping_list(
         list(month.slots[:14]), recipe_map, staples, 7, household, commodities, resolver
     )
-    return canonical_bytes({"plan": month, "shopping": shop, "budget": budget_impact(month.total, budget)})
+    return canonical_bytes(
+        {"plan": month, "shopping": shop, "budget": budget_impact(month.total, budget)}
+    )
 
 
 @given(

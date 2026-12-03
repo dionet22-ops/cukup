@@ -24,3 +24,28 @@ Thumbs.db
 
 # test artifacts
 test_output.txt
+
+# Playwright
+frontend/test-results/
+frontend/playwright-report/
+
+# local temp output from agent runs
+tsc_tmp.txt
+.tmp_*
+.coverage
+guard_exit_tmp.txt
+
+# agent scratch output (Kiro / Claude)
+tmp_*
+**/tmp_*
+vitest_*.txt
+vitest_out.json
+lint_*.txt
+ruff_out.txt
+size.txt
+build_demo_*.txt
+*_tail.txt
+pytest_*.txt
+bundle_stats.txt
+guard_console.txt
+*_output.txt

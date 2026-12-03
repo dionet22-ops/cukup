@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Cukup — Tambah ke jadwal</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:#0B0C10}
+a{color:#166534}a:hover{color:#14532D}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 844px; overflow: hidden; background: #F4F3F1; font-family: 'Plus Jakarta Sans', system-ui, sans-serif">
+
+  <img src="/_blob/e6d724bd62f9e4ee82185a5c8aa28246" alt="" style="width: 100%; height: 260px; object-fit: cover; display: block">
+  <div aria-hidden="true" style="position: absolute; inset: 0; background: rgba(11,12,16,.45)"></div>
+
+  <section role="dialog" aria-label="Tambah Telur Balado ke jadwal" style="position: absolute; left: 0; right: 0; bottom: 0; border-radius: 28px 28px 0 0; background: #FFFFFF; padding: 10px 16px 20px; display: flex; flex-direction: column; gap: 14px">
+    <span aria-hidden="true" style="align-self: center; width: 44px; height: 5px; border-radius: 999px; background: #D5D6DC"></span>
+    <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 10px">
+      <div style="display: flex; flex-direction: column; gap: 2px">
+        <h1 style="margin: 0; font-size: 20px">Tambah ke jadwal</h1>
+        <span style="font-size: 14px; color: #4A4F5C">Telur Balado · Rp 14.821 sekali masak</span>
+      </div>
+      <a href="ResepDetail.dc.html" aria-label="Tutup" style="width: 44px; height: 44px; border-radius: 50%; background: #F4F3F1; display: flex; align-items: center; justify-content: center; color: #0B0C10"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></a>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <span style="font-size: 13px; font-weight: 700; color: #3A3F4B">Hari · minggu 2–8 November 2026 (contoh)</span>
+      <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px">
+        <button type="button" style="min-height: 56px; border-radius: 12px; border: 1px solid #D5D6DC; background: #FFFFFF; font: inherit; font-size: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px">Sen<b style="font-size: 15px">2</b></button>
+        <button type="button" aria-pressed="true" style="min-height: 56px; border-radius: 12px; border: 2px solid #166534; background: #166534; color: #FFFFFF; font: inherit; font-size: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px">Sel<b style="font-size: 15px">3</b></button>
+        <button type="button" style="min-height: 56px; border-radius: 12px; border: 1px solid #D5D6DC; background: #FFFFFF; font: inherit; font-size: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px">Rab<b style="font-size: 15px">4</b></button>
+        <button type="button" style="min-height: 56px; border-radius: 12px; border: 1px solid #D5D6DC; background: #FFFFFF; font: inherit; font-size: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px">Kam<b style="font-size: 15px">5</b></button>
+        <button type="button" style="min-height: 56px; border-radius: 12px; border: 1px solid #D5D6DC; background: #FFFFFF; font: inherit; font-size: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px">Jum<b style="font-size: 15px">6</b></button>
+        <button type="button" style="min-height: 56px; border-radius: 12px; border: 1px solid #D5D6DC; background: #FFFFFF; font: inherit; font-size: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px">Sab<b style="font-size: 15px">7</b></button>
+        <button type="button" style="min-height: 56px; border-radius: 12px; border: 1px solid #D5D6DC; background: #FFFFFF; font: inherit; font-size: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px">Min<b style="font-size: 15px">8</b></button>
+      </div>
+    </div>
+
+    <fieldset style="margin: 0; padding: 0; border: 0; display: flex; flex-direction: column; gap: 8px">
+      <legend style="font-size: 13px; font-weight: 700; color: #3A3F4B; margin-bottom: 8px">Waktu makan · Selasa 3 November</legend>
+      <label style="min-height: 56px; border-radius: 16px; border: 2px solid #166534; background: #E6F1EA; padding: 8px 14px; display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 12px; align-items: center">
+        <input type="radio" name="slot" checked="" style="width: 20px; height: 20px">
+        <span style="display: flex; flex-direction: column"><b style="font-size: 15px">Pagi</b><span style="font-size: 13px; color: #3A3F4B">Masih kosong · diisi Telur Balado</span></span>
+      </label>
+      <label style="min-height: 56px; border-radius: 16px; border: 1px solid #D5D6DC; padding: 8px 14px; display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 12px; align-items: center">
+        <input type="radio" name="slot" style="width: 20px; height: 20px">
+        <span style="display: flex; flex-direction: column"><b style="font-size: 15px">Siang</b><span style="font-size: 13px; color: #3A3F4B">Sayur Asam · akan diganti</span></span>
+      </label>
+      <label style="min-height: 56px; border-radius: 16px; border: 1px solid #D5D6DC; padding: 8px 14px; display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 12px; align-items: center">
+        <input type="radio" name="slot" style="width: 20px; height: 20px">
+        <span style="display: flex; flex-direction: column"><b style="font-size: 15px">Malam</b><span style="font-size: 13px; color: #3A3F4B">Ayam Goreng Bumbu Kuning · akan diganti</span></span>
+      </label>
+    </fieldset>
+
+    <p style="margin: 0; padding: 10px 12px; border-radius: 12px; background: #FDF0D8; font-size: 13px; line-height: 1.45">Masuk sebagai <b>draf</b>. Jadwal tersimpan dan Daftar baru berubah setelah kamu tekan <b>Simpan jadwal</b> di Dapur.</p>
+
+    <a href="JadwalV2.dc.html" style="min-height: 56px; border-radius: 18px; background: #166534; color: #FFFFFF; font-weight: 800; font-size: 16px; display: flex; align-items: center; justify-content: center; text-decoration: none">Masukkan ke draf · lihat jadwal</a>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

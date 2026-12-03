@@ -82,6 +82,26 @@ export function profileFromDemo(demo: DemoHousehold): Profile {
   };
 }
 
+/** Pure: overrides with `commodityId` set to `value` (rupiah per reference unit, positive safe integer). */
+export function setOverride(
+  overrides: Readonly<Record<string, number>>,
+  commodityId: string,
+  value: number,
+): Record<string, number> {
+  if (!Number.isSafeInteger(value) || value <= 0) throw new RangeError("override must be a positive safe integer");
+  return { ...overrides, [commodityId]: value };
+}
+
+/** Pure: overrides without `commodityId`. */
+export function resetOverride(
+  overrides: Readonly<Record<string, number>>,
+  commodityId: string,
+): Record<string, number> {
+  const next: Record<string, number> = { ...overrides };
+  delete next[commodityId];
+  return next;
+}
+
 export const profileStore = createStore<Profile | null>({
   key: "cukup.profile.v1",
   initial: null,

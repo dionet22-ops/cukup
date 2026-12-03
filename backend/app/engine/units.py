@@ -7,7 +7,6 @@ by REFERENCE_SIZE.
 
 from __future__ import annotations
 
-import dataclasses
 from dataclasses import dataclass
 from typing import Literal
 
@@ -41,6 +40,8 @@ class Commodity:
     name_en: str  # English name
     base_unit: Literal["g", "ml", "pcs"]
     category: str
+    dish_label_id: str = ""  # short label used when this is a dish's main ingredient
+    dish_label_en: str = ""
 
 
 @dataclass(frozen=True)
@@ -69,6 +70,9 @@ class Recipe:
     tags: tuple[str, ...] = ()
     protein_tag: Literal["animal", "plant", "none"] = "none"
     lines: tuple[RecipeLine, ...] = ()
+    main_commodity_id: str | None = None  # ingredient the dish is named after
+    name_pattern_id: str = ""  # contains exactly one "{main}" when main_commodity_id is set
+    name_pattern_en: str = ""
 
 
 @dataclass(frozen=True)
@@ -114,5 +118,6 @@ def validate_recipe(recipe: Recipe, commodities: dict[str, Commodity]) -> None:
     for line in recipe.lines:
         if line.commodity_id not in commodities:
             raise EngineValidationError(
-                f"Recipe '{recipe.id}': commodity '{line.commodity_id}' not found in commodity catalogue"
+                f"Recipe '{recipe.id}': commodity '{line.commodity_id}' "
+                "not found in commodity catalogue"
             )

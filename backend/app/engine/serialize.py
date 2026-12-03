@@ -28,7 +28,11 @@ def to_plain(obj: Any) -> Any:
         EngineValidationError: On float values or non-str dict keys.
     """
     if dataclasses.is_dataclass(obj) and not isinstance(obj, type):
-        return {f.name: to_plain(getattr(obj, f.name)) for f in dataclasses.fields(obj)}
+        out_dc = {f.name: to_plain(getattr(obj, f.name)) for f in dataclasses.fields(obj)}
+        # Computed properties a dataclass wants in its JSON (e.g. MonthPlan.total_savings).
+        for prop in getattr(type(obj), "SERIALIZE_PROPERTIES", ()):
+            out_dc[prop] = to_plain(getattr(obj, prop))
+        return out_dc
     if isinstance(obj, dict):
         out: dict[str, Any] = {}
         for key, value in obj.items():
@@ -54,9 +58,7 @@ def canonical_json(obj: Any) -> str:
     Returns:
         Compact JSON text with sorted keys; identical input always yields identical text.
     """
-    return json.dumps(
-        to_plain(obj), sort_keys=True, separators=(",", ":"), ensure_ascii=True
-    )
+    return json.dumps(to_plain(obj), sort_keys=True, separators=(",", ":"), ensure_ascii=True)
 
 
 def canonical_bytes(obj: Any) -> bytes:

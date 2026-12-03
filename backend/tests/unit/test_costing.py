@@ -37,7 +37,7 @@ Sari household (2 adults + 2 children, child_factor=500 → portion_factor=3000)
 
 import pytest
 
-from app.engine.costing import LineCost, RecipeCost, line_cost, recipe_cost
+from app.engine.costing import recipe_cost
 from app.engine.money import EngineValidationError
 from app.engine.prices import MissingPriceError, PriceResolver, ResolvedPrice
 from app.engine.units import Commodity, Household, Recipe, RecipeLine
@@ -210,7 +210,7 @@ def test_missing_price_raises() -> None:
 
 
 def test_missing_commodity_raises() -> None:
-    """A recipe line whose commodity_id is not in the commodities dict raises EngineValidationError."""
+    """A recipe line whose commodity_id is not in the commodities raises EngineValidationError."""
     recipe_with_unknown_commodity = Recipe(
         id="test_recipe",
         name_id="Test",

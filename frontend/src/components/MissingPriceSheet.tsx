@@ -66,7 +66,7 @@ export function MissingPriceSheet({
         <div className="mt-4 space-y-3">
           {commodityIds.map((id, index) => {
             const commodity = byId.get(id);
-            const name = commodity ? nameOf(lang, commodity) : id;
+            const name = nameOf(lang, commodity ?? { id });
             const unit = t(`unit.${commodity?.base_unit ?? "g"}`);
             const inputId = `price-${id}`;
             return (

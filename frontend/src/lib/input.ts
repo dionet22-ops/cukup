@@ -17,3 +17,10 @@ export function parseCount(text: string): number | null {
   const value = Number(trimmed);
   return Number.isSafeInteger(value) ? value : null;
 }
+
+/** Strict digit-only parser for price overrides: /^\d+$/ and a safe integer, else null. */
+export function parseDigits(text: string): number | null {
+  if (!/^\d+$/.test(text)) return null;
+  const value = Number(text);
+  return Number.isSafeInteger(value) ? value : null;
+}

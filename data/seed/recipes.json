@@ -2,10 +2,25 @@
   {
     "id": "telur_balado",
     "name_id": "Telur Balado",
-    "name_en": "Spicy Scrambled Egg",
+    "name_en": "Telur Balado — eggs in chili sauce",
+    "main_commodity_id": "telur_ayam_ras",
+    "name_pattern_id": "{main} Balado",
+    "name_pattern_en": "{main} Balado",
     "servings_ref": 1,
     "tags": ["egg", "spicy"],
     "protein_tag": "animal",
+    "steps_id": [
+      {"title": "Rebus telur", "text": "Rebus telur sampai matang, dinginkan sebentar, lalu kupas."},
+      {"title": "Haluskan bumbu", "text": "Haluskan cabai merah keriting, bawang merah, dan bawang putih."},
+      {"title": "Tumis bumbu", "text": "Tumis bumbu halus dengan minyak sampai harum dan matang. Aduk perlahan."},
+      {"title": "Masukkan telur", "text": "Masukkan telur, aduk sampai terbalut bumbu, masak sebentar lalu sajikan."}
+    ],
+    "steps_en": [
+      {"title": "Boil the eggs", "text": "Boil the eggs until cooked, let them cool a little, then peel."},
+      {"title": "Grind the spices", "text": "Grind the red curly chili, shallots and garlic."},
+      {"title": "Sauté the paste", "text": "Sauté the ground paste in oil until fragrant and cooked. Stir slowly."},
+      {"title": "Add the eggs", "text": "Add the eggs, stir until coated, cook briefly and serve."}
+    ],
     "lines": [
       { "commodity_id": "telur_ayam_ras",        "qty_base": 60 },
       { "commodity_id": "cabai_merah_keriting",   "qty_base": 20 },
@@ -18,9 +33,26 @@
     "id": "ayam_goreng_bumbu_kuning",
     "name_id": "Ayam Goreng Bumbu Kuning",
     "name_en": "Turmeric Fried Chicken",
+    "main_commodity_id": "daging_ayam_ras",
+    "name_pattern_id": "{main} Goreng Bumbu Kuning",
+    "name_pattern_en": "Turmeric Fried {main}",
     "servings_ref": 1,
     "tags": ["chicken", "fried"],
     "protein_tag": "animal",
+    "steps_id": [
+      {"title": "Haluskan bumbu", "text": "Haluskan bawang merah, bawang putih, kunyit, jahe, kemiri, dan serai yang dimemarkan."},
+      {"title": "Lumuri ayam", "text": "Lumuri potongan ayam dengan bumbu halus dan garam, lalu diamkan sebentar."},
+      {"title": "Rebus ayam", "text": "Masukkan ayam beserta bumbunya ke panci dengan sedikit air. Masak sampai air menyusut."},
+      {"title": "Goreng ayam", "text": "Panaskan minyak, goreng ayam sampai kuning kecokelatan, lalu tiriskan."},
+      {"title": "Sajikan", "text": "Sajikan selagi hangat bersama nasi dan lalapan."}
+    ],
+    "steps_en": [
+      {"title": "Grind the spices", "text": "Grind shallots, garlic, turmeric, ginger and candlenuts. Bruise the lemongrass."},
+      {"title": "Coat the chicken", "text": "Rub the chicken pieces with the paste and salt, then let them rest a while."},
+      {"title": "Simmer the chicken", "text": "Put the chicken and its spices in a pot with a little water. Cook until the water reduces."},
+      {"title": "Fry the chicken", "text": "Heat the oil, fry the chicken until golden brown, then drain."},
+      {"title": "Serve", "text": "Serve warm with rice and fresh vegetables."}
+    ],
     "lines": [
       { "commodity_id": "daging_ayam_ras",        "qty_base": 150 },
       { "commodity_id": "bawang_merah",           "qty_base": 20  },
@@ -36,9 +68,26 @@
     "id": "sambal_goreng_ayam",
     "name_id": "Sambal Goreng Ayam",
     "name_en": "Spicy Stir-fried Chicken",
+    "main_commodity_id": "daging_ayam_ras",
+    "name_pattern_id": "Sambal Goreng {main}",
+    "name_pattern_en": "Spicy Stir-fried {main}",
     "servings_ref": 1,
     "tags": ["chicken", "spicy"],
     "protein_tag": "animal",
+    "steps_id": [
+      {"title": "Siapkan ayam", "text": "Potong ayam, lalu goreng sebentar atau rebus sampai setengah matang."},
+      {"title": "Haluskan bumbu", "text": "Haluskan cabai merah keriting, cabai rawit, bawang merah, dan bawang putih."},
+      {"title": "Tumis bumbu", "text": "Tumis bumbu halus bersama lengkuas yang dimemarkan sampai harum."},
+      {"title": "Masukkan ayam", "text": "Masukkan ayam, gula, dan garam. Aduk sampai bumbu merata."},
+      {"title": "Masak sampai meresap", "text": "Tambahkan sedikit air, masak dengan api kecil sampai bumbu meresap, lalu sajikan."}
+    ],
+    "steps_en": [
+      {"title": "Prepare the chicken", "text": "Cut the chicken, then fry briefly or boil until half cooked."},
+      {"title": "Grind the spices", "text": "Grind red curly chili, bird's-eye chili, shallots and garlic."},
+      {"title": "Sauté the paste", "text": "Sauté the ground paste with bruised galangal until fragrant."},
+      {"title": "Add the chicken", "text": "Add the chicken, sugar and salt. Stir until the spices coat evenly."},
+      {"title": "Cook until absorbed", "text": "Add a little water, cook on low heat until the sauce is absorbed, then serve."}
+    ],
     "lines": [
       { "commodity_id": "daging_ayam_ras",        "qty_base": 120 },
       { "commodity_id": "cabai_merah_keriting",   "qty_base": 25  },
@@ -57,6 +106,18 @@
     "servings_ref": 1,
     "tags": ["vegetable", "quick"],
     "protein_tag": "none",
+    "steps_id": [
+      {"title": "Siapkan sayur", "text": "Petik kangkung, cuci bersih, lalu tiriskan."},
+      {"title": "Iris bumbu", "text": "Iris bawang merah, bawang putih, dan cabai merah besar."},
+      {"title": "Tumis bumbu", "text": "Panaskan minyak, tumis irisan bumbu sampai harum."},
+      {"title": "Masukkan kangkung", "text": "Masukkan kangkung, tambahkan kecap manis dan garam, lalu aduk cepat."}
+    ],
+    "steps_en": [
+      {"title": "Prepare the greens", "text": "Pick the water spinach, wash well, then drain."},
+      {"title": "Slice the aromatics", "text": "Slice shallots, garlic and large red chili."},
+      {"title": "Sauté the aromatics", "text": "Heat the oil and sauté the sliced aromatics until fragrant."},
+      {"title": "Add the water spinach", "text": "Add the water spinach, sweet soy sauce and salt, then stir quickly."}
+    ],
     "lines": [
       { "commodity_id": "kangkung",               "qty_base": 150 },
       { "commodity_id": "bawang_merah",           "qty_base": 10  },
@@ -70,9 +131,24 @@
     "id": "tempe_orek",
     "name_id": "Tempe Orek",
     "name_en": "Sweet Crispy Tempeh",
+    "main_commodity_id": "tempe",
+    "name_pattern_id": "{main} Orek",
+    "name_pattern_en": "Sweet Crispy {main}",
     "servings_ref": 1,
     "tags": ["tempeh", "sweet"],
     "protein_tag": "plant",
+    "steps_id": [
+      {"title": "Potong tempe", "text": "Potong tempe tipis-tipis atau dadu kecil."},
+      {"title": "Goreng tempe", "text": "Goreng tempe sampai kekuningan, lalu tiriskan."},
+      {"title": "Tumis bumbu", "text": "Tumis irisan bawang merah, bawang putih, dan cabai sampai harum."},
+      {"title": "Masukkan tempe", "text": "Masukkan tempe, gula, dan kecap manis. Aduk sampai bumbu meresap."}
+    ],
+    "steps_en": [
+      {"title": "Cut the tempeh", "text": "Cut the tempeh into thin slices or small cubes."},
+      {"title": "Fry the tempeh", "text": "Fry the tempeh until golden, then drain."},
+      {"title": "Sauté the aromatics", "text": "Sauté sliced shallots, garlic and chili until fragrant."},
+      {"title": "Add the tempeh", "text": "Add the tempeh, sugar and sweet soy sauce. Stir until the flavor is absorbed."}
+    ],
     "lines": [
       { "commodity_id": "tempe",                  "qty_base": 100 },
       { "commodity_id": "bawang_merah",           "qty_base": 10  },
@@ -90,6 +166,20 @@
     "servings_ref": 1,
     "tags": ["soup", "coconut"],
     "protein_tag": "none",
+    "steps_id": [
+      {"title": "Potong sayur", "text": "Potong labu siam, kentang, wortel, dan kacang panjang."},
+      {"title": "Tumis bumbu", "text": "Tumis bawang merah, bawang putih, cabai, dan lengkuas sampai harum."},
+      {"title": "Masukkan santan", "text": "Tuang air dan santan, aduk perlahan agar santan tidak pecah."},
+      {"title": "Masukkan sayur", "text": "Masukkan kentang dan wortel dahulu, lalu sayur lainnya."},
+      {"title": "Masak sampai empuk", "text": "Masak sampai sayur empuk, beri garam secukupnya, lalu sajikan."}
+    ],
+    "steps_en": [
+      {"title": "Cut the vegetables", "text": "Cut the chayote, potato, carrot and long beans."},
+      {"title": "Sauté the aromatics", "text": "Sauté shallots, garlic, chili and galangal until fragrant."},
+      {"title": "Add the coconut milk", "text": "Pour in water and coconut milk, stirring slowly so it does not split."},
+      {"title": "Add the vegetables", "text": "Add the potato and carrot first, then the other vegetables."},
+      {"title": "Cook until tender", "text": "Cook until the vegetables are tender, season with salt to taste, then serve."}
+    ],
     "lines": [
       { "commodity_id": "labu_siam",              "qty_base": 100 },
       { "commodity_id": "kentang",                "qty_base": 60  },
@@ -110,6 +200,20 @@
     "servings_ref": 1,
     "tags": ["soup", "sour"],
     "protein_tag": "none",
+    "steps_id": [
+      {"title": "Siapkan sayur", "text": "Potong kacang panjang, labu siam, dan wortel. Siapkan melinjo."},
+      {"title": "Rebus air", "text": "Rebus air bersama bawang merah, bawang putih, dan cabai rawit."},
+      {"title": "Masukkan bumbu asam", "text": "Masukkan asam jawa dan gula, lalu aduk."},
+      {"title": "Masukkan sayur", "text": "Masukkan sayur yang keras dahulu, lalu sayur lainnya."},
+      {"title": "Cicipi dan sajikan", "text": "Masak sampai sayur empuk, cicipi rasanya, lalu sajikan hangat."}
+    ],
+    "steps_en": [
+      {"title": "Prepare the vegetables", "text": "Cut the long beans, chayote and carrot. Set the melinjo aside."},
+      {"title": "Boil the water", "text": "Boil water with shallots, garlic and bird's-eye chili."},
+      {"title": "Add the tamarind", "text": "Add the tamarind and sugar, then stir."},
+      {"title": "Add the vegetables", "text": "Add the firmer vegetables first, then the rest."},
+      {"title": "Taste and serve", "text": "Cook until the vegetables are tender, taste, then serve warm."}
+    ],
     "lines": [
       { "commodity_id": "kacang_panjang",         "qty_base": 40  },
       { "commodity_id": "wortel",                 "qty_base": 40  },
@@ -126,9 +230,26 @@
     "id": "semur_daging",
     "name_id": "Semur Daging",
     "name_en": "Beef Stew",
+    "main_commodity_id": "daging_sapi_1",
+    "name_pattern_id": "Semur {main}",
+    "name_pattern_en": "{main} Stew",
     "servings_ref": 1,
     "tags": ["beef", "stew"],
     "protein_tag": "animal",
+    "steps_id": [
+      {"title": "Potong daging", "text": "Potong daging sapi dan kentang sesuai selera."},
+      {"title": "Tumis bumbu", "text": "Tumis bawang merah, bawang putih, jahe, dan kemiri halus sampai harum."},
+      {"title": "Masukkan daging", "text": "Masukkan daging, aduk sampai berubah warna, lalu tuang air."},
+      {"title": "Masak sampai empuk", "text": "Tambahkan kecap manis dan gula. Masak dengan api kecil sampai daging empuk."},
+      {"title": "Masukkan kentang", "text": "Masukkan kentang, masak sampai empuk dan kuah mengental, lalu sajikan."}
+    ],
+    "steps_en": [
+      {"title": "Cut the beef", "text": "Cut the beef and potatoes to the size you like."},
+      {"title": "Sauté the aromatics", "text": "Sauté shallots, garlic, ginger and ground candlenuts until fragrant."},
+      {"title": "Add the beef", "text": "Add the beef, stir until it changes color, then pour in water."},
+      {"title": "Cook until tender", "text": "Add sweet soy sauce and sugar. Cook on low heat until the beef is tender."},
+      {"title": "Add the potatoes", "text": "Add the potatoes, cook until tender and the sauce thickens, then serve."}
+    ],
     "lines": [
       { "commodity_id": "daging_sapi_1",          "qty_base": 100 },
       { "commodity_id": "kentang",                "qty_base": 80  },

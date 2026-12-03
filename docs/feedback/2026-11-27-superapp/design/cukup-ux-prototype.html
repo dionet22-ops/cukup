@@ -1,0 +1,181 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>Cukup — Prototype UX</title><style>body{margin:0;background:light-dark(#f2f3ef,#101a15);color-scheme:light dark}</style></head><body><div id="cukup-ux" class="viz-dotted-background">
+<style>
+#cukup-ux{--cq-bg:light-dark(#fff,#18231f);--cq-ink:light-dark(#172c24,#edf5ef);--cq-muted:light-dark(#65736b,#a5b6ac);--cq-soft:light-dark(#eff5ed,#243a2f);--cq-line:light-dark(#e5e9e3,#35473c);--cq-green:light-dark(#205c49,#9ed7b1);--cq-on:light-dark(#fff,#153022);--cq-warm:light-dark(#faf6ee,#353227);font-family:Arial,sans-serif;color:var(--cq-ink);padding:18px 8px;box-sizing:border-box}
+#cukup-ux *{box-sizing:border-box}
+#cukup-ux .cq-phone{max-width:410px;margin:auto;background:var(--cq-bg);border:1px solid var(--cq-line);border-radius:28px;overflow:hidden;box-shadow:0 12px 45px #17302514}
+#cukup-ux button,#cukup-ux input,#cukup-ux select,#cukup-ux textarea{font:inherit}
+#cukup-ux button{cursor:pointer;color:inherit}
+#cukup-ux button:focus-visible,#cukup-ux input:focus-visible,#cukup-ux select:focus-visible,#cukup-ux textarea:focus-visible{outline:3px solid #c99e35;outline-offset:3px}
+#cukup-ux .cq-demo{padding:9px 18px;background:var(--cq-warm);font-size:11px;letter-spacing:.06em;text-align:center;color:var(--cq-muted)}
+#cukup-ux .cq-header{display:flex;align-items:center;justify-content:space-between;padding:18px 20px 12px}
+#cukup-ux .cq-brand{font-size:23px;font-weight:700;color:var(--cq-green)}
+#cukup-ux .cq-sub{font-size:12px;color:var(--cq-muted);margin-top:3px}
+#cukup-ux .cq-iconbtn{border:1px solid var(--cq-line);border-radius:50%;background:var(--cq-bg);width:42px;height:42px}
+#cukup-ux .cq-main{padding:8px 20px 24px;min-height:540px}
+#cukup-ux h1{font-size:25px;line-height:1.18;letter-spacing:-.7px;margin:13px 0 9px}
+#cukup-ux h2{font-size:17px;margin:23px 0 12px;letter-spacing:-.2px}
+#cukup-ux h3{font-size:16px;margin:0 0 6px}
+#cukup-ux p{font-size:14px;line-height:1.55;margin:7px 0}
+#cukup-ux .cq-muted{color:var(--cq-muted)}
+#cukup-ux .cq-small{font-size:12px;line-height:1.5}
+#cukup-ux .cq-banner{background:var(--cq-soft);padding:20px;border-radius:20px;margin:17px 0}
+#cukup-ux .cq-banner h2{font-size:22px;margin:0 0 8px;max-width:250px}
+#cukup-ux .cq-btn{border:0;border-radius:12px;padding:13px 16px;background:var(--cq-green);color:var(--cq-on);font-weight:600;font-size:14px;min-height:44px;margin-top:12px}
+#cukup-ux .cq-full{width:100%}
+#cukup-ux .cq-secondary{background:var(--cq-bg);border:1px solid var(--cq-line);color:var(--cq-ink)}
+#cukup-ux .cq-link{background:transparent;color:var(--cq-green);border:0;padding:12px 0;font-size:14px;text-align:left;min-height:44px}
+#cukup-ux .cq-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px 7px;margin:17px 0 24px}
+#cukup-ux .cq-tile{border:0;background:transparent;padding:0;display:flex;align-items:center;flex-direction:column;gap:8px;font-size:11px;line-height:1.3;min-width:0}
+#cukup-ux .cq-symbol{width:54px;height:54px;border-radius:17px;background:var(--cq-soft);color:var(--cq-green);display:grid;place-items:center;font-size:25px;font-weight:400}
+#cukup-ux .cq-symbol i{font-style:normal}
+#cukup-ux .cq-symbol svg{width:25px;height:25px}
+#cukup-ux .cq-box{border:1px solid var(--cq-line);border-radius:17px;padding:17px;margin:12px 0;background:var(--cq-bg)}
+#cukup-ux .cq-row{display:flex;gap:12px;align-items:center;justify-content:space-between}
+#cukup-ux .cq-row>div{min-width:0}
+#cukup-ux .cq-rowbtn{width:100%;text-align:left;color:inherit}
+#cukup-ux .cq-tag{font-size:10px;letter-spacing:.04em;border-radius:6px;background:var(--cq-soft);padding:5px 7px;color:var(--cq-green);display:inline-block;margin-bottom:8px}
+#cukup-ux .cq-amount{font-size:30px;font-weight:700;letter-spacing:-1px;overflow-wrap:anywhere;margin:10px 0;color:var(--cq-green)}
+#cukup-ux .cq-rule{border:0;border-top:1px solid var(--cq-line);margin:15px 0}
+#cukup-ux .cq-check{display:flex;gap:12px;align-items:center;padding:14px 0;border-bottom:1px solid var(--cq-line);font-size:14px;min-height:48px}
+#cukup-ux .cq-check input{width:19px;height:19px;accent-color:#205c49;flex-shrink:0}
+#cukup-ux label.cq-field{display:block;margin:16px 0 7px;font-size:13px;font-weight:600}
+#cukup-ux input[type=text],#cukup-ux input[type=number],#cukup-ux select,#cukup-ux textarea{width:100%;background:var(--cq-bg);color:var(--cq-ink);border:1px solid var(--cq-line);border-radius:10px;padding:12px;font-size:16px}
+#cukup-ux textarea{min-height:80px;resize:vertical}
+#cukup-ux .cq-nav{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;padding:10px 12px 16px;border-top:1px solid var(--cq-line);background:var(--cq-bg)}
+#cukup-ux .cq-nav button{border:0;border-radius:12px;background:transparent;padding:9px 3px;color:var(--cq-muted);min-height:48px;font-size:11px}
+#cukup-ux .cq-nav button[aria-current=page]{background:var(--cq-soft);color:var(--cq-green);font-weight:700}
+#cukup-ux .cq-nav span{display:block;margin-bottom:4px;font-size:20px}
+#cukup-ux .cq-photo{display:grid;place-items:center;min-height:126px;border-radius:14px;background:var(--cq-warm);font-size:48px;margin-bottom:12px}
+#cukup-ux .cq-step{font-size:11px;letter-spacing:.08em;color:var(--cq-muted);text-transform:uppercase}
+#cukup-ux .cq-error{color:light-dark(#a02c22,#ffb4ab);font-size:13px;margin-top:12px}
+#cukup-ux .cq-status{background:var(--cq-soft);border-radius:10px;padding:10px 12px;font-size:13px;margin-bottom:14px}
+@media(max-width:360px){#cukup-ux .cq-main{padding-left:15px;padding-right:15px}#cukup-ux .cq-symbol{width:48px;height:48px}#cukup-ux h1{font-size:23px}}
+#cukup-ux .cq-week{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:14px 0}
+#cukup-ux .cq-week button{background:var(--cq-bg);border:1px solid var(--cq-line);border-radius:12px;padding:10px 0;min-height:54px;font-size:12px}
+#cukup-ux .cq-week strong{display:block;margin-top:6px;font-size:16px}
+#cukup-ux .cq-week button[aria-pressed=true]{background:var(--cq-green);color:var(--cq-on)}
+#cukup-ux input[type=url]{width:100%;padding:13px;border:1px solid var(--cq-line);border-radius:10px;background:var(--cq-bg);color:var(--cq-ink)}
+#cukup-ux a{color:var(--cq-green);overflow-wrap:anywhere}
+</style>
+<div class="cq-phone">
+<div class="cq-demo">PROTOTYPE UX · DATA CONTOH · TIDAK ADA TRANSAKSI</div>
+<header class="cq-header"><div><div class="cq-brand">cukup.</div><div class="cq-sub">Keluarga contoh</div></div><button class="cq-iconbtn" data-go="profile" aria-label="Buka profil">♙</button></header>
+<main class="cq-main" id="cq-screen" aria-label="Layar Cukup" aria-live="polite"></main>
+<nav class="cq-nav" aria-label="Navigasi utama">
+<button data-go="home"><span aria-hidden="true">⌂</span>Beranda</button><button data-go="shopping"><span aria-hidden="true">☷</span>Daftar</button><button data-go="money"><span aria-hidden="true">▱</span>Uang</button><button data-go="profile"><span aria-hidden="true">♙</span>Profil</button>
+</nav></div>
+<script>
+(function(){
+'use strict';
+const root=document.getElementById('cukup-ux');
+const screen=root.querySelector('#cq-screen');
+const state={page:'home',history:[],configured:false,plan:false,swapped:false,product:'',stockAdded:false,listingMode:'Gratis',listingName:'Sepatu anak',listingSize:'28',listingCondition:'Layak pakai, ada bekas pemakaian.',listingArea:'Area contoh',listingPrice:'',listingStatus:'Draft',wish:'Mainan anak',wishPrice:'',wishSaved:false,wishStatus:'Menunggu',checks:{},error:''};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const btn=(label,go,secondary)=>'<button class="cq-btn cq-full '+(secondary?'cq-secondary':'')+'" data-go="'+go+'">'+label+'</button>';
+const action=(label,act,secondary)=>'<button class="cq-btn cq-full '+(secondary?'cq-secondary':'')+'" data-act="'+act+'">'+label+'</button>';
+const back=()=>'<button class="cq-link" data-act="back">← Kembali</button>';
+const heading=(title,sub)=>back()+'<h1>'+title+'</h1><p class="cq-muted">'+sub+'</p>';
+const row=(title,sub,go)=>'<button class="cq-box cq-row cq-rowbtn" data-go="'+go+'"><div><h3>'+title+'</h3><p class="cq-muted cq-small">'+sub+'</p></div><span aria-hidden="true">›</span></button>';
+const box=(text)=>'<div class="cq-box">'+text+'</div>';
+const modules=[['Dapur','kitchen','cooking-pot','♧'],['Belanja<br>Hemat','compare','shopping-basket','▤'],['Stok<br>Rumah','stock','package','▣'],['Barangku','things','armchair','▱'],['Jual &<br>Berbagi','community','hand-heart','♡'],['Uang','money','wallet','▰'],['Tagihan','bills','receipt','☷'],['Tunda','wish','hourglass','⌛']];
+function go(p){if(!pages[p])throw Error('Unknown screen: '+p);state.history.push(state.page);state.page=p;state.error='';render();}
+function act(a){
+state.error='';
+if(a==='back'){state.page=state.history.pop()||'home';render();return;}
+if(a==='setup'){state.configured=true;go('kitchen');return;}
+if(a==='plan'){state.plan=true;go('plan');return;}
+if(a==='apply'){state.swapped=true;state.checks.food0=false;go('success');return;}
+if(a==='keep'){state.swapped=false;go('success');return;}
+if(a==='undo'){state.swapped=false;state.checks.food0=false;go('plan');return;}
+if(a==='chooseA'||a==='chooseB'){state.product=a==='chooseA'?'Produk biasa':'Alternatif produk';go('offers');return;}
+if(a==='addstock'){state.stockAdded=true;go('shopping');return;}
+if(a==='modeFree'||a==='modeSell'){state.listingMode=a==='modeFree'?'Gratis':'Jual';go('listing');return;}
+if(a==='preview'){
+if(!state.listingName.trim()||!state.listingCondition.trim()||!state.listingArea.trim()||(state.listingMode==='Jual'&&(!state.listingPrice||Number(state.listingPrice)<=0))){state.error='Lengkapi nama, kondisi, area, dan harga jika dijual.';render();return;}
+go('preview');return;
+}
+if(a==='publish'){state.listingStatus='Tersedia';go('published');return;}
+if(a==='reserve'){state.listingStatus='Dipesan';go('published');return;}
+if(a==='cancelReserve'){state.listingStatus='Tersedia';go('published');return;}
+if(a==='handover'){state.listingStatus='Diserahkan';go('handed');return;}
+if(a==='wishSave'){if(!state.wish.trim()||!state.wishPrice||Number(state.wishPrice)<=0){state.error='Isi nama barang dan harga yang valid.';render();return;}state.wishSaved=true;state.wishStatus='Menunggu';go('wishsaved');return;}
+if(a==='wishLater'){state.wishStatus='Ditunda lagi';go('wishsaved');return;}
+if(a==='wishCancel'){state.wishStatus='Tidak jadi';go('wishsaved');return;}
+if(a==='wishProceed'){state.wishStatus='Tetap direncanakan';go('wishsaved');return;}
+throw Error('Unknown action: '+a);
+}
+const pages={
+home:()=>'<h1>Kebutuhan keluarga,<br>lebih teratur.</h1><p class="cq-muted">Mulai dari yang kamu perlukan hari ini.</p><div class="cq-banner"><h2>'+(state.plan?'Daftar minggu ini<br>sudah siap.':'Lebih siap sebelum<br>belanja.')+'</h2><p>'+(state.plan?'Lanjutkan dari rencana yang kamu pilih.':'Atur menu, cek kebutuhan, pilih yang cocok.')+'</p><button class="cq-btn" data-go="'+(state.plan?'shopping':'kitchen')+'">'+(state.plan?'Buka daftar':'Mulai dari Dapur')+' →</button></div><div class="cq-grid">'+modules.map(m=>'<button class="cq-tile" data-go="'+m[1]+'"><span class="cq-symbol"><i data-lucide="'+m[2]+'" aria-hidden="true">'+m[3]+'</i></span><span>'+m[0]+'</span></button>').join('')+'</div><h2>Untuk keluargamu</h2>'+row('Kebutuhan rumah hampir habis?','Bandingkan pilihan sebelum menambah belanja.','compare')+row('Barang masih layak, sudah tak dipakai?','Simpan, jual, atau bagikan.','things'),
+setup:()=>heading('Kenalan dengan Dapur','Mulai kecil. Tidak perlu data pemasukan.')+'<div class="cq-step">Skenario keluarga contoh</div>'+box('<h3>2 dewasa · 2 anak</h3><p class="cq-small cq-muted">Porsi contoh untuk menelusuri desain.</p><hr class="cq-rule"><h3>Menu keluarga</h3><p>Telur balado dan ayam bumbu kuning.</p><hr class="cq-rule"><h3>Acuan harga</h3><p>Rata-rata nasional · contoh dari brief.</p>')+action('Gunakan keluarga contoh','setup')+'<p class="cq-small cq-muted">Pada aplikasi final, keluarga, menu, dan sumber harga dapat disesuaikan. Prototype ini memakai satu fixture, bukan kalkulator.</p>',
+kitchen:()=>!state.configured?heading('Dapur keluarga','Menu yang dikenal, biaya yang dipahami.')+'<div class="cq-banner"><h2>Mulai dari masakan<br>yang biasa dibuat.</h2><p>Lihat biaya untuk porsi keluarga sebelum menyusun rencana.</p></div>'+btn('Atur Dapur contoh','setup'):heading('Dapur keluarga','Biaya per makan keluarga · contoh fiktif')+box('<span class="cq-tag">TELUR BALADO</span><div class="cq-amount">Rp14.821</div><p class="cq-muted">Sebelumnya Rp13.971</p><hr class="cq-rule"><p>Perubahan harga bahan memengaruhi biaya menu yang sama.</p>')+'<p class="cq-small cq-muted">Biaya bulanan baru bermakna setelah frekuensi memasak diketahui.</p>'+btn(state.plan?'Lihat rencana':'Atur rencana makan',state.plan?'plan':'schedule'),
+schedule:()=>heading('Rencana yang cocok','Konfirmasi pola makan sebelum biaya bulanan.')+box('<span class="cq-tag">JADWAL CONTOH</span><h3>Menu keluarga berulang</h3><p>Dalam produk, pilih hari, waktu makan, dan frekuensi. Di prototype, gunakan skenario tetap dari brief.</p><hr class="cq-rule"><p class="cq-muted">Anggaran masak contoh</p><h3>Rp1.300.000 / bulan</h3>')+action('Lanjutkan dengan skenario contoh','plan'),
+plan:()=>!state.plan?heading('Belum ada rencana','Mulai dari menu dan kebiasaan keluargamu.')+btn('Buka Dapur','kitchen'):heading('Rencana makan','Pilihanmu menjadi acuan daftar belanja.')+box('<span class="cq-tag">'+(state.swapped?'PERUBAHAN DITERAPKAN':'RENCANA AKTIF')+'</span><h3>'+(state.swapped?'Tempe bumbu kuning':'Ayam bumbu kuning')+'</h3><p>Anggaran contoh Rp1.300.000/bulan.</p><p class="cq-small cq-muted">Total sebelum/sesudah harus berasal dari engine. Prototype tidak mengklaim anggaran sudah cukup.</p>')+(state.swapped?action('Batalkan penggantian','undo',true):btn('Lihat satu usulan','swap'))+btn('Buka daftar belanja','shopping',true),
+swap:()=>heading('Tetap berbumbu kuning','Satu usulan. Kamu yang memutuskan.')+'<span class="cq-tag">USULAN · BELUM DITERAPKAN</span>'+box('<p class="cq-muted cq-small">MENU SEMULA</p><h3>Ayam bumbu kuning</h3><p aria-hidden="true">↓</p><p class="cq-muted cq-small">ALTERNATIF</p><h3>Tempe bumbu kuning</h3>')+'<div class="cq-banner"><p>Potensi hemat pada skenario contoh</p><div class="cq-amount">Rp148.956</div><p class="cq-small">Per bulan · angka contoh dari brief</p></div><p class="cq-small cq-muted">Di produk final, jadwal terdampak dan total sesudah perubahan wajib terlihat sebelum konfirmasi.</p>'+action('Terapkan perubahan','apply')+action('Tetap pakai ayam','keep',true),
+success:()=>heading('Rencanamu tersimpan','Daftar belanja mengikuti pilihanmu.')+'<div class="cq-banner"><h2>'+(state.swapped?'Perubahan diterapkan.':'Menu tetap pilihanmu.')+'</h2><p>'+(state.swapped?'Tempe menggantikan ayam pada skenario ini.':'Tidak ada penggantian bahan.')+'</p></div>'+btn('Buka daftar belanja','shopping')+(state.swapped?action('Batalkan perubahan','undo',true):btn('Lihat rencana','plan',true)),
+shopping:()=>heading('Daftar belanja','Tandai yang sudah dibeli. Tidak mencatat transaksi otomatis.')+(state.plan?'<span class="cq-tag">DARI RENCANA AKTIF</span>':'<p class="cq-status">Belum ada rencana makan. Kamu tetap bisa menambah kebutuhan rumah.</p>')+
+(state.plan?[state.swapped?'Tempe':'Ayam','Telur','Bawang merah'].map((s,i)=>'<label class="cq-check"><input type="checkbox" data-check="food'+i+'" '+(state.checks['food'+i]?'checked':'')+'><span>'+s+'<br><span class="cq-small cq-muted">Jumlah mengikuti rencana pada aplikasi final</span></span></label>').join(''):'')+
+((state.product||state.stockAdded)?'<label class="cq-check"><input type="checkbox" data-check="house" '+(state.checks.house?'checked':'')+'><span>Pelicin pakaian<br><span class="cq-small cq-muted">'+(state.product||'Belum memilih produk')+'</span></span></label>':'')+btn('Bandingkan kebutuhan rumah','compare')+btn('Cek stok rumah','stock',true)+(!state.plan?btn('Buat rencana makan','kitchen',true):btn('Lihat rencana aktif','plan',true)),
+compare:()=>heading('Belanja lebih yakin','Pelicin pakaian · pilih yang cocok untuk keluargamu.')+'<p class="cq-status">Konsep perbandingan. Katalog dan harga toko belum terhubung.</p>'+box('<span class="cq-tag">BIASA DIPAKAI</span><h3>Produk pilihanmu</h3><p class="cq-small cq-muted">Varian, isi kemasan, harga per satuan, dan biaya pemakaian perlu data terverifikasi.</p>'+action('Tetap pilih produk biasa','chooseA',true))+box('<span class="cq-tag">ALTERNATIF</span><h3>Produk pembanding</h3><p class="cq-small cq-muted">Bandingkan fungsi dan preferensi. Harga lebih rendah belum tentu kebutuhanmu terpenuhi.</p>'+action('Pilih alternatif untuk daftar','chooseB')),
+offers:()=>heading('Pilihan masuk daftar','Kamu masih bisa berubah pikiran.')+box('<span class="cq-tag">TERSIMPAN DALAM PROTOTYPE</span><h3>'+esc(state.product)+'</h3><p>Pelicin pakaian</p>')+'<h2>Penawaran toko</h2>'+box('<h3>Belum ada harga terverifikasi</h3><p class="cq-muted">Integrasi mitra belum aktif. Nantinya tampil harga, ongkir, minimum belanja, syarat, dan waktu pembaruan.</p><p class="cq-small">Tidak ada checkout atau koneksi Astro dalam prototype ini.</p>')+btn('Buka daftar belanja','shopping')+btn('Bandingkan lagi','compare',true),
+stock:()=>heading('Stok rumah','Catat seperlunya. Tidak harus menghitung semuanya.')+box('<div class="cq-row"><h3>Pelicin pakaian</h3><span class="cq-tag">HAMPIR HABIS</span></div><p class="cq-small cq-muted">Status manual · contoh</p>'+action(state.stockAdded?'Sudah di daftar — buka':'Tambahkan ke daftar','addstock'))+row('Bahan untuk menu keluarga','Periksa sebelum berbelanja.','shopping')+'<p class="cq-small cq-muted">Stok yang belum dikonfirmasi tidak otomatis mengurangi kebutuhan rencana.</p>',
+things:()=>heading('Barangku','Masih berguna, meski sudah jarang dipakai.')+'<div class="cq-photo" aria-label="Ilustrasi sepatu anak">👟</div>'+box('<span class="cq-tag">BARANG CONTOH</span><h3>Sepatu anak</h3><p class="cq-muted">Ukuran 28 · sudah kekecilan</p>')+'<h2>Mau diapakan?</h2>'+action('Bagikan gratis','modeFree')+action('Jual barang ini','modeSell',true)+btn('Simpan dulu','home',true),
+community:()=>heading('Jual & berbagi','Beri kesempatan barang dipakai kembali.')+'<span class="cq-tag">SIMULASI KOMUNITAS</span>'+row('Sepatu anak dari Barangku','Buat listing tanpa mengisi ulang.','things')+(state.listingStatus!=='Draft'?row('Listing contohmu',state.listingStatus,'published'):'')+box('<h3>Mulai dari satu barang</h3><p class="cq-muted">Pilih jual atau gratis. Informasi publik selalu bisa dilihat sebelum diterbitkan.</p>')+'<p class="cq-small cq-muted">Tidak ada penerima, akun komunitas, atau listing publik sungguhan.</p>',
+listing:()=>heading(state.listingMode==='Gratis'?'Bagikan barang':'Jual barang','Lengkapi informasi yang akan dilihat calon penerima.')+'<div class="cq-step">1 / 2 · Informasi barang</div><div class="cq-photo" aria-label="Foto ilustrasi">👟</div><label class="cq-field" for="cq-name">Nama barang</label><input id="cq-name" type="text" data-field="listingName" value="'+esc(state.listingName)+'"><label class="cq-field" for="cq-size">Ukuran</label><input id="cq-size" type="text" data-field="listingSize" value="'+esc(state.listingSize)+'"><label class="cq-field" for="cq-condition">Kondisi dan kekurangan</label><textarea id="cq-condition" data-field="listingCondition">'+esc(state.listingCondition)+'</textarea><label class="cq-field" for="cq-area">Area umum</label><input id="cq-area" type="text" data-field="listingArea" value="'+esc(state.listingArea)+'"><p class="cq-small cq-muted">Jangan isi alamat lengkap. Gunakan data fiktif.</p>'+(state.listingMode==='Jual'?'<label class="cq-field" for="cq-price">Harga yang kamu tentukan (Rp)</label><input id="cq-price" type="number" min="1" data-field="listingPrice" value="'+esc(state.listingPrice)+'">':'<span class="cq-tag">GRATIS</span>')+action('Lihat pratinjau','preview'),
+preview:()=>heading('Cek sebelum diterbitkan','Inilah informasi yang akan terlihat pada listing.')+'<div class="cq-step">2 / 2 · Pratinjau</div><div class="cq-photo">👟</div>'+box('<span class="cq-tag">'+(state.listingMode==='Gratis'?'GRATIS':'HARGA PILIHAN PENGGUNA')+'</span><h3>'+esc(state.listingName)+'</h3><p>Ukuran '+esc(state.listingSize)+'</p><p>'+esc(state.listingCondition)+'</p><p class="cq-muted">'+esc(state.listingArea)+'</p>'+(state.listingMode==='Jual'?'<p>Rp'+esc(state.listingPrice)+'</p>':''))+'<p class="cq-small cq-muted">Di aplikasi final, identitas komunitas diperlukan saat menerbitkan. Di sini hanya simulasi lokal.</p>'+action('Simulasikan terbitkan','publish')+btn('Ubah informasi','listing',true),
+published:()=>heading('Listing contohmu','Simulasi lokal — tidak terlihat oleh orang lain.')+box('<span class="cq-tag">'+esc(state.listingStatus.toUpperCase())+'</span><h3>'+esc(state.listingName)+'</h3><p>'+esc(state.listingMode)+'</p>')+(state.listingStatus==='Tersedia'?action('Simulasikan ada pemesan','reserve'):state.listingStatus==='Dipesan'?action('Konfirmasi sudah diserahkan','handover')+action('Batalkan reservasi','cancelReserve',true):btn('Lihat hasil','handed'))+btn('Kembali ke komunitas','community',true),
+handed:()=>heading('Manfaatnya berlanjut','Barang sudah ditandai diserahkan dalam simulasi.')+'<div class="cq-banner"><h2>Terima kasih sudah<br>meneruskan manfaatnya.</h2><p>'+esc(state.listingName)+'</p></div><p class="cq-small cq-muted">'+(state.listingMode==='Jual'?'Harga listing tidak otomatis dicatat sebagai uang diterima.':'Barang dibagikan tidak dikonversi menjadi klaim hemat rupiah.')+'</p>'+btn('Kembali ke Beranda','home'),
+wish:()=>heading('Beri waktu untuk memilih','Simpan dulu. Keputusannya tetap milikmu.')+(state.wishSaved?row(esc(state.wish),state.wishStatus,'wishsaved'):'')+'<label class="cq-field" for="cq-wish">Barang yang diinginkan</label><input id="cq-wish" type="text" data-field="wish" value="'+esc(state.wish)+'"><label class="cq-field" for="cq-wishprice">Perkiraan harga (Rp)</label><input id="cq-wishprice" type="number" min="1" data-field="wishPrice" value="'+esc(state.wishPrice)+'">'+action('Simpan untuk dipikirkan','wishSave')+'<p class="cq-small cq-muted">Tidak perlu mengisi pemasukan. Simulasi masa pikir 7 hari, tanpa pengingat otomatis.</p>',
+wishsaved:()=>heading('Tersimpan untuk nanti','Tidak harus diputuskan hari ini.')+box('<span class="cq-tag">'+esc(state.wishStatus.toUpperCase())+'</span><h3>'+esc(state.wish)+'</h3><p>Rp'+esc(state.wishPrice)+'</p>')+row('Cari barang bekas atau gratis','Buka contoh komunitas.','community')+row('Cek barang yang sudah dimiliki','Mungkin masih ada yang berguna.','things')+btn('Pratinjau evaluasi setelah 7 hari','wisheval',true),
+wisheval:()=>heading('Masih ingin barang ini?','Pratinjau setelah masa pikir. Kamu bebas memilih.')+box('<h3>'+esc(state.wish)+'</h3><p class="cq-muted">Tidak jadi membeli tidak otomatis dihitung sebagai penghematan.</p>')+action('Tetap rencanakan','wishProceed')+action('Tunda lagi','wishLater',true)+action('Tidak jadi','wishCancel',true),
+money:()=>heading('Uang keluarga','Bedakan rencana, pengeluaran, dan uang yang diterima.')+box('<span class="cq-tag">RENCANA MAKAN</span><h3>'+(state.swapped?'Pengurangan biaya rencana':'Belum ada perubahan diterapkan')+'</h3>'+(state.swapped?'<div class="cq-amount">Rp148.956</div><p class="cq-small cq-muted">Skenario contoh per bulan, bukan penghematan aktual belanja.</p>':'<p class="cq-muted">Usulan tidak dihitung sebagai hasil.</p>'))+box('<h3>Sisa rumah tangga belum dihitung</h3><p class="cq-muted">Pemasukan dan pos rutin belum diisi pada prototype.</p>')+row('Kelola tagihan','Konsep pencatatan pengeluaran rutin.','bills')+btn('Lihat rencana makan','plan',true),
+bills:()=>heading('Tagihan lebih teratur','Langganan dan pengeluaran rutin di satu tempat.')+'<span class="cq-tag">KONSEP TAHAP LANJUT</span>'+box('<h3>Belum ada tagihan dicatat</h3><p class="cq-muted">Nantinya kamu dapat mencatat nama tagihan, nominal, periode, dan tanggal. Tidak ada koneksi bank atau penagihan di prototype.</p>')+btn('Kembali ke Uang','money'),
+profile:()=>heading('Profil keluarga','Data contoh untuk mencoba pengalaman Cukup.')+box('<h3>Keluarga contoh</h3><p>2 dewasa · 2 anak</p><p class="cq-small cq-muted">Angka tetap berasal dari fixture brief. Prototype tidak menghitung ulang biaya.</p>')+box('<h3>Tentang prototype</h3><p class="cq-muted">Pilihan disimpan selama halaman ini terbuka. Muat ulang memulai simulasi baru.</p><p class="cq-small">Tidak ada API toko, transaksi, penerbitan listing, atau data yang dikirim.</p>')+btn('Buka Beranda','home')
+};
+// Revision: budget-first kitchen, optional wishlist URL, gated commerce.
+state.wishUrl=''; state.day=4; state.recipe=0;
+const meals=[{name:'Telur balado',cost:'14.821',ingredients:['Telur ayam','Cabai keriting','Bawang merah','Bawang putih','Minyak goreng']},{name:'Ayam bumbu kuning',cost:'24.826',ingredients:['Ayam','Kunyit','Bawang merah','Bawang putih','Minyak goreng']}];
+const days=['Sen','Sel','Rab','Kam','Jum','Sab','Min'];
+const budget=()=>'<div class="cq-banner"><p>Anggaran dapurmu bulan ini</p><div class="cq-amount">Rp1.300.000</div><p class="cq-small">Anggaran contoh · 2 dewasa, 2 anak</p><p class="cq-small cq-muted">Sisa anggaran menunggu pencatatan belanja.</p></div>';
+const calendar=()=>'<h2>Menu minggu ini</h2><p class="cq-small cq-muted">23–29 November 2026 · Jadwal contoh</p><div class="cq-week">'+days.map((d,i)=>'<button data-act="day'+i+'" aria-pressed="'+(state.day===i)+'">'+d+'<strong>'+(23+i)+'</strong></button>').join('')+'</div>'+[0,1].map((r,i)=>'<button class="cq-box cq-row cq-rowbtn" data-act="recipe'+r+'"><div><p class="cq-small cq-muted">'+(i?'Malam':'Siang')+' · '+days[state.day]+'</p><h3>'+meals[r].name+'</h3><p>Est. Rp'+meals[r].cost+' / masak</p><p class="cq-small cq-muted">Lihat bahan baku →</p></div></button>').join('');
+pages.kitchen=()=>heading('Dapur keluarga','Masak terencana, belanja seperlunya.')+budget()+calendar()+action(state.plan?'Lihat jadwal tersimpan':'Gunakan jadwal contoh','plan')+'<p class="cq-small cq-muted">Menu dan biaya ilustrasi. Jadwal berulang ini untuk mencoba UX, bukan rekomendasi menu pribadi.</p>';
+pages.schedule=pages.kitchen;
+pages.plan=()=>state.plan?heading('Jadwal tersimpan','Daftar bahan mengikuti menu yang dipilih.')+calendar()+btn('Buka daftar bahan','shopping'):heading('Belum ada jadwal','Mulai dengan anggaran dan pilihan menu.')+btn('Buka Dapur','kitchen');
+pages.recipe=()=>heading(meals[state.recipe].name,'Menu '+days[state.day]+' · porsi keluarga contoh')+box('<p>Estimasi biaya per masak</p><div class="cq-amount">Rp'+meals[state.recipe].cost+'</div><p class="cq-small cq-muted">Ilustrasi biaya, bukan harga toko saat ini.</p>')+'<h2>Bahan baku</h2>'+meals[state.recipe].ingredients.map(x=>box('<h3>'+x+'</h3>')).join('')+'<p class="cq-small cq-muted">Pada aplikasi final: takaran, satuan, biaya tiap bahan, dan porsi dihitung engine. Tidak menjumlahkan biaya mingguan sebelum data lengkap.</p>'+btn('Kembali ke kalender','kitchen');
+pages.compare=()=>heading('Belanja','Kebutuhan rumah, nanti bisa dibeli dari sini.')+'<div class="cq-banner"><span class="cq-tag">SEGERA</span><h2>Belanja sedang disiapkan.</h2><p>Nantinya kamu bisa melihat kategori, mencari barang, dan menemukan promo mitra.</p></div><p class="cq-muted">Sementara ini, susun daftar kebutuhanmu dulu.</p>'+btn('Buka daftar kebutuhan','shopping')+'<p class="cq-small cq-muted">Katalog, harga, keranjang, dan checkout belum dibuka.</p>';
+pages.offers=pages.compare;
+modules[1][0]='Belanja<br>Segera';
+const oldHome=pages.home;
+pages.home=()=>oldHome().replace('Bandingkan pilihan sebelum menambah belanja.','Cek stok sebelum menambah daftar.').replace('data-go="compare"><div><h3>Kebutuhan rumah','data-go="stock"><div><h3>Kebutuhan rumah');
+const oldShopping=pages.shopping;
+pages.shopping=()=>oldShopping().replace('Bandingkan kebutuhan rumah','Belanja online · Segera');
+const oldWish=pages.wish;
+pages.wish=()=>oldWish().replace(action('Simpan untuk dipikirkan','wishSave'),'<label class="cq-field" for="cq-wishurl">Link produk (opsional)</label><input id="cq-wishurl" type="url" inputmode="url" data-field="wishUrl" placeholder="https://shopee.co.id/..." value="'+esc(state.wishUrl)+'"><p class="cq-small cq-muted">Shopee, Tokopedia, atau toko lainnya. Boleh dikosongkan. Harga tetap kamu isi sendiri.</p>'+action('Simpan untuk dipikirkan','wishSave'));
+const oldSaved=pages.wishsaved;
+pages.wishsaved=()=>oldSaved()+(state.wishUrl?box('<a href="'+esc(state.wishUrl)+'" target="_blank" rel="noopener noreferrer">Buka produk di '+esc(new URL(state.wishUrl).hostname)+'</a><p class="cq-small cq-muted">Membuka situs toko. Harga bisa berubah.</p>'):'');
+const originalAct=act;
+act=function(a){
+if(/^day[0-6]$/.test(a)){state.day=Number(a.slice(3));render();return;}
+if(/^recipe[01]$/.test(a)){state.recipe=Number(a.slice(6));go('recipe');return;}
+if(a==='chooseA'||a==='chooseB'){go('compare');return;}
+if(a==='wishSave'&&state.wishUrl.trim()){
+try{const u=new URL(state.wishUrl.trim());if(!['https:','http:'].includes(u.protocol)||u.username||u.password)throw Error();state.wishUrl=u.href;}
+catch(e){state.error='Gunakan link lengkap dengan https:// atau kosongkan kolom link.';render();return;}
+}else if(a==='wishSave'){state.wishUrl='';}
+originalAct(a);
+};
+function render(){
+screen.innerHTML=pages[state.page]();
+if(state.error)screen.insertAdjacentHTML('beforeend','<p class="cq-error" role="alert">'+esc(state.error)+'</p>');
+root.querySelectorAll('.cq-nav button').forEach(b=>{const active=b.dataset.go===state.page;b.setAttribute('aria-current',active?'page':'false');});
+if(typeof lucide!=='undefined')lucide.createIcons({attrs:{width:25,height:25}});
+}
+root.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!root.contains(b))return;if(b.dataset.go)go(b.dataset.go);else if(b.dataset.act)act(b.dataset.act);});
+root.addEventListener('input',e=>{if(e.target.dataset.field)state[e.target.dataset.field]=e.target.value;});
+root.addEventListener('change',e=>{if(e.target.dataset.check)state.checks[e.target.dataset.check]=e.target.checked;});
+root.cukupPrototype={state,pages,go,act,render};
+render();
+})();
+</script>
+</div>
+
+</body></html>

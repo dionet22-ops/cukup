@@ -1,26 +1,27 @@
 # Cukup — demo video script (target 2:45, hard limit < 3:00)
 
 Rules for this video
-- Every rupiah figure on screen comes from the running app (engine output). Placeholders like `{plan_total_before}` are filled from the real demo run, never typed by hand.
-- Real phone (or Chrome device mode 390×844) for the app; Kiro IDE for the build scenes. English voice-over, English subtitles burned in.
-- No copyrighted music, no third-party logos. News headlines are shown as our own text cards with source + date, not screenshots.
+- Every rupiah figure on screen comes from the running demo build (engine output). The figures below were read from the static demo on 2026-12-01; if the app shows something else, the app wins.
+- App shots: phone size 390×844 (clean footage recorded with Playwright from the static demo, or a real phone). Kiro scenes: screen recording of the Kiro IDE. English voice-over, English subtitles burned in.
+- No copyrighted music, no third-party logos or screenshots of news sites. Price facts appear as our own text cards with source and date.
 
 | # | Time | Visual | Voice-over (EN) |
 |---|---|---|---|
-| 1 | 0:00–0:12 | Black screen, text cards appear one by one: "Shallots +17.6%" · "Red curly chili +12.3%" · "Rice +5.4%" · "Salary +0%". Small caption: *Bank Indonesia PIHPS, Oct→Nov 2026.* | "This month in Indonesia, shallots went up eighteen percent. Chili, twelve. Rice, five. Salaries? Zero." |
-| 2 | 0:12–0:30 | Phone: Cukup splash, tagline "Downgrade the bill, not your life." | "Families don't need a lecture on saving. They need to know which of *their* dishes just got expensive, and what to cook instead without eating worse. That's Cukup — Indonesian for *enough*." |
-| 3 | 0:30–0:45 | Onboarding: province, 2 adults + 2 kids, food budget Rp3,000,000, tap 8 favorite dishes. | "Two minutes, five questions, no bank login, no daily logging." |
-| 4 | 0:45–1:05 | "This month" card: dishes ranked by change. Tap *telur balado* → driver breakdown: curly chili and shallot carry the increase. Each number shows a small "computed by engine" label. | "Cukup re-prices every dish at the ingredient level with official market prices. Telur balado went up `{telur_balado_delta_pct}` — and here's exactly which ingredients did it." |
-| 5 | 1:05–1:25 | Swap card: curly chili → large red chili (−14% this month). Accept. Cost updates. | "Large red chili dropped fourteen percent. Same dish, same family, `{swap_saving}` less per month." |
-| 6 | 1:25–1:45 | Month plan: before `{plan_total_before}` (over budget) → after `{plan_total_after}` with `{n_changes}` small changes; Breathing Room updates in Dompet. | "Then it plans the whole month inside the budget with the fewest changes to what the family already loves." |
-| 7 | 1:45–1:55 | Radar Pasar weekly card + Tunda Dulu: "This stroller = `{hours}` hours of work." | "A weekly price radar for your ingredients, and a seven-day pause before impulse buys." |
-| 8 | 1:55–2:30 | Kiro IDE montage: steering files (rules.md: *LLM never computes money*) → spec requirements in EARS → Kiro's review with 10 findings → task list with Start task → Engine Guard + Secret Sentry hooks firing → Hypothesis property tests → the failing test: **Rp14,823 (AI hand-math) vs Rp14,821 (engine, per spec)**. | "We built it spec-first with Kiro. Steering makes one rule non-negotiable: the AI explains, the engine calculates. Hooks run our tests on every save. Property-based tests prove the planner's guarantees. And when Kiro's own hand-math disagreed with the engine by two rupiah, the spec decided — and the test was fixed, not the money." |
-| 9 | 2:30–2:45 | Map: Indonesia → Southeast Asia. Text: "Same engine. Any country that publishes prices." Pilot stat card `{pilot_stat}` (only if real). Logo + tagline. | "We start in Indonesia, then Southeast Asia — anywhere a government publishes food prices. Cukup. Downgrade the bill, not your life." |
+| 1 | 0:00–0:10 | Black screen, text cards one by one: "Shallots +17.6%" · "Curly red chili +12.3%" · "Salary +0%". Caption: *Bank Indonesia PIHPS, Oct→Nov 2026.* | "This month in Indonesia, shallots went up eighteen percent. Chili, twelve. Salaries? Zero." |
+| 2 | 0:10–0:22 | Landing page (desktop), then "Try the demo family". | "Families don't need a lecture on saving. They need a check-up that finds where the month leaks, and a home that fixes it. That's Cukup, Indonesian for *enough*: make your family's money enough." |
+| 3 | 0:22–0:35 | Beranda: money hero "Sisa uang bulan ini" Rp12,908,642 with the split bar, then "Cek kesehatan uang": envelope short Rp91,358 with the swap saving Rp148,956; schedule vs budget; Tunda; Tagihan "Segera". | "Cukup opens on money, not menus: what's left this month, and a check-up where every line is a fact plus one fix. What isn't built yet says so." |
+| 4 | 0:35–0:55 | Dapur opens on the Resep tab: grid of 8 dish photos with the engine's cost per cook. Scroll; the three dishes without a kecap manis price say "Estimasi belum lengkap". Tap Telur Balado → ingredients with official / estimate badges → Cara masak. | "Dapur is a recipe book that knows prices. Every dish is costed for this family, ingredient by ingredient, from official market data. If a price is missing, Cukup says so instead of guessing." |
+| 5 | 0:55–1:10 | Mode masak: step 1 → 2 → 3 → 4, one step per screen. | "Then it cooks with you, one step at a time." |
+| 6 | 1:10–1:30 | "Tambah ke jadwal" sheet: Selasa, Pagi (empty) → "Masukkan ke draf" → draft bar shows the impact → "Simpan jadwal" → "Lihat daftar kebutuhan". Jadwal card shows Budget Rp1,300,000 · Estimate · Actual spend. | "Add it to the week as a draft and see the effect before you save. Budget, plan estimate and actual spend never mix." |
+| 7 | 1:30–1:42 | Daftar: green total card, grouped needs, tick an item. | "The saved week becomes one needs list. Ticking is a checkmark, not a purchase." |
+| 8 | 1:42–2:05 | Harga & tukar: ▲Rp20,503 with ingredient bars → swap card "Ayam Goreng Bumbu Kuning → Tempe Goreng Bumbu Kuning", potential Rp148,956 → Terima (the dish name follows the swap). Quick cuts: Uang (Kurang Rp91,358 card), Tunda (wish waits 7 days), Barangku → listing "bukan uang yang diterima". | "When prices rise, the engine finds the smallest swap that brings the month back. Wishes wait seven days. And what the kids outgrew can go to a neighbour; a listing price is never counted as income." |
+| 9 | 2:05–2:35 | Kiro IDE montage: steering `rules.md` ("the LLM never calculates money") → a spec (requirements, design with 17 properties, tasks) → Engine Guard and Secret Sentry hook entries firing in chat → a failing property test → the orchestrator log entry with the latest test counts and Playwright runs green. Overlay: **Rp14,823 (AI hand-math) vs Rp14,821 (engine)**. | "We built it spec-first with Kiro: seven specs, hooks that run tests and scan for secrets on every save, and property tests that prove a draft never leaks into the saved plan and a listing never becomes money. When Kiro's own hand-math disagreed with the engine by two rupiah, the spec decided." |
+| 10 | 2:35–2:45 | Logo + tagline over the Beranda screen. Text: "Indonesia → Southeast Asia → anywhere that publishes food prices." | "Cukup. Make your family's money enough. Downgrade the bill, not your life." |
 
-## Shots to capture during the build (checklist)
-- [ ] Steering panel incl. `money-engine.md` auto-included on an engine file
-- [ ] Spec: requirements → design → tasks, "Start task"
-- [ ] Engine Guard + Secret Sentry "Run Command Hook" entries in the Kiro chat
-- [ ] `docs/reviews/2026-11-14-engine-requirements-review.md`
-- [ ] The Rp14,823 vs Rp14,821 failing test + fix (re-create from git history if needed: commit d7e56d6)
-- [ ] Final app run on phone with the pinned demo data
+## Shots to capture
+- [x] App footage at 390×844 from the static demo (cukup-demo-footage.zip: 01-landing … 10-barangku-jual)
+- [ ] Kiro: steering panel with `rules.md` and `money-engine.md`
+- [ ] Kiro: `.kiro/specs/superapp-v1` requirements → design (Properties 1–17) → tasks 55/55
+- [ ] Kiro: chat showing "Run Command Hook — Engine Guard / Secret Sentry"
+- [ ] `docs/HACKATHON_LOG.md` verification entry (2026-12-01)
+- [ ] The Rp14,823 vs Rp14,821 test (from git history, commit d7e56d6)

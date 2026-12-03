@@ -54,4 +54,3 @@ def budget_impact(plan_total: Rupiah, food_envelope: Rupiah) -> BudgetImpact:
         remaining=food_envelope - plan_total,
         over_by=max(0, plan_total - food_envelope),
     )
-

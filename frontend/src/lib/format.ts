@@ -55,6 +55,22 @@ export function formatBps(value: Bps, lang: Lang, mode: SignMode = "plain"): str
   return negative ? `${MINUS}${text}` : text;
 }
 
+/**
+ * Basis points as whole percent, half-up on the magnitude: 608 -> "6%", 650 -> "7%", 3800 -> "38%".
+ * Magnitude below 50 bps shows "<1%", zero shows "0%". Mode as in formatBpsWhole's sign rules:
+ * plain gives a minus for negatives, signed also gives "+" for positives, magnitude gives no sign.
+ */
+export function formatBpsWhole(value: Bps, mode: SignMode = "plain"): string {
+  const v = value._v;
+  if (v === 0) return "0%";
+  const negative = v < 0;
+  const abs = negative ? -v : v;
+  const text = abs < 50 ? "<1%" : `${(abs + 50 - ((abs + 50) % 100)) / 100}%`;
+  if (mode === "magnitude") return text;
+  if (mode === "signed" && !negative) return `+${text}`;
+  return negative ? `${MINUS}${text}` : text;
+}
+
 /** Whole hours from the engine, grouped: 30 -> "30", 1250 -> "1.250". */
 export function formatHours(value: Hours): string {
   return group(value._v < 0 ? -value._v : value._v);

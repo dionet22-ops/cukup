@@ -12,7 +12,7 @@ Property P11: Price resolution respects priority and never returns zero for miss
 """
 
 import pytest
-from hypothesis import given, settings
+from hypothesis import given
 from hypothesis import strategies as st
 
 from app.engine.prices import MissingPriceError, PriceResolver
@@ -23,9 +23,7 @@ from app.engine.prices import MissingPriceError, PriceResolver
     ref_price=st.integers(min_value=1, max_value=1_000_000),
     override_price=st.integers(min_value=1, max_value=1_000_000),
 )
-def test_p11_user_override_wins(
-    snapshot_price: int, ref_price: int, override_price: int
-) -> None:
+def test_p11_user_override_wins(snapshot_price: int, ref_price: int, override_price: int) -> None:
     """P11a — User override always wins over snapshot and reference.
 
     **Validates: Requirement 3.3**
